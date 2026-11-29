@@ -14,15 +14,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -62,74 +65,75 @@ fun SplashScreen(onDone: () -> Unit) {
 
 @Composable
 fun LoginScreen(lang: Int, onLang: (Int) -> Unit, onGo: (String, String) -> Unit) {
+    val th = LocalTheme.current
     var first by remember { mutableStateOf("") }
     var last by remember { mutableStateOf("") }
     var open by remember { mutableStateOf(false) }
     val fieldColors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor = Color.White,
-        unfocusedTextColor = Color.White,
-        focusedBorderColor = C.Gold,
-        unfocusedBorderColor = C.Bright,
-        cursorColor = C.Gold,
-        focusedPlaceholderColor = Color(0xFFBBD9B0),
-        unfocusedPlaceholderColor = Color(0xFFBBD9B0)
+        focusedTextColor = th.text,
+        unfocusedTextColor = th.text,
+        focusedBorderColor = th.accent,
+        unfocusedBorderColor = th.line,
+        cursorColor = th.accent,
+        focusedPlaceholderColor = th.subText,
+        unfocusedPlaceholderColor = th.subText
     )
-    Box(
-        Modifier.fillMaxSize()
-            .background(Brush.verticalGradient(listOf(C.Deep, C.Green, C.Deep)))
-    ) {
+    Box(Modifier.fillMaxSize().background(th.bg)) {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(Modifier.height(48.dp))
-            Text("NAMAZ", color = Color.White, fontSize = 52.sp, fontWeight = FontWeight.Bold)
-            Text("PADHO", color = C.Gold, fontSize = 52.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(56.dp))
+            Text("🕌", fontSize = 64.sp)
+            Text("NAMAZ", color = th.text, fontSize = 44.sp, fontWeight = FontWeight.Bold)
+            Text("PADHO", color = th.accent, fontSize = 44.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(18.dp))
             Box(
-                Modifier.clip(RoundedCornerShape(40.dp))
-                    .border(2.dp, C.Gold, RoundedCornerShape(40.dp))
-                    .padding(horizontal = 32.dp, vertical = 12.dp)
+                Modifier.clip(RoundedCornerShape(30.dp))
+                    .background(th.card)
+                    .border(1.dp, th.line, RoundedCornerShape(30.dp))
+                    .padding(horizontal = 28.dp, vertical = 10.dp)
             ) {
-                Text(L.t("assalamu", lang), color = Color.White, fontSize = 22.sp)
+                Text(L.t("assalamu", lang), color = th.text, fontSize = 20.sp)
             }
-            Spacer(Modifier.height(32.dp))
+            Spacer(Modifier.height(28.dp))
             OutlinedTextField(
                 value = first,
                 onValueChange = { first = it },
                 singleLine = true,
                 placeholder = { Text(L.t("first_name", lang)) },
-                shape = RoundedCornerShape(40.dp),
+                shape = RoundedCornerShape(30.dp),
                 colors = fieldColors,
                 modifier = Modifier.fillMaxWidth()
             )
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(12.dp))
             OutlinedTextField(
                 value = last,
                 onValueChange = { last = it },
                 singleLine = true,
                 placeholder = { Text(L.t("last_name", lang)) },
-                shape = RoundedCornerShape(40.dp),
+                shape = RoundedCornerShape(30.dp),
                 colors = fieldColors,
                 modifier = Modifier.fillMaxWidth()
             )
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(12.dp))
             Box(Modifier.fillMaxWidth()) {
                 Row(
                     Modifier.fillMaxWidth()
-                        .clip(RoundedCornerShape(40.dp))
-                        .border(1.dp, C.Bright, RoundedCornerShape(40.dp))
+                        .clip(RoundedCornerShape(30.dp))
+                        .background(th.card)
+                        .border(1.dp, th.line, RoundedCornerShape(30.dp))
                         .clickable { open = true }
                         .padding(horizontal = 20.dp, vertical = 18.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         L.languages[lang],
-                        color = Color.White,
+                        color = th.text,
                         fontSize = 17.sp,
                         modifier = Modifier.weight(1f)
                     )
-                    Text("v", color = Color.White, fontSize = 18.sp)
+                    Text("v", color = th.subText, fontSize = 18.sp)
                 }
                 DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
                     L.languages.forEachIndexed { i, name ->
@@ -146,31 +150,28 @@ fun LoginScreen(lang: Int, onLang: (Int) -> Unit, onGo: (String, String) -> Unit
             Spacer(Modifier.height(32.dp))
             Box(
                 Modifier.align(Alignment.End)
-                    .size(72.dp)
+                    .size(68.dp)
                     .clip(CircleShape)
-                    .background(C.Green)
-                    .border(3.dp, C.Gold, CircleShape)
+                    .background(th.accent)
                     .clickable(enabled = first.isNotBlank()) { onGo(first.trim(), last.trim()) },
                 contentAlignment = Alignment.Center
             ) {
-                Text(">", color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.Bold)
+                Text(">", color = th.onAccent, fontSize = 30.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
 }
 
 @Composable
-fun PersonIcon() {
-    Canvas(
-        Modifier.size(36.dp).clip(CircleShape).border(1.5.dp, Color(0xFF9EE6B0), CircleShape)
-    ) {
+fun PersonIcon(ring: Color, fill: Color) {
+    Canvas(Modifier.size(40.dp).clip(CircleShape).border(2.dp, ring, CircleShape)) {
         drawCircle(
-            Color.White,
+            fill,
             radius = size.minDimension * 0.17f,
             center = Offset(size.width / 2, size.height * 0.38f)
         )
         drawCircle(
-            Color.White,
+            fill,
             radius = size.minDimension * 0.3f,
             center = Offset(size.width / 2, size.height * 0.95f)
         )
@@ -178,193 +179,322 @@ fun PersonIcon() {
 }
 
 @Composable
-fun HomeScreen(lang: Int, first: String) {
+fun HomeScreen(
+    lang: Int,
+    first: String,
+    last: String,
+    themeMode: Int,
+    onTheme: (Int) -> Unit,
+    onLang: (Int) -> Unit
+) {
+    val th = LocalTheme.current
     var tab by remember { mutableStateOf(0) }
+    var dlg by remember { mutableStateOf(0) }
+    var menu by remember { mutableStateOf(false) }
     val keys = listOf("home", "calling_alarm", "omr_calendar", "islamic_calc", "nearby_masjid")
     val icons = listOf("🏠", "⏰", "📅", "🧮", "📍")
     val title = if (tab == 1) L.t("my_calling_alarm", lang) else L.t(keys[tab], lang)
-    Column(
-        Modifier.fillMaxSize()
-            .background(Brush.verticalGradient(listOf(C.Deep, C.Green, C.Deep)))
-    ) {
+    val fullName = (first + " " + last).trim()
+
+    Column(Modifier.fillMaxSize().background(th.bg)) {
         Row(
             Modifier.fillMaxWidth()
-                .padding(12.dp)
-                .clip(RoundedCornerShape(40.dp))
-                .border(2.dp, C.Bright, RoundedCornerShape(40.dp))
-                .background(Color(0xFF021A08))
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+                .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
+                .background(th.bar)
+                .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (tab == 0) {
-                PersonIcon()
+                Box(Modifier.size(40.dp).clickable { dlg = 1 }) {
+                    PersonIcon(th.accent, th.text)
+                }
             } else {
                 Box(
-                    Modifier.size(36.dp).clickable { tab = 0 },
+                    Modifier.size(40.dp).clickable { tab = 0 },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("<", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                    Text("<", color = th.text, fontSize = 26.sp, fontWeight = FontWeight.Bold)
                 }
             }
             Text(
                 if (tab == 0) "NAMAZ PADHO" else title,
                 modifier = Modifier.weight(1f),
                 textAlign = TextAlign.Center,
-                color = Color.White,
-                fontSize = 22.sp,
+                color = th.text,
+                fontSize = 21.sp,
                 fontWeight = FontWeight.Bold
             )
             if (tab == 0) {
-                Box(
-                    Modifier.size(36.dp).clip(CircleShape).border(1.5.dp, C.Bright, CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(":", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Box {
+                    Box(
+                        Modifier.size(40.dp)
+                            .clip(CircleShape)
+                            .border(2.dp, th.line, CircleShape)
+                            .clickable { menu = true },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("⋮", color = th.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    }
+                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        DropdownMenuItem(
+                            text = { Text(L.t("theme", lang)) },
+                            onClick = {
+                                menu = false
+                                dlg = 2
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(L.t("about", lang)) },
+                            onClick = {
+                                menu = false
+                                dlg = 3
+                            }
+                        )
+                    }
                 }
             } else {
-                Spacer(Modifier.size(36.dp))
+                Spacer(Modifier.size(40.dp))
             }
         }
         Box(Modifier.weight(1f)) {
-            if (tab == 0) HomeContent(lang, first) else PlaceholderPage(lang)
+            if (tab == 0) HomeContent(lang) else PlaceholderPage(lang)
         }
         Row(
             Modifier.fillMaxWidth()
-                .padding(10.dp)
-                .clip(RoundedCornerShape(36.dp))
-                .border(2.dp, C.Bright, RoundedCornerShape(36.dp))
-                .background(Color(0xFF021A08))
-                .padding(vertical = 8.dp)
+                .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                .background(th.bar)
+                .padding(top = 8.dp, bottom = 10.dp)
         ) {
             keys.forEachIndexed { i, k ->
+                val sel = tab == i
                 Column(
-                    Modifier.weight(1f).clickable { tab = i }.padding(vertical = 6.dp),
+                    Modifier.weight(1f).clickable { tab = i },
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text(icons[i], fontSize = 22.sp)
+                    Box(
+                        Modifier.size(54.dp).then(
+                            if (sel) {
+                                Modifier.background(
+                                    Brush.radialGradient(
+                                        listOf(
+                                            th.accent.copy(alpha = 0.55f),
+                                            th.accent.copy(alpha = 0.12f)
+                                        )
+                                    ),
+                                    CircleShape
+                                )
+                            } else {
+                                Modifier
+                            }
+                        ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(icons[i], fontSize = 24.sp)
+                    }
                     Text(
                         L.t(k, lang),
-                        color = if (tab == i) C.Gold else Color.White,
+                        color = if (sel) th.accent else th.subText,
                         fontSize = 11.sp,
                         textAlign = TextAlign.Center,
-                        maxLines = 2
+                        maxLines = 2,
+                        fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal
                     )
                 }
             }
         }
     }
+
+    if (dlg != 0) {
+        AlertDialog(
+            onDismissRequest = { dlg = 0 },
+            containerColor = th.card,
+            titleContentColor = th.text,
+            textContentColor = th.text,
+            title = {
+                Text(
+                    when (dlg) {
+                        1 -> L.t("profile", lang)
+                        2 -> L.t("theme", lang)
+                        else -> L.t("about", lang)
+                    }
+                )
+            },
+            text = {
+                Column {
+                    when (dlg) {
+                        1 -> {
+                            Text(L.t("your_name", lang), color = th.subText, fontSize = 13.sp)
+                            Text(
+                                if (fullName.isBlank()) "-" else fullName,
+                                fontSize = 22.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Spacer(Modifier.height(16.dp))
+                            Text(L.t("language", lang), color = th.subText, fontSize = 13.sp)
+                            L.languages.forEachIndexed { i, n ->
+                                Text(
+                                    (if (i == lang) "✓ " else "") + n,
+                                    color = if (i == lang) th.accent else th.text,
+                                    fontSize = 18.sp,
+                                    modifier = Modifier.fillMaxWidth()
+                                        .clickable { onLang(i) }
+                                        .padding(vertical = 8.dp)
+                                )
+                            }
+                        }
+                        2 -> {
+                            val names = listOf(L.t("theme_auto", lang)) + Themes.all.map { it.name }
+                            names.forEachIndexed { j, n ->
+                                val on = themeMode == j - 1
+                                Text(
+                                    (if (on) "✓ " else "") + n,
+                                    color = if (on) th.accent else th.text,
+                                    fontSize = 18.sp,
+                                    modifier = Modifier.fillMaxWidth()
+                                        .clickable { onTheme(j - 1) }
+                                        .padding(vertical = 8.dp)
+                                )
+                            }
+                        }
+                        else -> Text(L.t("about_text", lang))
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { dlg = 0 }) {
+                    Text(L.t("close", lang), color = th.accent)
+                }
+            }
+        )
+    }
 }
 
 @Composable
-fun HomeContent(lang: Int, first: String) {
-    val date = remember { SimpleDateFormat("dd MMM yyyy", Locale.ENGLISH).format(Date()) }
-    val rows = listOf(
-        Triple("fajr", "04:55 AM", "06:15 AM"),
-        Triple("zohr", "12:02 PM", "03:45 PM"),
-        Triple("asr", "03:45 PM", "05:52 PM"),
-        Triple("maghrib", "05:52 PM", "07:10 PM"),
-        Triple("isha", "07:10 PM", "04:00 AM")
-    )
+fun HomeContent(lang: Int) {
+    val th = LocalTheme.current
+    var now by remember { mutableStateOf(Date()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(20000)
+            now = Date()
+        }
+    }
+    val rows = remember(now.time / 3600000L) { PrayerCalc.today() }
+    val ni = PrayerCalc.nextIndex(rows, now)
+    val nextKey = if (ni >= 0) rows[ni].key else "fajr"
+    val nextStart = if (ni >= 0) rows[ni].start else rows[4].end
+    val mins = ((nextStart.time - now.time) / 60000L).coerceAtLeast(0)
+    val left = (mins / 60).toString() + "h " + (mins % 60).toString() + "m"
+    val curIdx = rows.indexOfFirst { !now.before(it.start) && now.before(it.end) }
+    val date = remember(now.time / 3600000L) {
+        SimpleDateFormat("dd MMM yyyy", Locale.ENGLISH).format(now)
+    }
+    val emoji = listOf("🌅", "☀️", "🌤️", "🌇", "🌙")
+
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)
     ) {
         Box(
             Modifier.fillMaxWidth()
-                .height(150.dp)
-                .clip(RoundedCornerShape(topStart = 90.dp, topEnd = 90.dp))
-                .background(Brush.verticalGradient(listOf(Color(0xFF1B6B2A), C.Deep))),
-            contentAlignment = Alignment.Center
+                .clip(RoundedCornerShape(26.dp))
+                .background(Brush.horizontalGradient(listOf(th.accent, th.card)))
+                .padding(20.dp)
         ) {
-            Text("🕌", fontSize = 70.sp)
-        }
-        Spacer(Modifier.height(12.dp))
-        Box(
-            Modifier.clip(RoundedCornerShape(40.dp))
-                .border(2.dp, C.Gold, RoundedCornerShape(40.dp))
-                .padding(horizontal = 28.dp, vertical = 10.dp)
-        ) {
-            val hello = L.t("assalamu", lang) + if (first.isNotBlank()) ", " + first else ""
-            Text(hello, color = Color.White, fontSize = 18.sp, textAlign = TextAlign.Center)
-        }
-        Spacer(Modifier.height(12.dp))
-        Row(
-            Modifier.fillMaxWidth()
-                .clip(RoundedCornerShape(30.dp))
-                .border(2.dp, C.Bright, RoundedCornerShape(30.dp))
-                .padding(horizontal = 18.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                L.t("today", lang) + ", " + date,
-                color = Color.White,
-                fontSize = 16.sp,
-                modifier = Modifier.weight(1f)
-            )
-            Text("New Delhi", color = Color.White, fontSize = 16.sp)
-        }
-        Spacer(Modifier.height(12.dp))
-        Text(
-            L.t("namaz_timetable", lang),
-            color = C.Gold,
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold
-        )
-        Spacer(Modifier.height(8.dp))
-        Column(
-            Modifier.fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp))
-                .border(2.dp, C.Bright, RoundedCornerShape(24.dp))
-                .background(Color(0xFF03260E))
-                .padding(12.dp)
-        ) {
-            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+            Column {
                 Text(
-                    L.t("name", lang), color = C.Gold, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1.2f), textAlign = TextAlign.Center
+                    L.t("next_prayer", lang),
+                    color = th.onAccent.copy(alpha = 0.85f),
+                    fontSize = 14.sp
                 )
                 Text(
-                    L.t("start", lang), color = C.Gold, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f), textAlign = TextAlign.Center
+                    L.t(nextKey, lang),
+                    color = th.onAccent,
+                    fontSize = 34.sp,
+                    fontWeight = FontWeight.Bold
                 )
-                Text(
-                    L.t("end", lang), color = C.Gold, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f), textAlign = TextAlign.Center
-                )
-            }
-            rows.forEach { (k, s, e) ->
-                Row(
-                    Modifier.fillMaxWidth().padding(vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                Text(PrayerCalc.fmt(nextStart), color = th.onAccent, fontSize = 22.sp)
+                Spacer(Modifier.height(10.dp))
+                Box(
+                    Modifier.clip(RoundedCornerShape(20.dp))
+                        .background(Color.Black.copy(alpha = 0.18f))
+                        .padding(horizontal = 14.dp, vertical = 6.dp)
                 ) {
                     Text(
-                        L.t(k, lang), color = Color.White, fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.weight(1.2f), textAlign = TextAlign.Center
-                    )
-                    Text(
-                        s, color = Color.White, fontSize = 17.sp,
-                        modifier = Modifier.weight(1f), textAlign = TextAlign.Center
-                    )
-                    Text(
-                        e, color = C.Gold, fontSize = 17.sp,
-                        modifier = Modifier.weight(1f), textAlign = TextAlign.Center
+                        left + " " + L.t("time_left", lang),
+                        color = th.onAccent,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold
                     )
                 }
             }
+            Text("🕌", fontSize = 90.sp, modifier = Modifier.align(Alignment.CenterEnd))
         }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(18.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                L.t("todays_timetable", lang),
+                color = th.text,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f)
+            )
+            Text(date, color = th.subText, fontSize = 13.sp)
+        }
+        Spacer(Modifier.height(2.dp))
+        Text("📍 New Delhi", color = th.subText, fontSize = 13.sp)
+        Spacer(Modifier.height(10.dp))
+        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp)) {
+            Spacer(Modifier.width(30.dp))
+            Text(
+                L.t("name", lang), color = th.subText, fontSize = 13.sp,
+                modifier = Modifier.weight(1.1f)
+            )
+            Text(
+                L.t("start", lang), color = th.subText, fontSize = 13.sp,
+                modifier = Modifier.weight(1f), textAlign = TextAlign.Center
+            )
+            Text(
+                L.t("end", lang), color = th.subText, fontSize = 13.sp,
+                modifier = Modifier.weight(1f), textAlign = TextAlign.Center
+            )
+        }
+        rows.forEachIndexed { i, r ->
+            val cur = i == curIdx
+            val fg = if (cur) th.onAccent else th.text
+            Row(
+                Modifier.fillMaxWidth()
+                    .padding(vertical = 4.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(if (cur) th.accent else th.card)
+                    .border(1.dp, th.line, RoundedCornerShape(16.dp))
+                    .padding(horizontal = 14.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(emoji[i], fontSize = 20.sp, modifier = Modifier.width(30.dp))
+                Text(
+                    L.t(r.key, lang), color = fg, fontSize = 17.sp,
+                    fontWeight = FontWeight.Bold, modifier = Modifier.weight(1.1f)
+                )
+                Text(
+                    PrayerCalc.fmt(r.start), color = fg, fontSize = 15.sp,
+                    modifier = Modifier.weight(1f), textAlign = TextAlign.Center
+                )
+                Text(
+                    PrayerCalc.fmt(r.end), color = fg, fontSize = 15.sp,
+                    modifier = Modifier.weight(1f), textAlign = TextAlign.Center
+                )
+            }
+        }
+        Spacer(Modifier.height(12.dp))
     }
 }
 
 @Composable
 fun PlaceholderPage(lang: Int) {
+    val th = LocalTheme.current
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Text(
             L.t("coming_soon", lang),
-            color = C.Gold,
+            color = th.accent,
             fontSize = 24.sp,
-            fontWeight = FontWeight.Bold
-        )
-    }
-}
+            fontWeight = Fon
