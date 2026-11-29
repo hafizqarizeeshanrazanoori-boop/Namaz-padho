@@ -497,4 +497,7 @@ fun PlaceholderPage(lang: Int) {
             L.t("coming_soon", lang),
             color = th.accent,
             fontSize = 24.sp,
-            fontWeight = Fon
+            fontWeight = FontWeight.Bold
+        )
+    }
+}
