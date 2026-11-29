@@ -27,6 +27,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,16 +39,49 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.delay
+
+// Patla teer (chevron). dir: 0 = peeche, 1 = aage, 2 = neeche
+@Composable
+fun Chevron(color: Color, dir: Int, dim: Dp = 16.dp) {
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val right = if (rtl) dir == 0 else dir == 1
+    Canvas(Modifier.size(dim)) {
+        val w = size.width
+        val h = size.height
+        val sw = 2.2.dp.toPx()
+        if (dir == 2) {
+            drawLine(color, Offset(w * 0.15f, h * 0.3f), Offset(w * 0.5f, h * 0.7f), strokeWidth = sw, cap = StrokeCap.Round)
+            drawLine(color, Offset(w * 0.5f, h * 0.7f), Offset(w * 0.85f, h * 0.3f), strokeWidth = sw, cap = StrokeCap.Round)
+        } else {
+            val x1 = if (right) w * 0.3f else w * 0.7f
+            val x2 = if (right) w * 0.7f else w * 0.3f
+            drawLine(color, Offset(x1, h * 0.15f), Offset(x2, h * 0.5f), strokeWidth = sw, cap = StrokeCap.Round)
+            drawLine(color, Offset(x2, h * 0.5f), Offset(x1, h * 0.85f), strokeWidth = sw, cap = StrokeCap.Round)
+        }
+    }
+}
+
+fun speakText(lang: Int, name: String, s: String, e: String): String = when (lang) {
+    1 -> "आज $name का वक़्त $s से $e तक है"
+    2 -> "آج $name کا وقت $s سے $e تک ہے"
+    3 -> "وقت $name اليوم من $s إلى $e"
+    else -> "Today's $name time is from $s to $e"
+}
 
 @Composable
 fun SplashScreen(onDone: () -> Unit) {
@@ -133,7 +167,7 @@ fun LoginScreen(lang: Int, onLang: (Int) -> Unit, onGo: (String, String) -> Unit
                         fontSize = 17.sp,
                         modifier = Modifier.weight(1f)
                     )
-                    Text("v", color = th.subText, fontSize = 18.sp)
+                    Chevron(th.subText, 2, 18.dp)
                 }
                 DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
                     L.languages.forEachIndexed { i, name ->
@@ -156,7 +190,7 @@ fun LoginScreen(lang: Int, onLang: (Int) -> Unit, onGo: (String, String) -> Unit
                     .clickable(enabled = first.isNotBlank()) { onGo(first.trim(), last.trim()) },
                 contentAlignment = Alignment.Center
             ) {
-                Text(">", color = th.onAccent, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                Chevron(th.onAccent, 1, 28.dp)
             }
         }
     }
@@ -213,7 +247,7 @@ fun HomeScreen(
                     Modifier.size(40.dp).clickable { tab = 0 },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("<", color = th.text, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                    Chevron(th.text, 0, 22.dp)
                 }
             }
             Text(
@@ -372,7 +406,11 @@ fun HomeScreen(
 @Composable
 fun HomeContent(lang: Int) {
     val th = LocalTheme.current
+    val ctx = LocalContext.current
+    val speaker = remember { Speaker(ctx) }
+    DisposableEffect(Unit) { onDispose { speaker.stop() } }
     var now by remember { mutableStateOf(Date()) }
+    var detail by remember { mutableStateOf(-1) }
     LaunchedEffect(Unit) {
         while (true) {
             delay(20000)
@@ -386,6 +424,7 @@ fun HomeContent(lang: Int) {
     val mins = ((nextStart.time - now.time) / 60000L).coerceAtLeast(0)
     val left = (mins / 60).toString() + "h " + (mins % 60).toString() + "m"
     val curIdx = rows.indexOfFirst { !now.before(it.start) && now.before(it.end) }
+    val hi = if (curIdx >= 0) curIdx else if (ni >= 0) ni else 0
     val date = remember(now.time / 3600000L) {
         SimpleDateFormat("dd MMM yyyy", Locale.ENGLISH).format(now)
     }
@@ -396,38 +435,50 @@ fun HomeContent(lang: Int) {
     ) {
         Box(
             Modifier.fillMaxWidth()
+                .height(190.dp)
                 .clip(RoundedCornerShape(26.dp))
-                .background(Brush.horizontalGradient(listOf(th.accent, th.card)))
-                .padding(20.dp)
         ) {
-            Column {
+            Image(
+                painter = painterResource(th.mosque),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                alignment = Alignment.BottomCenter,
+                modifier = Modifier.fillMaxSize()
+            )
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.horizontalGradient(
+                        listOf(th.accent.copy(alpha = 0.88f), Color.Transparent)
+                    )
+                )
+            )
+            Column(Modifier.padding(20.dp)) {
                 Text(
                     L.t("next_prayer", lang),
-                    color = th.onAccent.copy(alpha = 0.85f),
-                    fontSize = 14.sp
+                    color = th.onAccent.copy(alpha = 0.9f),
+                    fontSize = 13.sp
                 )
                 Text(
                     L.t(nextKey, lang),
                     color = th.onAccent,
-                    fontSize = 34.sp,
+                    fontSize = 30.sp,
                     fontWeight = FontWeight.Bold
                 )
-                Text(PrayerCalc.fmt(nextStart), color = th.onAccent, fontSize = 22.sp)
-                Spacer(Modifier.height(10.dp))
+                Text(PrayerCalc.fmt(nextStart), color = th.onAccent, fontSize = 20.sp)
+                Spacer(Modifier.height(8.dp))
                 Box(
                     Modifier.clip(RoundedCornerShape(20.dp))
-                        .background(Color.Black.copy(alpha = 0.18f))
+                        .background(Color.Black.copy(alpha = 0.22f))
                         .padding(horizontal = 14.dp, vertical = 6.dp)
                 ) {
                     Text(
                         left + " " + L.t("time_left", lang),
-                        color = th.onAccent,
+                        color = Color.White,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
             }
-            Text("🕌", fontSize = 90.sp, modifier = Modifier.align(Alignment.CenterEnd))
         }
         Spacer(Modifier.height(18.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -443,11 +494,11 @@ fun HomeContent(lang: Int) {
         Spacer(Modifier.height(2.dp))
         Text("📍 New Delhi", color = th.subText, fontSize = 13.sp)
         Spacer(Modifier.height(10.dp))
-        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
             Spacer(Modifier.width(30.dp))
             Text(
                 L.t("name", lang), color = th.subText, fontSize = 13.sp,
-                modifier = Modifier.weight(1.1f)
+                modifier = Modifier.weight(1.15f)
             )
             Text(
                 L.t("start", lang), color = th.subText, fontSize = 13.sp,
@@ -457,35 +508,97 @@ fun HomeContent(lang: Int) {
                 L.t("end", lang), color = th.subText, fontSize = 13.sp,
                 modifier = Modifier.weight(1f), textAlign = TextAlign.Center
             )
+            Spacer(Modifier.width(66.dp))
         }
         rows.forEachIndexed { i, r ->
-            val cur = i == curIdx
-            val fg = if (cur) th.onAccent else th.text
+            val on = i == hi
+            val fg = if (on) th.onAccent else th.text
             Row(
                 Modifier.fillMaxWidth()
                     .padding(vertical = 4.dp)
                     .clip(RoundedCornerShape(16.dp))
-                    .background(if (cur) th.accent else th.card)
+                    .background(if (on) th.accent else th.card)
                     .border(1.dp, th.line, RoundedCornerShape(16.dp))
-                    .padding(horizontal = 14.dp, vertical = 14.dp),
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(emoji[i], fontSize = 20.sp, modifier = Modifier.width(30.dp))
                 Text(
-                    L.t(r.key, lang), color = fg, fontSize = 17.sp,
-                    fontWeight = FontWeight.Bold, modifier = Modifier.weight(1.1f)
+                    L.t(r.key, lang), color = fg, fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold, modifier = Modifier.weight(1.15f)
                 )
                 Text(
-                    PrayerCalc.fmt(r.start), color = fg, fontSize = 15.sp,
+                    PrayerCalc.fmt(r.start), color = fg, fontSize = 14.sp,
                     modifier = Modifier.weight(1f), textAlign = TextAlign.Center
                 )
                 Text(
-                    PrayerCalc.fmt(r.end), color = fg, fontSize = 15.sp,
+                    PrayerCalc.fmt(r.end), color = fg, fontSize = 14.sp,
                     modifier = Modifier.weight(1f), textAlign = TextAlign.Center
                 )
+                Box(
+                    Modifier.size(34.dp).clip(CircleShape).clickable {
+                        speaker.say(
+                            speakText(
+                                lang,
+                                L.t(r.key, lang),
+                                PrayerCalc.fmt(r.start),
+                                PrayerCalc.fmt(r.end)
+                            ),
+                            lang
+                        )
+                    },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("🔊", fontSize = 18.sp)
+                }
+                Box(
+                    Modifier.size(32.dp).clip(CircleShape).clickable { detail = i },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Chevron(fg, 1, 16.dp)
+                }
             }
         }
         Spacer(Modifier.height(12.dp))
+    }
+
+    if (detail >= 0) {
+        val days = remember(detail) { PrayerCalc.nextDays(detail) }
+        AlertDialog(
+            onDismissRequest = { detail = -1 },
+            containerColor = th.card,
+            titleContentColor = th.text,
+            textContentColor = th.text,
+            title = { Text(L.t(rows[detail].key, lang)) },
+            text = {
+                Column {
+                    days.forEach { (d, r) ->
+                        Row(
+                            Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                PrayerCalc.fmtDay(d), fontSize = 14.sp,
+                                modifier = Modifier.weight(1.3f)
+                            )
+                            Text(
+                                PrayerCalc.fmt(r.start), fontSize = 14.sp,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Text(
+                                PrayerCalc.fmt(r.end), fontSize = 14.sp, color = th.accent,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { detail = -1 }) {
+                    Text(L.t("close", lang), color = th.accent)
+                }
+            }
+        )
     }
 }
 
