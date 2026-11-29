@@ -23,24 +23,38 @@ object PrayerCalc {
         return PrayerTimes(Coordinates(LAT, LON), DateComponents.from(day), params)
     }
 
-    fun today(): List<PrayerRow> {
-        val now = Date()
-        val t = timesFor(now)
-        val cal = Calendar.getInstance()
-        cal.time = now
-        cal.add(Calendar.DAY_OF_YEAR, 1)
-        val tomorrow = timesFor(cal.time)
+    private fun addDays(d: Date, n: Int): Date {
+        val c = Calendar.getInstance()
+        c.time = d
+        c.add(Calendar.DAY_OF_YEAR, n)
+        return c.time
+    }
+
+    // offset 0 = aaj, 1 = kal, waghera
+    fun forDay(offset: Int): List<PrayerRow> {
+        val day = addDays(Date(), offset)
+        val t = timesFor(day)
+        val next = timesFor(addDays(day, 1))
         return listOf(
             PrayerRow("fajr", t.fajr, t.sunrise),
             PrayerRow("zohr", t.dhuhr, t.asr),
             PrayerRow("asr", t.asr, t.maghrib),
             PrayerRow("maghrib", t.maghrib, t.isha),
-            PrayerRow("isha", t.isha, tomorrow.fajr)
+            PrayerRow("isha", t.isha, next.fajr)
         )
     }
 
+    fun today(): List<PrayerRow> = forDay(0)
+
+    // Ek namaz ke agle 5 din (kal se): tareekh aur uska waqt
+    fun nextDays(index: Int): List<Pair<Date, PrayerRow>> =
+        (1..5).map { i -> Pair(addDays(Date(), i), forDay(i)[index]) }
+
     fun fmt(d: Date): String =
         SimpleDateFormat("hh:mm a", Locale.ENGLISH).format(d)
+
+    fun fmtDay(d: Date): String =
+        SimpleDateFormat("EEE, dd MMM", Locale.ENGLISH).format(d)
 
     // Agli namaz ka number, sab nikal gayi ho to -1
     fun nextIndex(rows: List<PrayerRow>, now: Date = Date()): Int {
