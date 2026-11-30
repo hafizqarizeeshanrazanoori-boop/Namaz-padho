@@ -12,8 +12,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -27,7 +31,6 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,9 +53,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import kotlinx.coroutines.delay
 
 // Patla teer (chevron). dir: 0 = peeche, 1 = aage, 2 = neeche
@@ -76,13 +76,6 @@ fun Chevron(color: Color, dir: Int, dim: Dp = 16.dp) {
     }
 }
 
-fun speakText(lang: Int, name: String, s: String, e: String): String = when (lang) {
-    1 -> "आज $name का वक़्त $s से $e तक है"
-    2 -> "آج $name کا وقت $s سے $e تک ہے"
-    3 -> "وقت $name اليوم من $s إلى $e"
-    else -> "Today's $name time is from $s to $e"
-}
-
 @Composable
 fun SplashScreen(onDone: () -> Unit) {
     LaunchedEffect(Unit) {
@@ -98,8 +91,9 @@ fun SplashScreen(onDone: () -> Unit) {
 }
 
 @Composable
-fun LoginScreen(lang: Int, onLang: (Int) -> Unit, onGo: (String, String) -> Unit) {
+fun LoginScreen(app: AppState) {
     val th = LocalTheme.current
+    val lang = app.lang
     var first by remember { mutableStateOf("") }
     var last by remember { mutableStateOf("") }
     var open by remember { mutableStateOf(false) }
@@ -114,10 +108,14 @@ fun LoginScreen(lang: Int, onLang: (Int) -> Unit, onGo: (String, String) -> Unit
     )
     Box(Modifier.fillMaxSize().background(th.bg)) {
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+            Modifier.fillMaxSize()
+                .systemBarsPadding()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(Modifier.height(56.dp))
+            Spacer(Modifier.height(40.dp))
             Text("🕌", fontSize = 64.sp)
             Text("NAMAZ", color = th.text, fontSize = 44.sp, fontWeight = FontWeight.Bold)
             Text("PADHO", color = th.accent, fontSize = 44.sp, fontWeight = FontWeight.Bold)
@@ -174,7 +172,7 @@ fun LoginScreen(lang: Int, onLang: (Int) -> Unit, onGo: (String, String) -> Unit
                         DropdownMenuItem(
                             text = { Text(name) },
                             onClick = {
-                                onLang(i)
+                                app.chooseLang(i)
                                 open = false
                             }
                         )
@@ -187,7 +185,9 @@ fun LoginScreen(lang: Int, onLang: (Int) -> Unit, onGo: (String, String) -> Unit
                     .size(68.dp)
                     .clip(CircleShape)
                     .background(th.accent)
-                    .clickable(enabled = first.isNotBlank()) { onGo(first.trim(), last.trim()) },
+                    .clickable(enabled = first.isNotBlank()) {
+                        app.login(first.trim(), last.trim())
+                    },
                 contentAlignment = Alignment.Center
             ) {
                 Chevron(th.onAccent, 1, 28.dp)
@@ -213,28 +213,58 @@ fun PersonIcon(ring: Color, fill: Color) {
 }
 
 @Composable
-fun HomeScreen(
-    lang: Int,
-    first: String,
-    last: String,
-    themeMode: Int,
-    onTheme: (Int) -> Unit,
-    onLang: (Int) -> Unit
-) {
+fun AppDialog(title: String, closeText: String, onClose: () -> Unit, content: @Composable () -> Unit) {
     val th = LocalTheme.current
+    AlertDialog(
+        onDismissRequest = onClose,
+        containerColor = th.card,
+        titleContentColor = th.text,
+        textContentColor = th.text,
+        title = { Text(title) },
+        text = { Column { content() } },
+        confirmButton = {
+            TextButton(onClick = onClose) { Text(closeText, color = th.accent) }
+        }
+    )
+}
+
+@Composable
+fun DlgRow(text: String, color: Color, onClick: () -> Unit) {
+    Text(
+        text,
+        color = color,
+        fontSize = 18.sp,
+        modifier = Modifier.fillMaxWidth().clickable { onClick() }.padding(vertical = 10.dp)
+    )
+}
+
+@Composable
+fun MenuItem(text: String, onClick: () -> Unit) {
+    DropdownMenuItem(text = { Text(text) }, onClick = onClick)
+}
+
+@Composable
+fun HomeScreen(app: AppState) {
+    val th = LocalTheme.current
+    val lang = app.lang
+    val ctx = LocalContext.current
     var tab by remember { mutableStateOf(0) }
     var dlg by remember { mutableStateOf(0) }
     var menu by remember { mutableStateOf(false) }
+    var langOpen by remember { mutableStateOf(false) }
     val keys = listOf("home", "calling_alarm", "omr_calendar", "islamic_calc", "nearby_masjid")
     val icons = listOf("🏠", "⏰", "📅", "🧮", "📍")
     val title = if (tab == 1) L.t("my_calling_alarm", lang) else L.t(keys[tab], lang)
-    val fullName = (first + " " + last).trim()
+    val fullName = (app.first + " " + app.last).trim()
+    val followLabel = listOf("Follow us", "फ़ॉलो करें", "ہمیں فالو کریں", "تابعنا")[lang]
+    val close = L.t("close", lang)
 
     Column(Modifier.fillMaxSize().background(th.bg)) {
         Row(
             Modifier.fillMaxWidth()
                 .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
                 .background(th.bar)
+                .statusBarsPadding()
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -270,20 +300,14 @@ fun HomeScreen(
                         Text("⋮", color = th.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                     }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        DropdownMenuItem(
-                            text = { Text(L.t("theme", lang)) },
-                            onClick = {
-                                menu = false
-                                dlg = 2
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text(L.t("about", lang)) },
-                            onClick = {
-                                menu = false
-                                dlg = 3
-                            }
-                        )
+                        MenuItem(L.t("theme", lang)) { menu = false; dlg = 2 }
+                        MenuItem(tr("location", lang)) { menu = false; dlg = 4 }
+                        MenuItem(tr("notification", lang)) { menu = false; dlg = 5 }
+                        MenuItem(tr("feedback", lang)) { menu = false; Links.mail(ctx, "Feedback") }
+                        MenuItem(tr("contact_mail", lang)) { menu = false; Links.mail(ctx, "Contact / Suggestion") }
+                        MenuItem(tr("share_app", lang)) { menu = false; Links.share(ctx) }
+                        MenuItem(tr("review", lang)) { menu = false; Links.review(ctx) }
+                        MenuItem(L.t("about", lang)) { menu = false; dlg = 3 }
                     }
                 }
             } else {
@@ -291,12 +315,13 @@ fun HomeScreen(
             }
         }
         Box(Modifier.weight(1f)) {
-            if (tab == 0) HomeContent(lang) else PlaceholderPage(lang)
+            if (tab == 0) HomeContent(app) else PlaceholderPage(lang)
         }
         Row(
             Modifier.fillMaxWidth()
                 .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                 .background(th.bar)
+                .navigationBarsPadding()
                 .padding(top = 8.dp, bottom = 10.dp)
         ) {
             keys.forEachIndexed { i, k ->
@@ -338,267 +363,77 @@ fun HomeScreen(
         }
     }
 
-    if (dlg != 0) {
-        AlertDialog(
-            onDismissRequest = { dlg = 0 },
-            containerColor = th.card,
-            titleContentColor = th.text,
-            textContentColor = th.text,
-            title = {
-                Text(
-                    when (dlg) {
-                        1 -> L.t("profile", lang)
-                        2 -> L.t("theme", lang)
-                        else -> L.t("about", lang)
-                    }
-                )
-            },
-            text = {
-                Column {
-                    when (dlg) {
-                        1 -> {
-                            Text(L.t("your_name", lang), color = th.subText, fontSize = 13.sp)
-                            Text(
-                                if (fullName.isBlank()) "-" else fullName,
-                                fontSize = 22.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Spacer(Modifier.height(16.dp))
-                            Text(L.t("language", lang), color = th.subText, fontSize = 13.sp)
-                            L.languages.forEachIndexed { i, n ->
-                                Text(
-                                    (if (i == lang) "✓ " else "") + n,
-                                    color = if (i == lang) th.accent else th.text,
-                                    fontSize = 18.sp,
-                                    modifier = Modifier.fillMaxWidth()
-                                        .clickable { onLang(i) }
-                                        .padding(vertical = 8.dp)
-                                )
-                            }
-                        }
-                        2 -> {
-                            val names = listOf(L.t("theme_auto", lang)) + Themes.all.map { it.name }
-                            names.forEachIndexed { j, n ->
-                                val on = themeMode == j - 1
-                                Text(
-                                    (if (on) "✓ " else "") + n,
-                                    color = if (on) th.accent else th.text,
-                                    fontSize = 18.sp,
-                                    modifier = Modifier.fillMaxWidth()
-                                        .clickable { onTheme(j - 1) }
-                                        .padding(vertical = 8.dp)
-                                )
-                            }
-                        }
-                        else -> Text(L.t("about_text", lang))
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { dlg = 0 }) {
-                    Text(L.t("close", lang), color = th.accent)
+    when (dlg) {
+        1 -> AppDialog(L.t("profile", lang), close, { dlg = 0 }) {
+            Text(L.t("your_name", lang), color = th.subText, fontSize = 13.sp)
+            Text(
+                if (fullName.isBlank()) "-" else fullName,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(Modifier.height(8.dp))
+            DlgRow("🌐  " + L.t("language", lang) + ": " + L.languages[lang], th.text) {
+                langOpen = !langOpen
+            }
+            if (langOpen) {
+                L.languages.forEachIndexed { i, n ->
+                    DlgRow(
+                        (if (i == lang) "✓ " else "    ") + n,
+                        if (i == lang) th.accent else th.subText
+                    ) { app.chooseLang(i) }
                 }
             }
-        )
-    }
-}
-
-@Composable
-fun HomeContent(lang: Int) {
-    val th = LocalTheme.current
-    val ctx = LocalContext.current
-    val speaker = remember { Speaker(ctx) }
-    DisposableEffect(Unit) { onDispose { speaker.stop() } }
-    var now by remember { mutableStateOf(Date()) }
-    var detail by remember { mutableStateOf(-1) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(20000)
-            now = Date()
+            DlgRow("🔗  " + followLabel, th.text) { dlg = 7 }
+            DlgRow("⎋  " + tr("logout", lang), th.accent) {
+                dlg = 0
+                app.logout()
+            }
         }
-    }
-    val rows = remember(now.time / 3600000L) { PrayerCalc.today() }
-    val ni = PrayerCalc.nextIndex(rows, now)
-    val nextKey = if (ni >= 0) rows[ni].key else "fajr"
-    val nextStart = if (ni >= 0) rows[ni].start else rows[4].end
-    val mins = ((nextStart.time - now.time) / 60000L).coerceAtLeast(0)
-    val left = (mins / 60).toString() + "h " + (mins % 60).toString() + "m"
-    val curIdx = rows.indexOfFirst { !now.before(it.start) && now.before(it.end) }
-    val hi = if (curIdx >= 0) curIdx else if (ni >= 0) ni else 0
-    val date = remember(now.time / 3600000L) {
-        SimpleDateFormat("dd MMM yyyy", Locale.ENGLISH).format(now)
-    }
-    val emoji = listOf("🌅", "☀️", "🌤️", "🌇", "🌙")
-
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)
-    ) {
-        Box(
-            Modifier.fillMaxWidth()
-                .height(190.dp)
-                .clip(RoundedCornerShape(26.dp))
-        ) {
-            Image(
-                painter = painterResource(th.mosque),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                alignment = Alignment.BottomCenter,
-                modifier = Modifier.fillMaxSize()
+        2 -> AppDialog(L.t("theme", lang), close, { dlg = 0 }) {
+            val names = listOf(L.t("theme_auto", lang)) + Themes.all.map { it.name }
+            names.forEachIndexed { j, n ->
+                val on = app.themeMode == j - 1
+                DlgRow((if (on) "✓ " else "") + n, if (on) th.accent else th.text) {
+                    app.chooseTheme(j - 1)
+                }
+            }
+        }
+        3 -> AppDialog(L.t("about", lang), close, { dlg = 0 }) {
+            Text(L.t("about_text", lang))
+        }
+        4 -> LocationDialog(app) { dlg = 0 }
+        5 -> AppDialog(tr("notification", lang), close, { dlg = 0 }) {
+            Text(tr("soon_note", lang))
+        }
+        7 -> AppDialog(followLabel, close, { dlg = 0 }) {
+            var soon by remember { mutableStateOf(false) }
+            val socials = listOf(
+                Triple("Facebook", "f", Color(0xFF3B5998)),
+                Triple("Instagram", "i", Color(0xFFC13584)),
+                Triple("Twitter (X)", "X", Color(0xFF1DA1F2)),
+                Triple("YouTube", "▶", Color(0xFFE62117))
             )
-            Box(
-                Modifier.fillMaxSize().background(
-                    Brush.horizontalGradient(
-                        listOf(th.accent.copy(alpha = 0.88f), Color.Transparent)
-                    )
-                )
-            )
-            Column(Modifier.padding(20.dp)) {
-                Text(
-                    L.t("next_prayer", lang),
-                    color = th.onAccent.copy(alpha = 0.9f),
-                    fontSize = 13.sp
-                )
-                Text(
-                    L.t(nextKey, lang),
-                    color = th.onAccent,
-                    fontSize = 30.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(PrayerCalc.fmt(nextStart), color = th.onAccent, fontSize = 20.sp)
-                Spacer(Modifier.height(8.dp))
-                Box(
-                    Modifier.clip(RoundedCornerShape(20.dp))
-                        .background(Color.Black.copy(alpha = 0.22f))
-                        .padding(horizontal = 14.dp, vertical = 6.dp)
+            socials.forEach { (name, letter, c) ->
+                Row(
+                    Modifier.fillMaxWidth().clickable { soon = true }.padding(vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        left + " " + L.t("time_left", lang),
-                        color = Color.White,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
-        }
-        Spacer(Modifier.height(18.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                L.t("todays_timetable", lang),
-                color = th.text,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f)
-            )
-            Text(date, color = th.subText, fontSize = 13.sp)
-        }
-        Spacer(Modifier.height(2.dp))
-        Text("📍 New Delhi", color = th.subText, fontSize = 13.sp)
-        Spacer(Modifier.height(10.dp))
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
-            Spacer(Modifier.width(30.dp))
-            Text(
-                L.t("name", lang), color = th.subText, fontSize = 13.sp,
-                modifier = Modifier.weight(1.15f)
-            )
-            Text(
-                L.t("start", lang), color = th.subText, fontSize = 13.sp,
-                modifier = Modifier.weight(1f), textAlign = TextAlign.Center
-            )
-            Text(
-                L.t("end", lang), color = th.subText, fontSize = 13.sp,
-                modifier = Modifier.weight(1f), textAlign = TextAlign.Center
-            )
-            Spacer(Modifier.width(66.dp))
-        }
-        rows.forEachIndexed { i, r ->
-            val on = i == hi
-            val fg = if (on) th.onAccent else th.text
-            Row(
-                Modifier.fillMaxWidth()
-                    .padding(vertical = 4.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(if (on) th.accent else th.card)
-                    .border(1.dp, th.line, RoundedCornerShape(16.dp))
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(emoji[i], fontSize = 20.sp, modifier = Modifier.width(30.dp))
-                Text(
-                    L.t(r.key, lang), color = fg, fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold, modifier = Modifier.weight(1.15f)
-                )
-                Text(
-                    PrayerCalc.fmt(r.start), color = fg, fontSize = 14.sp,
-                    modifier = Modifier.weight(1f), textAlign = TextAlign.Center
-                )
-                Text(
-                    PrayerCalc.fmt(r.end), color = fg, fontSize = 14.sp,
-                    modifier = Modifier.weight(1f), textAlign = TextAlign.Center
-                )
-                Box(
-                    Modifier.size(34.dp).clip(CircleShape).clickable {
-                        speaker.say(
-                            speakText(
-                                lang,
-                                L.t(r.key, lang),
-                                PrayerCalc.fmt(r.start),
-                                PrayerCalc.fmt(r.end)
-                            ),
-                            lang
-                        )
-                    },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("🔊", fontSize = 18.sp)
-                }
-                Box(
-                    Modifier.size(32.dp).clip(CircleShape).clickable { detail = i },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Chevron(fg, 1, 16.dp)
-                }
-            }
-        }
-        Spacer(Modifier.height(12.dp))
-    }
-
-    if (detail >= 0) {
-        val days = remember(detail) { PrayerCalc.nextDays(detail) }
-        AlertDialog(
-            onDismissRequest = { detail = -1 },
-            containerColor = th.card,
-            titleContentColor = th.text,
-            textContentColor = th.text,
-            title = { Text(L.t(rows[detail].key, lang)) },
-            text = {
-                Column {
-                    days.forEach { (d, r) ->
-                        Row(
-                            Modifier.fillMaxWidth().padding(vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                PrayerCalc.fmtDay(d), fontSize = 14.sp,
-                                modifier = Modifier.weight(1.3f)
-                            )
-                            Text(
-                                PrayerCalc.fmt(r.start), fontSize = 14.sp,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Text(
-                                PrayerCalc.fmt(r.end), fontSize = 14.sp, color = th.accent,
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
+                    Box(
+                        Modifier.size(36.dp).clip(CircleShape).background(c),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(letter, color = Color.White, fontWeight = FontWeight.Bold)
                     }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { detail = -1 }) {
-                    Text(L.t("close", lang), color = th.accent)
+                    Spacer(Modifier.width(14.dp))
+                    Text(name, fontSize = 18.sp)
                 }
             }
-        )
+            if (soon) {
+                Spacer(Modifier.height(6.dp))
+                Text(L.t("coming_soon", lang), color = th.accent, fontWeight = FontWeight.Bold)
+            }
+        }
+        else -> {}
     }
 }
 
