@@ -1,0 +1,52 @@
+package com.namazpadho.app
+
+data class City(val name: String, val lat: Double, val lon: Double)
+
+object Cities {
+    val all = listOf(
+        City("Agra", 27.1767, 78.0081),
+        City("Ahmedabad", 23.0225, 72.5714),
+        City("Aligarh", 27.8974, 78.0880),
+        City("Amroha", 28.9031, 78.4676),
+        City("Aurangabad", 19.8762, 75.3433),
+        City("Bareilly", 28.3670, 79.4304),
+        City("Bengaluru", 12.9716, 77.5946),
+        City("Bhopal", 23.2599, 77.4126),
+        City("Bijnor", 29.3724, 78.1364),
+        City("Chennai", 13.0827, 80.2707),
+        City("Deoband", 29.6945, 77.6786),
+        City("Dehradun", 30.3165, 78.0322),
+        City("Ghaziabad", 28.6692, 77.4538),
+        City("Gorakhpur", 26.7606, 83.3732),
+        City("Guwahati", 26.1445, 91.7362),
+        City("Hapur", 28.7306, 77.7759),
+        City("Hyderabad", 17.3850, 78.4867),
+        City("Indore", 22.7196, 75.8577),
+        City("Jaipur", 26.9124, 75.7873),
+        City("Kanpur", 26.4499, 80.3319),
+        City("Kochi", 9.9312, 76.2673),
+        City("Kolkata", 22.5726, 88.3639),
+        City("Kozhikode", 11.2588, 75.7804),
+        City("Lucknow", 26.8467, 80.9462),
+        City("Malappuram", 11.0510, 76.0711),
+        City("Meerut", 28.9845, 77.7064),
+        City("Moradabad", 28.8386, 78.7733),
+        City("Mumbai", 19.0760, 72.8777),
+        City("Muzaffarnagar", 29.4727, 77.7085),
+        City("Mysuru", 12.2958, 76.6394),
+        City("Nagpur", 21.1458, 79.0882),
+        City("New Delhi", 28.6139, 77.2090),
+        City("Noida", 28.5355, 77.3910),
+        City("Patna", 25.5941, 85.1376),
+        City("Prayagraj", 25.4358, 81.8463),
+        City("Pune", 18.5204, 73.8567),
+        City("Rampur", 28.8152, 79.0259),
+        City("Ranchi", 23.3441, 85.3096),
+        City("Sambhal", 28.5904, 78.5718),
+        City("Saharanpur", 29.9680, 77.5510),
+        City("Srinagar", 34.0837, 74.7973),
+        City("Surat", 21.1702, 72.8311),
+        City("Varanasi", 25.3176, 82.9739),
+        City("Visakhapatnam", 17.6868, 83.2185)
+    )
+}
