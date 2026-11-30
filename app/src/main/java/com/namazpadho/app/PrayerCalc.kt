@@ -1,6 +1,7 @@
 package com.namazpadho.app
 
 import com.batoulapps.adhan.CalculationMethod
+import com.batoulapps.adhan.CalculationParameters
 import com.batoulapps.adhan.Coordinates
 import com.batoulapps.adhan.Madhab
 import com.batoulapps.adhan.PrayerTimes
@@ -13,15 +14,35 @@ import java.util.Locale
 data class PrayerRow(val key: String, val start: Date, val end: Date)
 
 object PrayerCalc {
-    // Abhi ke liye New Delhi
-    const val LAT = 28.6139
-    const val LON = 77.2090
+    var lat = 28.6139
+    var lon = 77.2090
+    var city = "New Delhi"
+    var hanafi = true
+    var method = 0
 
-    private fun timesFor(day: Date): PrayerTimes {
-        val params = CalculationMethod.KARACHI.parameters
-        params.madhab = Madhab.HANAFI
-        return PrayerTimes(Coordinates(LAT, LON), DateComponents.from(day), params)
+    val methods = listOf(
+        "Karachi",
+        "Muslim World League",
+        "Umm al-Qura",
+        "ISNA (North America)",
+        "Egyptian"
+    )
+
+    private fun params(): CalculationParameters {
+        val m = when (method) {
+            1 -> CalculationMethod.MUSLIM_WORLD_LEAGUE
+            2 -> CalculationMethod.UMM_AL_QURA
+            3 -> CalculationMethod.NORTH_AMERICA
+            4 -> CalculationMethod.EGYPTIAN
+            else -> CalculationMethod.KARACHI
+        }
+        val p = m.parameters
+        p.madhab = if (hanafi) Madhab.HANAFI else Madhab.SHAFI
+        return p
     }
+
+    private fun timesFor(day: Date): PrayerTimes =
+        PrayerTimes(Coordinates(lat, lon), DateComponents.from(day), params())
 
     private fun addDays(d: Date, n: Int): Date {
         val c = Calendar.getInstance()
@@ -46,7 +67,7 @@ object PrayerCalc {
 
     fun today(): List<PrayerRow> = forDay(0)
 
-    // Ek namaz ke agle 5 din (kal se): tareekh aur uska waqt
+    // Ek namaz ke agle 5 din (kal se)
     fun nextDays(index: Int): List<Pair<Date, PrayerRow>> =
         (1..5).map { i -> Pair(addDays(Date(), i), forDay(i)[index]) }
 
