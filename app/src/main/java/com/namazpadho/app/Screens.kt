@@ -1,5 +1,7 @@
 package com.namazpadho.app
 
+import android.view.Gravity
+import android.view.ViewGroup
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -12,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -23,15 +26,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,6 +49,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -53,6 +57,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import kotlinx.coroutines.delay
 
 // Patla teer (chevron). dir: 0 = peeche, 1 = aage, 2 = neeche
@@ -87,6 +94,55 @@ fun SplashScreen(onDone: () -> Unit) {
         contentDescription = null,
         contentScale = ContentScale.Crop,
         modifier = Modifier.fillMaxSize()
+    )
+}
+
+// Apna popup box: hamesha screen ke beech mein khulta hai
+@Composable
+fun AppDialog(title: String, closeText: String, onClose: () -> Unit, content: @Composable () -> Unit) {
+    val th = LocalTheme.current
+    Dialog(
+        onDismissRequest = onClose,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        val win = (LocalView.current.parent as? DialogWindowProvider)?.window
+        SideEffect {
+            win?.setGravity(Gravity.CENTER)
+            win?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+        CompositionLocalProvider(LocalContentColor provides th.text) {
+            Column(
+                Modifier.padding(horizontal = 24.dp)
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(th.card)
+                    .padding(24.dp)
+            ) {
+                Text(title, color = th.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(14.dp))
+                Column(
+                    Modifier.fillMaxWidth()
+                        .heightIn(max = 460.dp)
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    content()
+                }
+                Spacer(Modifier.height(10.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End) {
+                    TextButton(onClick = onClose) { Text(closeText, color = th.accent) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun DlgRow(text: String, color: Color, onClick: () -> Unit) {
+    Text(
+        text,
+        color = color,
+        fontSize = 17.sp,
+        modifier = Modifier.fillMaxWidth().clickable { onClick() }.padding(vertical = 10.dp)
     )
 }
 
@@ -149,35 +205,22 @@ fun LoginScreen(app: AppState) {
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(Modifier.height(12.dp))
-            Box(Modifier.fillMaxWidth()) {
-                Row(
-                    Modifier.fillMaxWidth()
-                        .clip(RoundedCornerShape(30.dp))
-                        .background(th.card)
-                        .border(1.dp, th.line, RoundedCornerShape(30.dp))
-                        .clickable { open = true }
-                        .padding(horizontal = 20.dp, vertical = 18.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        L.languages[lang],
-                        color = th.text,
-                        fontSize = 17.sp,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Chevron(th.subText, 2, 18.dp)
-                }
-                DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-                    L.languages.forEachIndexed { i, name ->
-                        DropdownMenuItem(
-                            text = { Text(name) },
-                            onClick = {
-                                app.chooseLang(i)
-                                open = false
-                            }
-                        )
-                    }
-                }
+            Row(
+                Modifier.fillMaxWidth()
+                    .clip(RoundedCornerShape(30.dp))
+                    .background(th.card)
+                    .border(1.dp, th.line, RoundedCornerShape(30.dp))
+                    .clickable { open = true }
+                    .padding(horizontal = 20.dp, vertical = 18.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    L.languages[lang],
+                    color = th.text,
+                    fontSize = 17.sp,
+                    modifier = Modifier.weight(1f)
+                )
+                Chevron(th.subText, 2, 18.dp)
             }
             Spacer(Modifier.height(32.dp))
             Box(
@@ -191,6 +234,19 @@ fun LoginScreen(app: AppState) {
                 contentAlignment = Alignment.Center
             ) {
                 Chevron(th.onAccent, 1, 28.dp)
+            }
+        }
+    }
+    if (open) {
+        AppDialog(L.t("language", lang), L.t("close", lang), { open = false }) {
+            L.languages.forEachIndexed { i, n ->
+                DlgRow(
+                    (if (i == lang) "✓ " else "") + n,
+                    if (i == lang) th.accent else th.text
+                ) {
+                    app.chooseLang(i)
+                    open = false
+                }
             }
         }
     }
@@ -213,50 +269,19 @@ fun PersonIcon(ring: Color, fill: Color) {
 }
 
 @Composable
-fun AppDialog(title: String, closeText: String, onClose: () -> Unit, content: @Composable () -> Unit) {
-    val th = LocalTheme.current
-    AlertDialog(
-        onDismissRequest = onClose,
-        containerColor = th.card,
-        titleContentColor = th.text,
-        textContentColor = th.text,
-        title = { Text(title) },
-        text = { Column { content() } },
-        confirmButton = {
-            TextButton(onClick = onClose) { Text(closeText, color = th.accent) }
-        }
-    )
-}
-
-@Composable
-fun DlgRow(text: String, color: Color, onClick: () -> Unit) {
-    Text(
-        text,
-        color = color,
-        fontSize = 18.sp,
-        modifier = Modifier.fillMaxWidth().clickable { onClick() }.padding(vertical = 10.dp)
-    )
-}
-
-@Composable
-fun MenuItem(text: String, onClick: () -> Unit) {
-    DropdownMenuItem(text = { Text(text) }, onClick = onClick)
-}
-
-@Composable
 fun HomeScreen(app: AppState) {
     val th = LocalTheme.current
     val lang = app.lang
     val ctx = LocalContext.current
     var tab by remember { mutableStateOf(0) }
     var dlg by remember { mutableStateOf(0) }
-    var menu by remember { mutableStateOf(false) }
     var langOpen by remember { mutableStateOf(false) }
     val keys = listOf("home", "calling_alarm", "omr_calendar", "islamic_calc", "nearby_masjid")
     val icons = listOf("🏠", "⏰", "📅", "🧮", "📍")
     val title = if (tab == 1) L.t("my_calling_alarm", lang) else L.t(keys[tab], lang)
     val fullName = (app.first + " " + app.last).trim()
     val followLabel = listOf("Follow us", "फ़ॉलो करें", "ہمیں فالو کریں", "تابعنا")[lang]
+    val menuLabel = listOf("Menu", "मेन्यू", "مینو", "القائمة")[lang]
     val close = L.t("close", lang)
 
     Column(Modifier.fillMaxSize().background(th.bg)) {
@@ -289,26 +314,14 @@ fun HomeScreen(app: AppState) {
                 fontWeight = FontWeight.Bold
             )
             if (tab == 0) {
-                Box {
-                    Box(
-                        Modifier.size(40.dp)
-                            .clip(CircleShape)
-                            .border(2.dp, th.line, CircleShape)
-                            .clickable { menu = true },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text("⋮", color = th.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                    }
-                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        MenuItem(L.t("theme", lang)) { menu = false; dlg = 2 }
-                        MenuItem(tr("location", lang)) { menu = false; dlg = 4 }
-                        MenuItem(tr("notification", lang)) { menu = false; dlg = 5 }
-                        MenuItem(tr("feedback", lang)) { menu = false; Links.mail(ctx, "Feedback") }
-                        MenuItem(tr("contact_mail", lang)) { menu = false; Links.mail(ctx, "Contact / Suggestion") }
-                        MenuItem(tr("share_app", lang)) { menu = false; Links.share(ctx) }
-                        MenuItem(tr("review", lang)) { menu = false; Links.review(ctx) }
-                        MenuItem(L.t("about", lang)) { menu = false; dlg = 3 }
-                    }
+                Box(
+                    Modifier.size(40.dp)
+                        .clip(CircleShape)
+                        .border(2.dp, th.line, CircleShape)
+                        .clickable { dlg = 8 },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("⋮", color = th.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 }
             } else {
                 Spacer(Modifier.size(40.dp))
@@ -353,9 +366,10 @@ fun HomeScreen(app: AppState) {
                     Text(
                         L.t(k, lang),
                         color = if (sel) th.accent else th.subText,
-                        fontSize = 11.sp,
+                        fontSize = 10.sp,
                         textAlign = TextAlign.Center,
                         maxLines = 2,
+                        modifier = Modifier.padding(horizontal = 4.dp),
                         fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal
                     )
                 }
@@ -432,6 +446,28 @@ fun HomeScreen(app: AppState) {
                 Spacer(Modifier.height(6.dp))
                 Text(L.t("coming_soon", lang), color = th.accent, fontWeight = FontWeight.Bold)
             }
+        }
+        8 -> AppDialog(menuLabel, close, { dlg = 0 }) {
+            DlgRow(L.t("theme", lang), th.text) { dlg = 2 }
+            DlgRow(tr("location", lang), th.text) { dlg = 4 }
+            DlgRow(tr("notification", lang), th.text) { dlg = 5 }
+            DlgRow(tr("feedback", lang), th.text) {
+                dlg = 0
+                Links.mail(ctx, "Feedback")
+            }
+            DlgRow(tr("contact_mail", lang), th.text) {
+                dlg = 0
+                Links.mail(ctx, "Contact / Suggestion")
+            }
+            DlgRow(tr("share_app", lang), th.text) {
+                dlg = 0
+                Links.share(ctx)
+            }
+            DlgRow(tr("review", lang), th.text) {
+                dlg = 0
+                Links.review(ctx)
+            }
+            DlgRow(L.t("about", lang), th.text) { dlg = 3 }
         }
         else -> {}
     }
