@@ -328,7 +328,14 @@ fun HomeScreen(app: AppState) {
             }
         }
         Box(Modifier.weight(1f)) {
-            if (tab == 0) HomeContent(app) else PlaceholderPage(lang)
+            when (tab) {
+                0 -> HomeContent(app)
+                1 -> CallingAlarmPage(app)
+                2 -> OmrCalendarPage(app)
+                3 -> IslamicCalcPage(app)
+                4 -> NearbyMasjidPage(app) { dlg = 4 }
+                else -> PlaceholderPage(lang)
+            }
         }
         Row(
             Modifier.fillMaxWidth()
