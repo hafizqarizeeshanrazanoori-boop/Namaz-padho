@@ -10,16 +10,13 @@ import android.location.LocationManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -93,54 +90,40 @@ fun LocationDialog(app: AppState, onClose: () -> Unit) {
         if (ok) useGps() else msg = tr("location_denied", lang)
     }
 
-    AlertDialog(
-        onDismissRequest = onClose,
-        containerColor = th.card,
-        titleContentColor = th.text,
-        textContentColor = th.text,
-        title = { Text(tr("location", lang)) },
-        text = {
-            Column {
+    AppDialog(tr("location", lang), L.t("close", lang), onClose) {
+        Text(
+            "📍 " + tr("my_location", lang),
+            color = th.accent,
+            fontSize = 17.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.fillMaxWidth()
+                .clickable {
+                    val has = ContextCompat.checkSelfPermission(
+                        ctx,
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                    ) == PackageManager.PERMISSION_GRANTED
+                    if (has) useGps() else launcher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                }
+                .padding(vertical = 10.dp)
+        )
+        if (msg.isNotEmpty()) Text(msg, color = th.subText, fontSize = 13.sp)
+        Spacer(Modifier.height(8.dp))
+        Text(tr("choose_city", lang), color = th.subText, fontSize = 13.sp)
+        LazyColumn(Modifier.height(280.dp)) {
+            items(Cities.all) { c ->
+                val on = c.name == app.city
                 Text(
-                    "📍 " + tr("my_location", lang),
-                    color = th.accent,
+                    (if (on) "✓ " else "") + c.name,
+                    color = if (on) th.accent else th.text,
                     fontSize = 17.sp,
-                    fontWeight = FontWeight.Bold,
                     modifier = Modifier.fillMaxWidth()
                         .clickable {
-                            val has = ContextCompat.checkSelfPermission(
-                                ctx,
-                                Manifest.permission.ACCESS_COARSE_LOCATION
-                            ) == PackageManager.PERMISSION_GRANTED
-                            if (has) useGps() else launcher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                            app.chooseCity(c.name, c.lat, c.lon)
+                            onClose()
                         }
-                        .padding(vertical = 10.dp)
+                        .padding(vertical = 9.dp)
                 )
-                if (msg.isNotEmpty()) Text(msg, color = th.subText, fontSize = 13.sp)
-                Spacer(Modifier.height(8.dp))
-                Text(tr("choose_city", lang), color = th.subText, fontSize = 13.sp)
-                LazyColumn(Modifier.height(280.dp)) {
-                    items(Cities.all) { c ->
-                        val on = c.name == app.city
-                        Text(
-                            (if (on) "✓ " else "") + c.name,
-                            color = if (on) th.accent else th.text,
-                            fontSize = 17.sp,
-                            modifier = Modifier.fillMaxWidth()
-                                .clickable {
-                                    app.chooseCity(c.name, c.lat, c.lon)
-                                    onClose()
-                                }
-                                .padding(vertical = 9.dp)
-                        )
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onClose) {
-                Text(L.t("close", lang), color = th.accent)
             }
         }
-    )
+    }
 }
