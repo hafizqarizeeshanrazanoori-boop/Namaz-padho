@@ -11,11 +11,12 @@ data class Masjid(val name: String, val lat: Double, val lon: Double, val km: Do
 object MosqueFinder {
 
     var lastError = ""
+    var allErrors = ""
 
     private val servers = listOf(
         "https://overpass-api.de/api/interpreter",
         "https://overpass.kumi.systems/api/interpreter",
-        "https://overpass.private.coffee/api/interpreter"
+        "https://overpass.openstreetmap.fr/api/interpreter"
     )
 
     fun distanceKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
@@ -74,9 +75,11 @@ object MosqueFinder {
 
     fun find(lat: Double, lon: Double, radiusM: Int = 5000): List<Masjid>? {
         lastError = ""
+        allErrors = ""
         for (s in servers) {
             val r = findOne(s, lat, lon, radiusM)
             if (r != null) return r
+            allErrors += s.substringAfter("//").substringBefore("/") + ": " + lastError + "\n"
         }
         return null
     }
