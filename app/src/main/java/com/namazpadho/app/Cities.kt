@@ -43,12 +43,11 @@ object Cities {
         City("Rampur", 28.8152, 79.0259),
         City("Ranchi", 23.3441, 85.3096),
         City("Sambhal", 28.5904, 78.5718),
+        City("Sarkara Khas", 28.8054, 78.9331),
         City("Saharanpur", 29.9680, 77.5510),
         City("Srinagar", 34.0837, 74.7973),
         City("Surat", 21.1702, 72.8311),
         City("Varanasi", 25.3176, 82.9739),
         City("Visakhapatnam", 17.6868, 83.2185)
-        City("Sambhal", 28.5904, 78.5718),
-        City("Sarkara Khas", 28.8054, 78.9331),
     )
 }
