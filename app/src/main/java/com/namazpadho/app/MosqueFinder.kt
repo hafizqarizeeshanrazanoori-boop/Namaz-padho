@@ -1,4 +1,4 @@
-package com.example.namazpadho.app
+package com.namazpadho.app
 
 import java.net.HttpURLConnection
 import java.net.URL
