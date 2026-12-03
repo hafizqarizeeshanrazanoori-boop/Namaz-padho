@@ -48,5 +48,7 @@ object Cities {
         City("Surat", 21.1702, 72.8311),
         City("Varanasi", 25.3176, 82.9739),
         City("Visakhapatnam", 17.6868, 83.2185)
+        City("Sambhal", 28.5904, 78.5718),
+        City("Sarkara Khas", 28.8054, 78.9331),
     )
 }
