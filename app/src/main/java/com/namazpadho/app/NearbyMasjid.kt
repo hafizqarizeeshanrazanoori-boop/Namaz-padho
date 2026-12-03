@@ -85,7 +85,7 @@ fun NearbyMasjidPage(app: AppState, onLocationClick: () -> Unit) {
             Text("Masjid dhoondh rahe hain...", color = th.subText, fontSize = 15.sp,
                 modifier = Modifier.padding(8.dp))
         } else if (list == null) {
-            Text("Internet ya server ki problem. Dobara try karein.", color = th.subText,
+            Text("Server nahi mila: " + MosqueFinder.lastError, color = th.subText,
                 fontSize = 15.sp, modifier = Modifier.padding(8.dp))
             Text("Retry", color = th.accent, fontSize = 16.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.clickable { retry++ }.padding(8.dp))
