@@ -108,6 +108,7 @@ fun LocationDialog(app: AppState, onClose: () -> Unit) {
         )
         if (msg.isNotEmpty()) Text(msg, color = th.subText, fontSize = 13.sp)
         Spacer(Modifier.height(8.dp))
+                PlaceSearchBox(app, onClose)
         Text(tr("choose_city", lang), color = th.subText, fontSize = 13.sp)
         LazyColumn(Modifier.height(280.dp)) {
             items(Cities.all) { c ->
