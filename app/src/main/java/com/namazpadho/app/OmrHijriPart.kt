@@ -182,7 +182,7 @@ fun OmrHijriSection(app: AppState, selY: Int, selM: Int, selD: Int, onPick: (Int
     val sel = remember(selY, selM, selD, adj) { hFromG(selY, selM, selD, adj) }
     var hy by remember(selY, selM, selD, adj) { mutableStateOf(sel[0]) }
     var hm by remember(selY, selM, selD, adj) { mutableStateOf(sel[1]) }
-    var dlg by remember { mutableStateOf(0) }
+    var pk by remember { mutableStateOf(0) }
 
     val td = JC.getInstance()
     val th = hFromG(td.get(JC.YEAR), td.get(JC.MONTH) + 1, td.get(JC.DAY_OF_MONTH), adj)
@@ -193,9 +193,9 @@ fun OmrHijriSection(app: AppState, selY: Int, selM: Int, selD: Int, onPick: (Int
 
     // Teen barabar khane: Day, Month, Year
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        OhPickBox(oh("day", lang), Modifier.weight(1f)) { dlg = 1 }
-        OhPickBox(oh("month", lang), Modifier.weight(1f)) { dlg = 2 }
-        OhPickBox(oh("year", lang), Modifier.weight(1f)) { dlg = 3 }
+      OhPickBox(if ((pk and 1) != 0) ud(sel[2]) else oh("day", lang), Modifier.weight(1f)) { dlg = 1 }
+      OhPickBox(if ((pk and 2) != 0) OHM[hm - 1] else oh("month", lang), Modifier.weight(1f)) { dlg = 2 }
+      OhPickBox(if ((pk and 4) != 0) ud(hy) else oh("year", lang), Modifier.weight(1f)) { dlg = 3 }
     }
 
     Spacer(Modifier.height(12.dp))
@@ -268,17 +268,18 @@ fun OmrHijriSection(app: AppState, selY: Int, selM: Int, selD: Int, onPick: (Int
             oh("day", lang),
             (1..dim).map { ud(it) },
             { i ->
-                val g = gFromH(hy, hm, i + 1, adj)
+              val g = gFromH(hy, hm, i + 1, adj)
+                pk = pk or 1
                 dlg = 0
                 onPick(g[0], g[1], g[2])
             },
             { dlg = 0 }
         )
-        2 -> OhListDialog(oh("month", lang), OHM, { hm = it + 1; dlg = 0 }, { dlg = 0 })
+        2 -> OhListDialog(oh("month", lang), OHM, { hm = it + 1; pk = pk or 2; dlg = 0 }, { dlg = 0 })
         3 -> OhListDialog(
             oh("year", lang),
             (1440..1470).map { ud(it) },
-            { hy = 1440 + it; dlg = 0 },
+            { hy = 1440 + it; pk = pk or 4; dlg = 0 },
             { dlg = 0 }
         )
     }
