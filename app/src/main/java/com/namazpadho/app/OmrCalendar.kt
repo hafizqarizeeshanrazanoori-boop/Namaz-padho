@@ -187,7 +187,7 @@ fun OmrCalendarPage(app: AppState) {
     var month by remember { mutableStateOf(todayM) }
     var day by remember { mutableStateOf(todayD) }
     var dlg by remember { mutableStateOf(0) }
-    var stats by remember { mutableStateOf("") }
+    var hijriMode by remember { mutableStateOf(false) }
 
     val cal = Calendar.getInstance().apply { clear(); set(year, month - 1, 1) }
     val dim = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
@@ -224,7 +224,10 @@ fun OmrCalendarPage(app: AppState) {
         Spacer(Modifier.height(12.dp))
 
         // Teen barabar khane: Day, Month, Year
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            OmrModeToggle(hijriMode, lang) { hijriMode = it }
+        Spacer(Modifier.height(12.dp))
+        if (hijriMode) OmrHijriSection(app, year, month, shownDay) { y, m, d -> year = y; month = m; day = d }
+        if (!hijriMode) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             OmrPickBox(ot("day", lang), Modifier.weight(1f)) { dlg = 1 }
             OmrPickBox(ot("month", lang), Modifier.weight(1f)) { dlg = 2 }
             OmrPickBox(ot("year", lang), Modifier.weight(1f)) { dlg = 3 }
@@ -233,7 +236,7 @@ fun OmrCalendarPage(app: AppState) {
         Spacer(Modifier.height(12.dp))
 
         // Calendar
-        Column(
+         if (!hijriMode) Column(
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(16.dp))
