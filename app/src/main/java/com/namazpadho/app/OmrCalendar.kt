@@ -187,6 +187,7 @@ fun OmrCalendarPage(app: AppState) {
     var month by remember { mutableStateOf(todayM) }
     var day by remember { mutableStateOf(todayD) }
     var dlg by remember { mutableStateOf(0) }
+    var stats by remember { mutableStateOf("") }
     var hijriMode by remember { mutableStateOf(false) }
 
     val cal = Calendar.getInstance().apply { clear(); set(year, month - 1, 1) }
