@@ -7,10 +7,23 @@ object NotifCfg {
     var name = ""
     var city = "New Delhi"
     var adj = -1
+
+    // Khatam hone se pehle kitne minute, aur khatam hone ke baad kitne minute
     var preMin = 10
-    var onTime = true
-    var onCheck = true
+    var postMin = 1
+
+    var onStart = true
+    var onEnd = true
     var onDate = true
+    var onPre = true
+    var onPost = true
+
+    // 0 Fajr, 1 Zohar, 2 Asr, 3 Maghrib, 4 Isha
+    val pray = BooleanArray(5) { true }
+
+    // Purani files ke liye
+    val onTime: Boolean get() = onStart || onEnd
+    val onCheck: Boolean get() = onPre || onPost
 
     private fun p(c: Context) = c.getSharedPreferences("notif", Context.MODE_PRIVATE)
 
@@ -32,9 +45,13 @@ object NotifCfg {
     fun loadSwitches(c: Context) {
         val s = p(c)
         preMin = s.getInt("pre", 10)
-        onTime = s.getBoolean("onTime", true)
-        onCheck = s.getBoolean("onCheck", true)
+        postMin = s.getInt("post", 1)
+        onStart = s.getBoolean("onStart", s.getBoolean("onTime", true))
+        onEnd = s.getBoolean("onEnd", s.getBoolean("onTime", true))
         onDate = s.getBoolean("onDate", true)
+        onPre = s.getBoolean("onPre", s.getBoolean("onCheck", true))
+        onPost = s.getBoolean("onPost", s.getBoolean("onCheck", true))
+        for (i in 0..4) pray[i] = s.getBoolean("p" + i, true)
     }
 
     // Poori settings, jab app band ho aur alarm chale
@@ -57,18 +74,49 @@ object NotifCfg {
         p(c).edit().putInt("pre", v).apply()
     }
 
-    fun setOnTime(c: Context, v: Boolean) {
-        onTime = v
-        p(c).edit().putBoolean("onTime", v).apply()
+    fun setPost(c: Context, v: Int) {
+        postMin = v
+        p(c).edit().putInt("post", v).apply()
     }
 
-    fun setOnCheck(c: Context, v: Boolean) {
-        onCheck = v
-        p(c).edit().putBoolean("onCheck", v).apply()
+    fun setOnStart(c: Context, v: Boolean) {
+        onStart = v
+        p(c).edit().putBoolean("onStart", v).apply()
+    }
+
+    fun setOnEnd(c: Context, v: Boolean) {
+        onEnd = v
+        p(c).edit().putBoolean("onEnd", v).apply()
     }
 
     fun setOnDate(c: Context, v: Boolean) {
         onDate = v
         p(c).edit().putBoolean("onDate", v).apply()
+    }
+
+    fun setOnPre(c: Context, v: Boolean) {
+        onPre = v
+        p(c).edit().putBoolean("onPre", v).apply()
+    }
+
+    fun setOnPost(c: Context, v: Boolean) {
+        onPost = v
+        p(c).edit().putBoolean("onPost", v).apply()
+    }
+
+    fun setPray(c: Context, i: Int, v: Boolean) {
+        pray[i] = v
+        p(c).edit().putBoolean("p" + i, v).apply()
+    }
+
+    // Purani files ke liye
+    fun setOnTime(c: Context, v: Boolean) {
+        setOnStart(c, v)
+        setOnEnd(c, v)
+    }
+
+    fun setOnCheck(c: Context, v: Boolean) {
+        setOnPre(c, v)
+        setOnPost(c, v)
     }
 }
