@@ -2,7 +2,6 @@ package com.namazpadho.app
 
 import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Date
 import java.util.Locale
 
 // type: 0 = waqt ka message, 1 = Han/Na sawal (khatam hone se pehle), 2 = Han/Na sawal (khatam hone ke baad)
@@ -42,37 +41,29 @@ object NotifPlan {
     val YES = listOf("✅ Han", "✅ हाँ", "✅ ہاں", "✅ نعم")
     val NO = listOf("❌ Na", "❌ नहीं", "❌ نہیں", "❌ لا")
 
+    // b: 0 fajr shuru (isha khatam), 1 tulu-e-aftab (fajr khatam), 2 zohr shuru,
+    //    3 asr shuru (zohr khatam), 4 maghrib shuru (asr khatam), 5 isha shuru (maghrib khatam)
+    private val OUT_OF = intArrayOf(4, 0, -1, 1, 2, 3)
+    private val START_OF = intArrayOf(0, -1, 1, 2, 3, 4)
+
     private fun name(i: Int, lang: Int): String = NAMES[lang][i]
 
     private fun timeBody(b: Int, rows: List<PrayerRow>, lang: Int): String {
         val l = ArrayList<String>()
-        if (NotifCfg.onTime) {
-            when (b) {
-                0 -> {
-                    l.add(OUT[lang].format(name(4, lang)))
-                    l.add(START[lang].format(name(0, lang), PrayerCalc.fmt(rows[0].start)))
-                }
-                1 -> l.add(OUT[lang].format(name(0, lang)))
-                2 -> l.add(START[lang].format(name(1, lang), PrayerCalc.fmt(rows[1].start)))
-                3 -> {
-                    l.add(OUT[lang].format(name(1, lang)))
-                    l.add(START[lang].format(name(2, lang), PrayerCalc.fmt(rows[2].start)))
-                }
-                4 -> {
-                    l.add(OUT[lang].format(name(2, lang)))
-                    l.add(START[lang].format(name(3, lang), PrayerCalc.fmt(rows[3].start)))
-                }
-                else -> {
-                    l.add(OUT[lang].format(name(3, lang)))
-                    l.add(START[lang].format(name(4, lang), PrayerCalc.fmt(rows[4].start)))
-                }
-            }
+        val o = OUT_OF[b]
+        val s = START_OF[b]
+        if (o >= 0 && NotifCfg.onEnd && NotifCfg.pray[o]) {
+            l.add(OUT[lang].format(name(o, lang)))
+        }
+        if (s >= 0 && NotifCfg.onStart && NotifCfg.pray[s]) {
+            l.add(START[lang].format(name(s, lang), PrayerCalc.fmt(rows[s].start)))
         }
         if (b == 1 && NotifCfg.onDate) {
             val d = rows[0].end
             l.add(TODAY[lang].format(SimpleDateFormat("EEEE, d MMMM yyyy", Locale.ENGLISH).format(d)))
             l.add(URDU[lang].format(Hijri.urdu(d, NotifCfg.adj)))
         }
+        if (l.isEmpty()) return ""
         l.add(LOC[lang].format(NotifCfg.city))
         return l.joinToString("\n")
     }
@@ -87,18 +78,21 @@ object NotifPlan {
             val dk = OmrData.key(c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH))
             val bt = listOf(rows[0].start, rows[0].end, rows[1].start, rows[2].start, rows[3].start, rows[4].start)
             for (b in 0..5) {
-                val show = if (b == 1) (NotifCfg.onTime || NotifCfg.onDate) else NotifCfg.onTime
-                if (show) {
-                    out.add(NotifEvent(bt[b].time, 0, b, dk, TTIME[lang], timeBody(b, rows, lang)))
+                val body = timeBody(b, rows, lang)
+                if (body.isNotEmpty()) {
+                    out.add(NotifEvent(bt[b].time, 0, b, dk, TTIME[lang], body))
                 }
             }
-            if (NotifCfg.onCheck) {
-                for (i in 0..4) {
-                    val q = QUEST[lang].format(name(i, lang), NotifCfg.name)
-                    val ttl = TASK[lang] + ": " + name(i, lang)
-                    val end = rows[i].end.time
+            for (i in 0..4) {
+                if (!NotifCfg.pray[i]) continue
+                val q = QUEST[lang].format(name(i, lang), NotifCfg.name)
+                val ttl = TASK[lang] + ": " + name(i, lang)
+                val end = rows[i].end.time
+                if (NotifCfg.onPre) {
                     out.add(NotifEvent(end - NotifCfg.preMin * 60000L, 1, i, dk, ttl, q))
-                    out.add(NotifEvent(end + 60000L, 2, i, dk, ttl, q))
+                }
+                if (NotifCfg.onPost) {
+                    out.add(NotifEvent(end + NotifCfg.postMin * 60000L, 2, i, dk, ttl, q))
                 }
             }
         }
