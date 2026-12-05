@@ -277,6 +277,7 @@ fun IslamicCalcPage(app: AppState) {
             )
         }
 
+                IddatCard(app)
         if (syncMsg.isNotEmpty()) {
             Box(Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {
                 BasicText(syncMsg, style = TextStyle(color = t.subText, fontSize = 13.sp))
