@@ -1,11 +1,16 @@
 package com.namazpadho.app
 
+import android.Manifest
 import android.app.Activity
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,9 +23,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import kotlinx.coroutines.delay
 
@@ -32,6 +39,24 @@ class MainActivity : ComponentActivity() {
         setContent {
             var splash by remember { mutableStateOf(true) }
             var tick by remember { mutableStateOf(0) }
+            val ctx = LocalContext.current
+            val permLauncher = rememberLauncherForActivityResult(
+                ActivityResultContracts.RequestPermission()
+            ) { }
+            LaunchedEffect(Unit) {
+                if (Build.VERSION.SDK_INT >= 33 &&
+                    ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED
+                ) {
+                    permLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+            }
+            LaunchedEffect(app.city, app.lang, app.hijriAdj, app.first, app.last, app.hanafi, app.method, app.loggedIn) {
+                if (app.loggedIn) {
+                    NotifCfg.save(ctx, app)
+                    NotifSched.schedule(ctx)
+                }
+            }
             LaunchedEffect(Unit) {
                 while (true) {
                     delay(60000)
