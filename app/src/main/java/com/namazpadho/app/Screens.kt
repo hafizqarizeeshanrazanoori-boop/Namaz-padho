@@ -423,9 +423,7 @@ fun HomeScreen(app: AppState) {
             Text(L.t("about_text", lang))
         }
         4 -> LocationDialog(app) { dlg = 0 }
-        5 -> AppDialog(tr("notification", lang), close, { dlg = 0 }) {
-            Text(tr("soon_note", lang))
-        }
+        5 -> NotifSettingsDialog(app) { dlg = 0 }
         7 -> AppDialog(followLabel, close, { dlg = 0 }) {
             var soon by remember { mutableStateOf(false) }
             val socials = listOf(
