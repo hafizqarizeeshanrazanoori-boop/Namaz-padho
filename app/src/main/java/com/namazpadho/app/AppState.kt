@@ -11,7 +11,7 @@ class AppState(private val prefs: SharedPreferences) {
     var last by mutableStateOf(prefs.getString("last", "") ?: "")
     var themeMode by mutableStateOf(prefs.getInt("theme", -1))
     var city by mutableStateOf(prefs.getString("city", "New Delhi") ?: "New Delhi")
-    var hijriAdj by mutableStateOf(prefs.getInt("hijriAdj", 0))
+    var hijriAdj by mutableStateOf(prefs.getInt("hijriAdj", 1))
     var hanafi by mutableStateOf(prefs.getBoolean("hanafi", true))
     var method by mutableStateOf(prefs.getInt("method", 0))
     var loggedIn by mutableStateOf(prefs.getBoolean("done", false))
