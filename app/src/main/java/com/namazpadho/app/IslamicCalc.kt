@@ -83,7 +83,7 @@ private fun Field(
 ) {
     val t = LocalTheme.current
     Column(modifier) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+         Row(Modifier.fillMaxWidth().height(36.dp), verticalAlignment = Alignment.CenterVertically) {
             BasicText(
                 label,
                 modifier = Modifier.weight(1f),
