@@ -18,17 +18,17 @@ import androidx.compose.ui.window.Dialog
 
 private val NST: Map<String, List<String>> = mapOf(
     "title" to listOf("Notification", "नोटिफिकेशन", "نوٹیفکیشن", "الإشعارات"),
-    "time" to listOf(
-        "Namaz time messages (start and end)",
-        "नमाज़ के वक़्त के मैसेज (शुरू और ख़त्म)",
-        "نماز کے وقت کے پیغام (شروع اور ختم)",
-        "رسائل أوقات الصلاة (البداية والنهاية)"
+    "start" to listOf(
+        "Namaz time start message",
+        "नमाज़ का वक़्त शुरू होने का मैसेज",
+        "نماز کا وقت شروع ہونے کا پیغام",
+        "رسالة بداية وقت الصلاة"
     ),
-    "check" to listOf(
-        "Did you pray? reminder (Han / Na)",
-        "क्या नमाज़ पढ़ी? रिमाइंडर (हाँ / नहीं)",
-        "کیا نماز پڑھی؟ ریمائنڈر (ہاں / نہیں)",
-        "تذكير: هل صليت؟ (نعم / لا)"
+    "end" to listOf(
+        "Namaz time end message",
+        "नमाज़ का वक़्त ख़त्म होने का मैसेज",
+        "نماز کا وقت ختم ہونے کا پیغام",
+        "رسالة نهاية وقت الصلاة"
     ),
     "date" to listOf(
         "Morning date message (at sunrise)",
@@ -37,16 +37,47 @@ private val NST: Map<String, List<String>> = mapOf(
         "رسالة التاريخ صباحاً (عند الشروق)"
     ),
     "pre" to listOf(
-        "Remind before the time ends",
-        "वक़्त ख़त्म होने से पहले याद दिलाएं",
-        "وقت ختم ہونے سے پہلے یاد دلائیں",
-        "التذكير قبل انتهاء الوقت"
+        "Did you pray? before the time ends",
+        "क्या नमाज़ पढ़ी? वक़्त ख़त्म होने से पहले",
+        "کیا نماز پڑھی؟ وقت ختم ہونے سے پہلے",
+        "هل صليت؟ قبل انتهاء الوقت"
+    ),
+    "post" to listOf(
+        "Did you pray? after the time ends",
+        "क्या नमाज़ पढ़ी? वक़्त ख़त्म होने के बाद",
+        "کیا نماز پڑھی؟ وقت ختم ہونے کے بعد",
+        "هل صليت؟ بعد انتهاء الوقت"
+    ),
+    "each" to listOf(
+        "Notifications for each namaz",
+        "हर नमाज़ के लिए नोटिफिकेशन",
+        "ہر نماز کے لیے نوٹیفکیشن",
+        "الإشعارات لكل صلاة"
     ),
     "min" to listOf("min", "मिनट", "منٹ", "دقيقة"),
     "close" to listOf("Close", "बंद करें", "بند کریں", "إغلاق")
 )
 
 private fun ns(k: String, lang: Int): String = NST[k]?.getOrNull(lang) ?: k
+
+private val NSN = listOf(
+    listOf("Fajr", "Zohar", "Asr", "Maghrib", "Isha"),
+    listOf("फ़ज्र", "ज़ोहर", "असर", "मग़रिब", "इशा"),
+    listOf("فجر", "ظہر", "عصر", "مغرب", "عشاء"),
+    listOf("الفجر", "الظهر", "العصر", "المغرب", "العشاء")
+)
+
+private val PRE_LIST = listOf(5, 10, 15, 20, 30, 45, 60)
+private val POST_LIST = listOf(1, 2, 5, 10, 15, 20, 30)
+
+private fun nsStep(list: List<Int>, cur: Int, d: Int): Int {
+    var i = list.indexOf(cur)
+    if (i < 0) {
+        i = list.indexOfFirst { it >= cur }
+        if (i < 0) i = list.size - 1
+    }
+    return list[(i + d).coerceIn(0, list.size - 1)]
+}
 
 @Composable
 private fun NsToggle(on: Boolean, onClick: () -> Unit) {
@@ -87,21 +118,69 @@ private fun NsRow(label: String, on: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
+private fun NsBtn(text: String, onClick: () -> Unit) {
+    val t = LocalTheme.current
+    Box(
+        Modifier
+            .size(36.dp)
+            .clip(CircleShape)
+            .border(1.dp, t.line, CircleShape)
+            .clickable { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        BasicText(text, style = TextStyle(color = t.accent, fontSize = 20.sp, fontWeight = FontWeight.Bold))
+    }
+}
+
+@Composable
+private fun NsStepper(value: Int, unit: String, onMinus: () -> Unit, onPlus: () -> Unit) {
+    val t = LocalTheme.current
+    Row(
+        Modifier.fillMaxWidth().padding(bottom = 6.dp),
+        horizontalArrangement = Arrangement.End,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        NsBtn("−", onMinus)
+        Box(Modifier.width(90.dp), contentAlignment = Alignment.Center) {
+            BasicText(
+                value.toString() + " " + unit,
+                style = TextStyle(color = t.text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            )
+        }
+        NsBtn("+", onPlus)
+    }
+}
+
+@Composable
 fun NotifSettingsDialog(app: AppState, onClose: () -> Unit) {
     val t = LocalTheme.current
     val lang = app.lang
     val ctx = LocalContext.current
+
+    var sOn by remember { mutableStateOf(true) }
+    var eOn by remember { mutableStateOf(true) }
+    var dOn by remember { mutableStateOf(true) }
+    var preOn by remember { mutableStateOf(true) }
+    var postOn by remember { mutableStateOf(true) }
     var pre by remember { mutableStateOf(10) }
-    var a by remember { mutableStateOf(true) }
-    var b by remember { mutableStateOf(true) }
-    var d by remember { mutableStateOf(true) }
+    var post by remember { mutableStateOf(1) }
+    val pr = remember { mutableStateListOf(true, true, true, true, true) }
 
     LaunchedEffect(Unit) {
         NotifCfg.loadSwitches(ctx)
+        sOn = NotifCfg.onStart
+        eOn = NotifCfg.onEnd
+        dOn = NotifCfg.onDate
+        preOn = NotifCfg.onPre
+        postOn = NotifCfg.onPost
         pre = NotifCfg.preMin
-        a = NotifCfg.onTime
-        b = NotifCfg.onCheck
-        d = NotifCfg.onDate
+        post = NotifCfg.postMin
+        for (i in 0..4) pr[i] = NotifCfg.pray[i]
+    }
+
+    fun apply() {
+        NotifCfg.save(ctx, app)
+        NotifSched.schedule(ctx)
     }
 
     Dialog(onDismissRequest = onClose) {
@@ -117,59 +196,70 @@ fun NotifSettingsDialog(app: AppState, onClose: () -> Unit) {
             Box(Modifier.fillMaxWidth().height(1.dp).background(t.line))
             Spacer(Modifier.height(6.dp))
 
-            NsRow(ns("time", lang), a) {
-                a = !a
-                NotifCfg.setOnTime(ctx, a)
-                NotifCfg.save(ctx, app)
-                NotifSched.schedule(ctx)
-            }
-            NsRow(ns("check", lang), b) {
-                b = !b
-                NotifCfg.setOnCheck(ctx, b)
-                NotifCfg.save(ctx, app)
-                NotifSched.schedule(ctx)
-            }
-            NsRow(ns("date", lang), d) {
-                d = !d
-                NotifCfg.setOnDate(ctx, d)
-                NotifCfg.save(ctx, app)
-                NotifSched.schedule(ctx)
-            }
+            Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState())) {
+                NsRow(ns("start", lang), sOn) {
+                    sOn = !sOn
+                    NotifCfg.setOnStart(ctx, sOn)
+                    apply()
+                }
+                NsRow(ns("end", lang), eOn) {
+                    eOn = !eOn
+                    NotifCfg.setOnEnd(ctx, eOn)
+                    apply()
+                }
+                NsRow(ns("date", lang), dOn) {
+                    dOn = !dOn
+                    NotifCfg.setOnDate(ctx, dOn)
+                    apply()
+                }
 
-            Spacer(Modifier.height(10.dp))
-            BasicText(ns("pre", lang), style = TextStyle(color = t.subText, fontSize = 13.sp, fontWeight = FontWeight.Medium))
-            Spacer(Modifier.height(8.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(10, 20, 30).forEach { m ->
-                    val sel = pre == m
-                    Box(
-                        Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(if (sel) t.accent else t.card)
-                            .border(1.dp, if (sel) t.accent else t.line, RoundedCornerShape(12.dp))
-                            .clickable {
-                                pre = m
-                                NotifCfg.setPre(ctx, m)
-                                NotifCfg.save(ctx, app)
-                                NotifSched.schedule(ctx)
-                            }
-                            .padding(vertical = 12.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        BasicText(
-                            m.toString() + " " + ns("min", lang),
-                            style = TextStyle(
-                                color = if (sel) t.onAccent else t.text,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        )
+                Spacer(Modifier.height(6.dp))
+                Box(Modifier.fillMaxWidth().height(1.dp).background(t.line))
+                Spacer(Modifier.height(6.dp))
+
+                NsRow(ns("pre", lang), preOn) {
+                    preOn = !preOn
+                    NotifCfg.setOnPre(ctx, preOn)
+                    apply()
+                }
+                if (preOn) {
+                    NsStepper(
+                        pre, ns("min", lang),
+                        { pre = nsStep(PRE_LIST, pre, -1); NotifCfg.setPre(ctx, pre); apply() },
+                        { pre = nsStep(PRE_LIST, pre, 1); NotifCfg.setPre(ctx, pre); apply() }
+                    )
+                }
+
+                NsRow(ns("post", lang), postOn) {
+                    postOn = !postOn
+                    NotifCfg.setOnPost(ctx, postOn)
+                    apply()
+                }
+                if (postOn) {
+                    NsStepper(
+                        post, ns("min", lang),
+                        { post = nsStep(POST_LIST, post, -1); NotifCfg.setPost(ctx, post); apply() },
+                        { post = nsStep(POST_LIST, post, 1); NotifCfg.setPost(ctx, post); apply() }
+                    )
+                }
+
+                Spacer(Modifier.height(6.dp))
+                Box(Modifier.fillMaxWidth().height(1.dp).background(t.line))
+                Spacer(Modifier.height(10.dp))
+                BasicText(
+                    ns("each", lang),
+                    style = TextStyle(color = t.subText, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                )
+                for (i in 0..4) {
+                    NsRow(NSN[lang][i], pr[i]) {
+                        pr[i] = !pr[i]
+                        NotifCfg.setPray(ctx, i, pr[i])
+                        apply()
                     }
                 }
             }
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(14.dp))
             Box(
                 Modifier
                     .fillMaxWidth()
