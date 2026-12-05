@@ -159,14 +159,14 @@ private fun OmrDot(letter: String, state: Int, green: Color, greenText: Color, r
         else -> t.text
     }
     var m = Modifier
-        .size(38.dp)
+        .size(30.dp)
         .clip(CircleShape)
         .background(bg)
     if (state == 0) m = m.border(2.dp, t.line, CircleShape)
     if (onClick != null) m = m.clickable { onClick() }
     Box(m, contentAlignment = Alignment.Center) {
         if (letter.isNotEmpty()) {
-            BasicText(letter, style = TextStyle(color = fg, fontSize = 15.sp, fontWeight = FontWeight.Bold))
+              BasicText(letter, style = TextStyle(color = fg, fontSize = 12.sp, fontWeight = FontWeight.Bold))
         }
     }
 }
@@ -316,13 +316,12 @@ fun OmrCalendarPage(app: AppState) {
             }
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OmrBtn(ot("reset", lang), red, Color.White, Modifier.weight(1f)) { dlg = 4 }
-                OmrBtn(ot("year_stats", lang), t.bg, t.text, Modifier.weight(1f)) {
+                 OmrStatBox(ot("year_stats", lang), Modifier.weight(1f), { year -= 1; stats = "" }, { year += 1; stats = "" }) {
                     val p = String.format("%04d", year)
                     stats = ot("padhi", lang) + ": " + OmrData.count(p, 1) + "     " +
                             ot("nahi", lang) + ": " + OmrData.count(p, 2)
                 }
-                OmrBtn(ot("month_stats", lang), t.bg, t.text, Modifier.weight(1f)) {
+                OmrStatBox(ot("month_stats", lang), Modifier.weight(1f), { if (month == 1) { month = 12; year -= 1 } else { month -= 1 }; stats = "" }, { if (month == 12) { month = 1; year += 1 } else { month += 1 }; stats = "" }) {
                     val p = String.format("%04d-%02d", year, month)
                     stats = ot("padhi", lang) + ": " + OmrData.count(p, 1) + "     " +
                             ot("nahi", lang) + ": " + OmrData.count(p, 2)
