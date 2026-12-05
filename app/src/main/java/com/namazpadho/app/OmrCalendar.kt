@@ -189,6 +189,9 @@ fun OmrCalendarPage(app: AppState) {
     var dlg by remember { mutableStateOf(0) }
     var stats by remember { mutableStateOf("") }
     var hijriMode by remember { mutableStateOf(false) }
+    var ty by remember { mutableStateOf(todayY) }
+    var tm by remember { mutableStateOf(todayM) }
+    val tdim = Calendar.getInstance().apply { clear(); set(ty, tm - 1, 1) }.getActualMaximum(Calendar.DAY_OF_MONTH)
 
     val cal = Calendar.getInstance().apply { clear(); set(year, month - 1, 1) }
     val dim = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
@@ -315,12 +318,12 @@ fun OmrCalendarPage(app: AppState) {
                     style = TextStyle(color = t.text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 )
                 BasicText(
-                    MONTHS[lang][month - 1] + " " + year,
+                    MONTHS[lang][tm - 1] + " " + ty,
                     style = TextStyle(color = t.subText, fontSize = 12.sp)
                 )
             }
             Spacer(Modifier.height(8.dp))
-            OmrStatsRow(app)
+           OmrStatsPick(app, ty, tm, { ty = it }, { tm = it })
             if (false) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                  OmrStatBox(ot("year_stats", lang), Modifier.weight(1f), { year -= 1; stats = "" }, { year += 1; stats = "" }) {
                     val p = String.format("%04d", year)
@@ -351,10 +354,10 @@ fun OmrCalendarPage(app: AppState) {
                 }
             }
 
-            for (d in 1..dim) {
-                val k = OmrData.key(year, month, d)
-                val isToday = (year == todayY && month == todayM && d == todayD)
-                val isSel = d == shownDay
+            for (d in 1..tdim) {
+                val k = OmrData.key(ty, tm, d)
+                val isToday = (ty == todayY && tm == todayM && d == todayD)
+                val isSel = (ty == year && tm == month && d == shownDay)
                 Row(
                     Modifier
                         .fillMaxWidth()
