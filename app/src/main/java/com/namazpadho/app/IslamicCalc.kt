@@ -117,12 +117,12 @@ private fun ResultBox(text: String, modifier: Modifier = Modifier) {
     Box(
         modifier
             .clip(RoundedCornerShape(10.dp))
-            .background(t.accent.copy(alpha = 0.15f))
-            .border(1.dp, t.accent, RoundedCornerShape(10.dp))
+            .border(1.dp, t.line, RoundedCornerShape(10.dp))
             .padding(horizontal = 8.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center
     ) {
-        BasicText(text, style = TextStyle(color = t.accent, fontSize = 20.sp, fontWeight = FontWeight.Bold))
+                val empty = text.none { it in '1'..'9' }
+        BasicText(if (empty) "Result" else text, style = TextStyle(color = if (empty) t.subText else t.text, fontSize = 17.sp))
     }
 }
 
