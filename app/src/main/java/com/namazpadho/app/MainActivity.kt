@@ -80,7 +80,7 @@ class MainActivity : ComponentActivity() {
                 Box(Modifier.fillMaxSize().background(theme.bg)) {
                     when {
                         splash -> SplashScreen { splash = false }
-                        !app.loggedIn -> LoginScreen(app)
+                        !app.loggedIn -> LoginScreenNew(app)
                         else -> HomeScreen(app)
                     }
                 }
