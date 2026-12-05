@@ -55,7 +55,7 @@ object NameCheck {
 
         // English naam mein 3 ya zyada akshar hon to kam se kam ek swar chahiye
         val allLatin = letters.all { it in 'a'..'z' || it in 'A'..'Z' }
-        if (allLatin && letters.length >= 3 && letters.none { it in VOWELS }) return false
+        if (allLatin && letters.none { it in VOWELS }) return false
         return true
     }
 }
