@@ -263,7 +263,8 @@ fun OmrCalendarPage(app: AppState) {
                     for (c in 0..6) {
                         val d = r * 7 + c - first + 1
                         if (d in 1..dim) {
-                            val sel = d == shownDay
+                           val sel = d == shownDay
+                            val isT = (year == todayY && month == todayM && d == todayD)
                             Box(
                                 Modifier
                                     .weight(1f)
@@ -278,9 +279,9 @@ fun OmrCalendarPage(app: AppState) {
                                 BasicText(
                                     d.toString(),
                                     style = TextStyle(
-                                        color = if (sel) t.onAccent else t.text,
+                                        color = if (sel) t.onAccent else if (isT) t.accent else t.text,
                                         fontSize = 16.sp,
-                                        fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal
+                                        fontWeight = if (sel || isT) FontWeight.Bold else FontWeight.Normal
                                     )
                                 )
                             }
@@ -315,7 +316,8 @@ fun OmrCalendarPage(app: AppState) {
                 )
             }
             Spacer(Modifier.height(8.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OmrStatsRow(app)
+            if (false) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                  OmrStatBox(ot("year_stats", lang), Modifier.weight(1f), { year -= 1; stats = "" }, { year += 1; stats = "" }) {
                     val p = String.format("%04d", year)
                     stats = ot("padhi", lang) + ": " + OmrData.count(p, 1) + "     " +
@@ -355,6 +357,7 @@ fun OmrCalendarPage(app: AppState) {
                         .padding(vertical = 3.dp)
                         .clip(RoundedCornerShape(12.dp))
                         .background(if (isSel) t.accent.copy(alpha = 0.15f) else Color.Transparent)
+                        .border(if (isToday) 1.5.dp else 0.dp, if (isToday) t.accent else Color.Transparent, RoundedCornerShape(12.dp))
                         .padding(vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -387,17 +390,17 @@ fun OmrCalendarPage(app: AppState) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    OmrDot("", 1, green, greenText, red, null)
+                    OmrLegendDot(1, green, red)
                     Spacer(Modifier.width(6.dp))
                     BasicText(ot("padhi", lang), style = TextStyle(color = t.text, fontSize = 13.sp))
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    OmrDot("", 2, green, greenText, red, null)
+                    OmrLegendDot(2, green, red)
                     Spacer(Modifier.width(6.dp))
                     BasicText(ot("nahi", lang), style = TextStyle(color = t.text, fontSize = 13.sp))
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    OmrDot("", 0, green, greenText, red, null)
+                    OmrLegendDot(0, green, red)
                     Spacer(Modifier.width(6.dp))
                     BasicText(ot("pending", lang), style = TextStyle(color = t.text, fontSize = 13.sp))
                 }
