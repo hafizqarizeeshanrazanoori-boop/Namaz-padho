@@ -259,7 +259,19 @@ fun NotifSettingsDialog(app: AppState, onClose: () -> Unit) {
                 }
             }
 
-            Spacer(Modifier.height(14.dp))
+                        Spacer(Modifier.height(10.dp))
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .border(1.dp, t.accent, RoundedCornerShape(12.dp))
+                    .clickable { NotifTest.send(ctx) }
+                    .padding(vertical = 12.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                BasicText("Test notification", style = TextStyle(color = t.accent, fontSize = 15.sp, fontWeight = FontWeight.Bold))
+            }
+            Spacer(Modifier.height(10.dp))
             Box(
                 Modifier
                     .fillMaxWidth()
