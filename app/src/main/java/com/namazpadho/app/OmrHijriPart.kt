@@ -182,6 +182,7 @@ fun OmrHijriSection(app: AppState, selY: Int, selM: Int, selD: Int, onPick: (Int
     val sel = remember(selY, selM, selD, adj) { hFromG(selY, selM, selD, adj) }
     var hy by remember(selY, selM, selD, adj) { mutableStateOf(sel[0]) }
     var hm by remember(selY, selM, selD, adj) { mutableStateOf(sel[1]) }
+    var dlg by remember { mutableStateOf(0) }
     var pk by remember { mutableStateOf(0) }
 
     val td = JC.getInstance()
