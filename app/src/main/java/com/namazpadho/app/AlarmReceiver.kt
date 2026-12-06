@@ -20,6 +20,13 @@ class AlarmReceiver : BroadcastReceiver() {
         }
         val id = intent.getIntExtra("id", -1)
         val round = intent.getIntExtra("round", 0)
+        if (id == -2) {
+            AlarmPlanner.showCall(
+                ctx,
+                AlarmItem(-2, 0, 0, "Namaz", emptyList(), true, true, 3, 3, "Mr Saifi")
+            )
+            return
+                }
         val a = AlarmStore.load(ctx).firstOrNull { it.id == id } ?: return
         if (round == 0 && !a.enabled) return
 
