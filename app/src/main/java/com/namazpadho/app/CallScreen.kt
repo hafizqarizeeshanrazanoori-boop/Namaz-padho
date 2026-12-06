@@ -94,7 +94,6 @@ class CallActivity : ComponentActivity() {
         val vib = intent.getBooleanExtra("vibrate", true)
 
         speaker = Speaker(this)
-        startRinging(vib)
 
         // 45 second tak koi jawab na mile to ringtone band
         handler.postDelayed({
@@ -103,7 +102,7 @@ class CallActivity : ComponentActivity() {
                 (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).cancel(7000 + alarmId)
                 finish()
             }
-        }, 45_000)
+         }, 30_000)
 
         setContent {
             CallRoot(
@@ -128,8 +127,10 @@ class CallActivity : ComponentActivity() {
         stopRinging()
         AlarmPlanner.endCall(this, alarmId)
         CallAudio.begin(this)
-        val text = AlarmSpeak.message(name.ifBlank { "भाई" }, task)
-        handler.postDelayed({ speaker?.sayInCall(text, 1) }, 600)
+        val who = name.ifBlank { "भाई" }
+        val text1 = AlarmSpeak.message(who, task)
+        val text2 = AlarmSpeak.short(who, task)
+        handler.postDelayed({ speaker?.sayTwiceInCall(text1, text2, 1) }, 600)
     }
 
     private fun startRinging(vib: Boolean) {
