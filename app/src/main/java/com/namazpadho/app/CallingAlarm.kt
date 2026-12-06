@@ -155,14 +155,20 @@ fun CallingAlarmPage(app: AppState) {
                         .clip(RoundedCornerShape(16.dp))
                         .border(1.dp, th.line, RoundedCornerShape(16.dp))
                         .clickable {
-                            ctx.startActivity(
-                                Intent(ctx, CallActivity::class.java)
-                                    .putExtra("id", 999)
-                                    .putExtra("task", "Namaz")
-                                    .putExtra("name", "Mr Saifi")
-                                    .putExtra("vibrate", true)
-                            )
-                        }
+                            try {
+                                ctx.startActivity(
+                                    Intent(ctx, CallActivity::class.java)
+                                        .putExtra("id", 999)
+                                        .putExtra("task", "Namaz")
+                                        .putExtra("name", "Mr Saifi")
+                                        .putExtra("vibrate", true)
+                                )
+                            } catch (e: Throwable) {
+                                android.widget.Toast.makeText(
+                                    ctx, e.toString(), android.widget.Toast.LENGTH_LONG
+                                ).show()
+                            }
+                                                }
                         .padding(14.dp),
                     contentAlignment = Alignment.Center
                 ) {
