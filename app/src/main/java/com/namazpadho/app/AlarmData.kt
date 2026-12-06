@@ -31,7 +31,7 @@ object AlarmStore {
                 AlarmItem(1, 5, 0, "Namaz", every, true),
                 AlarmItem(2, 13, 30, "Dawai khana", every, true)
             )
-            save(ctx, d)
+            write(ctx, d)
             return d
         }
         val out = ArrayList<AlarmItem>()
@@ -62,7 +62,8 @@ object AlarmStore {
         return out
     }
 
-    fun save(ctx: Context, list: List<AlarmItem>) {
+    // Sirf phone mein likhta hai
+    private fun write(ctx: Context, list: List<AlarmItem>) {
         val arr = JSONArray()
         list.forEach { a ->
             val o = JSONObject()
@@ -80,9 +81,13 @@ object AlarmStore {
         }
         ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE)
             .edit().putString(KEY, arr.toString()).apply()
-          AlarmPlanner.rescheduleAll(ctx)
-    }        
+    }
 
+    // Likhta hai aur saare alarm waqt par lagata hai
+    fun save(ctx: Context, list: List<AlarmItem>) {
+        write(ctx, list)
+        AlarmPlanner.rescheduleAll(ctx)
+    }
 
     fun nextId(list: List<AlarmItem>): Int = (list.maxOfOrNull { it.id } ?: 0) + 1
 
