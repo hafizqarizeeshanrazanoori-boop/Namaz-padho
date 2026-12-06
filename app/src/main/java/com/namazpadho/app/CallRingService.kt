@@ -88,6 +88,11 @@ class CallRingService : Service() {
 
         stopRinging()
         startRinging(vib)
+                // "Display over other apps" allow ho to call screen khud khule
+        try {
+            startActivity(open)
+        } catch (e: Exception) {
+        }
 
         // 30 second tak koi jawab na mile to band
         handler.removeCallbacksAndMessages(null)
