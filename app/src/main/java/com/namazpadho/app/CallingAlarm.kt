@@ -1,5 +1,6 @@
 package com.namazpadho.app
 
+import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -133,7 +134,40 @@ fun CallingAlarmPage(app: AppState) {
                         )
                     }
                 }
-                Spacer(Modifier.height(100.dp))
+                                Box(
+                    Modifier.fillMaxWidth().padding(bottom = 10.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .border(1.dp, th.line, RoundedCornerShape(16.dp))
+                        .clickable {
+                            ctx.startActivity(
+                                Intent(ctx, CallActivity::class.java)
+                                    .putExtra("id", 999)
+                                    .putExtra("task", "Namaz")
+                                    .putExtra("name", "Mr Saifi")
+                                    .putExtra("vibrate", true)
+                            )
+                        }
+                        .padding(14.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("Test 1: call screen seedha kholo", color = th.accent)
+                }
+                Box(
+                    Modifier.fillMaxWidth().padding(bottom = 10.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .border(1.dp, th.line, RoundedCornerShape(16.dp))
+                        .clickable {
+                            AlarmPlanner.showCall(
+                                ctx,
+                                AlarmItem(999, 0, 0, "Namaz", emptyList(), true, true, 3, 3, "Mr Saifi")
+                            )
+                        }
+                        .padding(14.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("Test 2: notification wali call", color = th.accent)
+                }
+                  Spacer(Modifier.height(100.dp))
             }
             // + button
             Box(
