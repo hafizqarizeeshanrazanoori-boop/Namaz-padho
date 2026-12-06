@@ -39,6 +39,12 @@ class Speaker(context: Context) {
         )
         say(text, lang)
     }
+        // Call mein do message: pehla, thoda gap, phir doosra
+    fun sayTwiceInCall(first: String, second: String, lang: Int) {
+        sayInCall(first, lang)
+        tts?.playSilentUtterance(1500, TextToSpeech.QUEUE_ADD, "gap")
+        tts?.speak(second, TextToSpeech.QUEUE_ADD, null, "namaz2")
+    }
     fun stop() {
         tts?.stop()
         tts?.shutdown()
