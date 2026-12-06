@@ -65,7 +65,8 @@ fun CallingAlarmPage(app: AppState) {
     var list by remember { mutableStateOf(AlarmStore.load(ctx)) }
     var editing by remember { mutableStateOf<AlarmItem?>(null) }
     var showEdit by remember { mutableStateOf(false) }
-
+    androidx.compose.runtime.LaunchedEffect(Unit) { AlarmPlanner.rescheduleAll(ctx) }
+    
     if (showEdit) {
         AlarmEditPage(app, editing) {
             list = AlarmStore.load(ctx)
