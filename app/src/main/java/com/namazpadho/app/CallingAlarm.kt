@@ -29,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -58,6 +59,21 @@ private fun daysText(days: List<Int>): String {
     return days.sorted().joinToString(", ") { n[it - 1] }
 }
 
+private fun nextText(a: AlarmItem): String {
+    val t = AlarmPlanner.nextTime(a)
+    val today = java.util.Calendar.getInstance()
+    today.set(java.util.Calendar.HOUR_OF_DAY, 0)
+    today.set(java.util.Calendar.MINUTE, 0)
+    today.set(java.util.Calendar.SECOND, 0)
+    today.set(java.util.Calendar.MILLISECOND, 0)
+    val d = (t - today.timeInMillis) / 86_400_000L
+    return when (d) {
+        0L -> "aaj"
+        1L -> "kal"
+        else -> d.toString() + " din baad"
+    }
+}
+
 @Composable
 fun CallingAlarmPage(app: AppState) {
     val th = LocalTheme.current
@@ -66,7 +82,7 @@ fun CallingAlarmPage(app: AppState) {
     var editing by remember { mutableStateOf<AlarmItem?>(null) }
     var showEdit by remember { mutableStateOf(false) }
     androidx.compose.runtime.LaunchedEffect(Unit) { AlarmPlanner.rescheduleAll(ctx) }
-    
+
     if (showEdit) {
         AlarmEditPage(app, editing) {
             list = AlarmStore.load(ctx)
@@ -79,7 +95,7 @@ fun CallingAlarmPage(app: AppState) {
                     .verticalScroll(rememberScrollState())
                     .padding(16.dp)
             ) {
-      var crash by remember {
+                var crash by remember {
                     mutableStateOf(ctx.getSharedPreferences("crash", 0).getString("last", null))
                 }
                 if (crash != null) {
@@ -95,6 +111,14 @@ fun CallingAlarmPage(app: AppState) {
                         }.padding(vertical = 10.dp)
                     )
                 }
+                // Jaanch: receiver ko alarm kab mila
+                Text(
+                    "Receiver ko last mila: " +
+                        (ctx.getSharedPreferences("dbg", 0).getString("recv", "kabhi nahi") ?: ""),
+                    color = th.subText,
+                    fontSize = 12.sp
+                )
+                Spacer(Modifier.height(8.dp))
                 // Tutorial video ki khali jagah (video baad mein lagegi)
                 Box(
                     Modifier.fillMaxWidth()
@@ -111,6 +135,7 @@ fun CallingAlarmPage(app: AppState) {
                     Row(
                         Modifier.fillMaxWidth()
                             .padding(bottom = 12.dp)
+                            .alpha(if (a.enabled) 1f else 0.5f)
                             .clip(RoundedCornerShape(20.dp))
                             .background(th.card)
                             .border(1.dp, th.line, RoundedCornerShape(20.dp))
@@ -131,7 +156,8 @@ fun CallingAlarmPage(app: AppState) {
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                daysText(a.days) + " | " + a.task,
+                                daysText(a.days) + " | " + a.task +
+                                    (if (a.enabled) " | Agla: " + nextText(a) else " | Band"),
                                 color = th.subText,
                                 fontSize = 14.sp
                             )
@@ -146,12 +172,14 @@ fun CallingAlarmPage(app: AppState) {
                                 checkedThumbColor = th.onAccent,
                                 checkedTrackColor = th.accent,
                                 uncheckedThumbColor = th.subText,
-                                uncheckedTrackColor = th.line
+                                uncheckedTrackColor = th.subText.copy(alpha = 0.35f)
                             )
                         )
                     }
                 }
-                                Box(
+
+                // Test 1: call screen seedha
+                Box(
                     Modifier.fillMaxWidth().padding(bottom = 10.dp)
                         .clip(RoundedCornerShape(16.dp))
                         .border(1.dp, th.line, RoundedCornerShape(16.dp))
@@ -169,12 +197,14 @@ fun CallingAlarmPage(app: AppState) {
                                     ctx, e.toString(), android.widget.Toast.LENGTH_LONG
                                 ).show()
                             }
-                                                }
+                        }
                         .padding(14.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text("Test 1: call screen seedha kholo", color = th.accent)
                 }
+
+                // Test 2: notification wali call
                 Box(
                     Modifier.fillMaxWidth().padding(bottom = 10.dp)
                         .clip(RoundedCornerShape(16.dp))
@@ -190,7 +220,9 @@ fun CallingAlarmPage(app: AppState) {
                 ) {
                     Text("Test 2: notification wali call", color = th.accent)
                 }
-                                Box(
+
+                // Test 3: 15 second baad alarm
+                Box(
                     Modifier.fillMaxWidth().padding(bottom = 10.dp)
                         .clip(RoundedCornerShape(16.dp))
                         .border(1.dp, th.line, RoundedCornerShape(16.dp))
@@ -204,7 +236,7 @@ fun CallingAlarmPage(app: AppState) {
                                     android.app.PendingIntent.FLAG_IMMUTABLE
                             )
                             (ctx.getSystemService(android.content.Context.ALARM_SERVICE)
-                             as android.app.AlarmManager)
+                                as android.app.AlarmManager)
                                 .setExactAndAllowWhileIdle(
                                     android.app.AlarmManager.RTC_WAKEUP,
                                     System.currentTimeMillis() + 15000,
@@ -218,8 +250,37 @@ fun CallingAlarmPage(app: AppState) {
                     contentAlignment = Alignment.Center
                 ) {
                     Text("Test 3: 15 second baad alarm", color = th.accent)
-                                }
-                  Spacer(Modifier.height(100.dp))
+                }
+
+                // Test 4: pehla alarm 1 minute baad (asli raaste se)
+                Box(
+                    Modifier.fillMaxWidth().padding(bottom = 10.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .border(1.dp, th.line, RoundedCornerShape(16.dp))
+                        .clickable {
+                            val c = java.util.Calendar.getInstance()
+                            c.add(java.util.Calendar.MINUTE, 1)
+                            AlarmStore.upsert(
+                                ctx,
+                                AlarmItem(
+                                    1,
+                                    c.get(java.util.Calendar.HOUR_OF_DAY),
+                                    c.get(java.util.Calendar.MINUTE),
+                                    "Namaz", (1..7).toList(), true, true, 3, 3, "Mr Saifi"
+                                )
+                            )
+                            list = AlarmStore.load(ctx)
+                            android.widget.Toast.makeText(
+                                ctx, "Pehla alarm 1 minute baad ka lag gaya",
+                                android.widget.Toast.LENGTH_LONG
+                            ).show()
+                        }
+                        .padding(14.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("Test 4: pehla alarm 1 minute baad", color = th.accent)
+                }
+                Spacer(Modifier.height(100.dp))
             }
             // + button
             Box(
