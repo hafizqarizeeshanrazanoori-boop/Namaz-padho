@@ -14,7 +14,8 @@ data class AlarmItem(
     val enabled: Boolean,
     val vibrate: Boolean = true,
     val snoozeMin: Int = 3,
-    val snoozeTimes: Int = 3
+    val snoozeTimes: Int = 3,
+    val name: String = ""
 )
 
 object AlarmStore {
@@ -51,7 +52,8 @@ object AlarmStore {
                         o.getBoolean("on"),
                         o.optBoolean("vib", true),
                         o.optInt("sMin", 3),
-                        o.optInt("sTimes", 3)
+                        o.optInt("sTimes", 3),
+                        o.optString("name", "")
                     )
                 )
             }
@@ -73,6 +75,7 @@ object AlarmStore {
             o.put("vib", a.vibrate)
             o.put("sMin", a.snoozeMin)
             o.put("sTimes", a.snoozeTimes)
+            o.put("name", a.name)
             arr.put(o)
         }
         ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE)
