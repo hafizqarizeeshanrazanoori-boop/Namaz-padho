@@ -16,7 +16,7 @@
     </queries>
     <application
         android:label="Namaz Padho"
-        android:icon="@drawable/app_icon"
+        android:icon="@drawable/namaz_logo"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
         <activity
