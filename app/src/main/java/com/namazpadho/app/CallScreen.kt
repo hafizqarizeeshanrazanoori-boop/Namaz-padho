@@ -67,6 +67,15 @@ class CallActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+       val oldHandler = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            try {
+                getSharedPreferences("crash", MODE_PRIVATE).edit()
+                    .putString("last", e.stackTraceToString()).commit()
+            } catch (x: Exception) {
+            }
+            oldHandler?.uncaughtException(t, e)
+        }
         if (Build.VERSION.SDK_INT >= 27) {
             setShowWhenLocked(true)
             setTurnScreenOn(true)
