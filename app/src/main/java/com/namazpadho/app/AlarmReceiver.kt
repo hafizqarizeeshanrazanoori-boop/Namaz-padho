@@ -107,6 +107,7 @@ object AlarmPlanner {
 
     // Answer ya Decline par: agli snooze calls band aur notification hatao
     fun endCall(ctx: Context, id: Int) {
+        CallRingService.stop(ctx)
         cancelSnooze(ctx, id)
         (ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
             .cancel(7000 + id)
@@ -118,7 +119,12 @@ object AlarmPlanner {
         }
     }
 
-    fun showCall(ctx: Context, a: AlarmItem) {
+        fun showCall(ctx: Context, a: AlarmItem) {
+        CallRingService.start(ctx, a)
+    }
+
+    // Purani, sirf notification wali call (ab istemal nahi hoti)
+    fun postCallNotification(ctx: Context, a: AlarmItem) {
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= 26) {
             val ch = NotificationChannel(CHANNEL, "Calling Alarm", NotificationManager.IMPORTANCE_HIGH)
