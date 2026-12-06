@@ -14,6 +14,15 @@ import java.util.Calendar
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         val act = intent.action
+        // Jaanch ke liye: receiver ko kab alarm mila
+        ctx.getSharedPreferences("dbg", 0).edit()
+            .putString(
+                "recv",
+                java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(java.util.Date()) +
+                    " id=" + intent.getIntExtra("id", -9) + " r=" + intent.getIntExtra("round", -9)
+            )
+            .apply()
+
         if (act == Intent.ACTION_BOOT_COMPLETED || act == Intent.ACTION_MY_PACKAGE_REPLACED) {
             AlarmPlanner.rescheduleAll(ctx)
             return
@@ -26,7 +35,7 @@ class AlarmReceiver : BroadcastReceiver() {
                 AlarmItem(-2, 0, 0, "Namaz", emptyList(), true, true, 3, 3, "Mr Saifi")
             )
             return
-                }
+        }
         val a = AlarmStore.load(ctx).firstOrNull { it.id == id } ?: return
         if (round == 0 && !a.enabled) return
 
@@ -59,7 +68,11 @@ object AlarmPlanner {
     private fun setAt(ctx: Context, at: Long, p: PendingIntent) {
         val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         try {
-            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, p)
+            val show = PendingIntent.getActivity(
+                ctx, 0, Intent(ctx, MainActivity::class.java),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            am.setAlarmClock(AlarmManager.AlarmClockInfo(at, show), p)
         } catch (e: SecurityException) {
             am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, p)
         }
@@ -119,7 +132,7 @@ object AlarmPlanner {
         }
     }
 
-        fun showCall(ctx: Context, a: AlarmItem) {
+    fun showCall(ctx: Context, a: AlarmItem) {
         CallRingService.start(ctx, a)
     }
 
