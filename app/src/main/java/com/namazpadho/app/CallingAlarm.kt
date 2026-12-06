@@ -78,6 +78,22 @@ fun CallingAlarmPage(app: AppState) {
                     .verticalScroll(rememberScrollState())
                     .padding(16.dp)
             ) {
+      var crash by remember {
+                    mutableStateOf(ctx.getSharedPreferences("crash", 0).getString("last", null))
+                }
+                if (crash != null) {
+                    Text(crash!!.take(1200), color = th.accent, fontSize = 10.sp)
+                    Text(
+                        "Error hatao",
+                        color = th.text,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.clickable {
+                            ctx.getSharedPreferences("crash", 0).edit().clear().apply()
+                            crash = null
+                        }.padding(vertical = 10.dp)
+                    )
+                }
                 // Tutorial video ki khali jagah (video baad mein lagegi)
                 Box(
                     Modifier.fillMaxWidth()
