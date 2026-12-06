@@ -120,7 +120,7 @@ class CallActivity : ComponentActivity() {
         AlarmPlanner.endCall(this, alarmId)
         CallAudio.begin(this)
         val text = AlarmSpeak.message(name.ifBlank { "भाई" }, task)
-        handler.postDelayed({ speaker?.say(text, 1) }, 600)
+        handler.postDelayed({ speaker?.sayInCall(text, 1) }, 600)
     }
 
     private fun startRinging(vib: Boolean) {
@@ -171,6 +171,7 @@ class CallActivity : ComponentActivity() {
     override fun onDestroy() {
         release()
         handler.removeCallbacksAndMessages(null)
+        if (answered) CallAudio.end(this)
         super.onDestroy()
     }
 }
