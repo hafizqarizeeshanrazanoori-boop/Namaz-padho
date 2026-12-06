@@ -189,6 +189,35 @@ fun CallingAlarmPage(app: AppState) {
                 ) {
                     Text("Test 2: notification wali call", color = th.accent)
                 }
+                                Box(
+                    Modifier.fillMaxWidth().padding(bottom = 10.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .border(1.dp, th.line, RoundedCornerShape(16.dp))
+                        .clickable {
+                            val i = Intent(ctx, AlarmReceiver::class.java)
+                                .putExtra("id", -2)
+                                .putExtra("round", 99)
+                            val p = android.app.PendingIntent.getBroadcast(
+                                ctx, 4242, i,
+                                android.app.PendingIntent.FLAG_UPDATE_CURRENT or
+                                    android.app.PendingIntent.FLAG_IMMUTABLE
+                            )
+                            (ctx.getSystemService(android.content.Context.ALARM_SERVICE)
+                             as android.app.AlarmManager)
+                                .setExactAndAllowWhileIdle(
+                                    android.app.AlarmManager.RTC_WAKEUP,
+                                    System.currentTimeMillis() + 15000,
+                                    p
+                                )
+                            android.widget.Toast.makeText(
+                                ctx, "15 second mein alarm bajega", android.widget.Toast.LENGTH_LONG
+                            ).show()
+                        }
+                        .padding(14.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("Test 3: 15 second baad alarm", color = th.accent)
+                                }
                   Spacer(Modifier.height(100.dp))
             }
             // + button
