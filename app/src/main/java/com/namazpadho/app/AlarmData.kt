@@ -80,7 +80,9 @@ object AlarmStore {
         }
         ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE)
             .edit().putString(KEY, arr.toString()).apply()
-    }
+          AlarmPlanner.rescheduleAll(ctx)
+    }        
+
 
     fun nextId(list: List<AlarmItem>): Int = (list.maxOfOrNull { it.id } ?: 0) + 1
 
@@ -93,6 +95,7 @@ object AlarmStore {
     }
 
     fun delete(ctx: Context, id: Int) {
+        AlarmPlanner.cancelAll(ctx, id)
         save(ctx, load(ctx).filter { it.id != id })
     }
 
