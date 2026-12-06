@@ -1,6 +1,7 @@
 package com.namazpadho.app
 
 import android.content.Context
+import android.media.AudioAttributes
 import android.speech.tts.TextToSpeech
 import java.util.Locale
 
@@ -28,7 +29,16 @@ class Speaker(context: Context) {
         }
         tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "namaz")
     }
-
+    // Sirf call screen ke liye: awaaz call wale rasta se jaye
+    fun sayInCall(text: String, lang: Int) {
+        tts?.setAudioAttributes(
+            AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                .build()
+        )
+        say(text, lang)
+    }
     fun stop() {
         tts?.stop()
         tts?.shutdown()
