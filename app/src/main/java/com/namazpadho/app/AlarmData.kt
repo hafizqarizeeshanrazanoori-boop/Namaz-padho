@@ -11,7 +11,10 @@ data class AlarmItem(
     val minute: Int,
     val task: String,
     val days: List<Int>,
-    val enabled: Boolean
+    val enabled: Boolean,
+    val vibrate: Boolean = true,
+    val snoozeMin: Int = 3,
+    val snoozeTimes: Int = 3
 )
 
 object AlarmStore {
@@ -45,7 +48,10 @@ object AlarmStore {
                         o.getInt("m"),
                         o.getString("task"),
                         days,
-                        o.getBoolean("on")
+                        o.getBoolean("on"),
+                        o.optBoolean("vib", true),
+                        o.optInt("sMin", 3),
+                        o.optInt("sTimes", 3)
                     )
                 )
             }
@@ -64,6 +70,9 @@ object AlarmStore {
             o.put("task", a.task)
             o.put("days", JSONArray(a.days))
             o.put("on", a.enabled)
+            o.put("vib", a.vibrate)
+            o.put("sMin", a.snoozeMin)
+            o.put("sTimes", a.snoozeTimes)
             arr.put(o)
         }
         ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE)
