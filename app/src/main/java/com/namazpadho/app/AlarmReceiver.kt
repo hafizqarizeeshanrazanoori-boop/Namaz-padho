@@ -22,7 +22,10 @@ class AlarmReceiver : BroadcastReceiver() {
                     " id=" + intent.getIntExtra("id", -9) + " r=" + intent.getIntExtra("round", -9)
             )
             .apply()
-
+                    if (act == "com.namazpadho.app.DECLINE") {
+            AlarmPlanner.endCall(ctx, intent.getIntExtra("id", -1))
+            return
+                    }
         if (act == Intent.ACTION_BOOT_COMPLETED || act == Intent.ACTION_MY_PACKAGE_REPLACED) {
             AlarmPlanner.rescheduleAll(ctx)
             return
