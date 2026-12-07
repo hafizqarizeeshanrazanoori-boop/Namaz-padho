@@ -70,6 +70,28 @@ class CallRingService : Service() {
             this, id, open,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+                val person = androidx.core.app.Person.Builder()
+            .setName("Namaz Padho")
+            .setImportant(true)
+            .build()
+        val answerIntent = Intent(this, CallActivity::class.java)
+            .putExtra("id", id)
+            .putExtra("task", task)
+            .putExtra("name", name)
+            .putExtra("vibrate", vib)
+            .putExtra("autoAnswer", true)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        val answerPi = PendingIntent.getActivity(
+            this, id + 5000, answerIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val declinePi = PendingIntent.getBroadcast(
+            this, id + 6000,
+            Intent(this, AlarmReceiver::class.java)
+                .setAction("com.namazpadho.app.DECLINE")
+                .putExtra("id", id),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
         val n = NotificationCompat.Builder(this, AlarmPlanner.CHANNEL)
             .setSmallIcon(android.R.drawable.sym_call_incoming)
             .setContentTitle("Namaz Padho")
@@ -79,6 +101,7 @@ class CallRingService : Service() {
             .setOngoing(true)
             .setContentIntent(full)
             .setFullScreenIntent(full, true)
+            .setStyle(NotificationCompat.CallStyle.forIncomingCall(person, declinePi, answerPi))
             .build()
         if (Build.VERSION.SDK_INT >= 29) {
             startForeground(7000 + id, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
