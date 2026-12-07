@@ -39,16 +39,42 @@ class MainActivity : ComponentActivity() {
         setContent {
             var splash by remember { mutableStateOf(true) }
             var tick by remember { mutableStateOf(0) }
+            // 0 = notification, 1 = location, 2 = full-screen (box)
+            var step by remember { mutableStateOf(0) }
             val ctx = LocalContext.current
-            val permLauncher = rememberLauncherForActivityResult(
+            val notifLauncher = rememberLauncherForActivityResult(
                 ActivityResultContracts.RequestPermission()
-            ) { }
-            LaunchedEffect(Unit) {
-                if (Build.VERSION.SDK_INT >= 33 &&
-                    ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS)
-                    != PackageManager.PERMISSION_GRANTED
-                ) {
-                    permLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            ) { step = 1 }
+            val locLauncher = rememberLauncherForActivityResult(
+                ActivityResultContracts.RequestMultiplePermissions()
+            ) { step = 2 }
+            LaunchedEffect(step) {
+                if (step == 0) {
+                    if (Build.VERSION.SDK_INT >= 33 &&
+                        ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS)
+                        != PackageManager.PERMISSION_GRANTED
+                    ) {
+                        notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    } else {
+                        step = 1
+                    }
+                } else if (step == 1) {
+                    val fine = ContextCompat.checkSelfPermission(
+                        ctx, Manifest.permission.ACCESS_FINE_LOCATION
+                    ) == PackageManager.PERMISSION_GRANTED
+                    val coarse = ContextCompat.checkSelfPermission(
+                        ctx, Manifest.permission.ACCESS_COARSE_LOCATION
+                    ) == PackageManager.PERMISSION_GRANTED
+                    if (!fine && !coarse) {
+                        locLauncher.launch(
+                            arrayOf(
+                                Manifest.permission.ACCESS_FINE_LOCATION,
+                                Manifest.permission.ACCESS_COARSE_LOCATION
+                            )
+                        )
+                    } else {
+                        step = 2
+                    }
                 }
             }
             LaunchedEffect(app.city, app.lang, app.hijriAdj, app.first, app.last, app.hanafi, app.method, app.loggedIn) {
@@ -83,6 +109,8 @@ class MainActivity : ComponentActivity() {
                         !app.loggedIn -> LoginScreenNew(app)
                         else -> HomeScreen(app)
                     }
+                    // Teesra step: Full-screen ijazat ka box (tap par seedha settings)
+                    if (step >= 2) PermissionPrompt()
                 }
             }
         }
