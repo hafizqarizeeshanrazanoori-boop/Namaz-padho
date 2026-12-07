@@ -94,6 +94,7 @@ class CallActivity : ComponentActivity() {
         val vib = intent.getBooleanExtra("vibrate", true)
 
         speaker = Speaker(this)
+        if (intent.getBooleanExtra("autoAnswer", false)) answer(name, task)
 
         // 45 second tak koi jawab na mile to ringtone band
         handler.postDelayed({
@@ -130,7 +131,7 @@ class CallActivity : ComponentActivity() {
         val who = name.ifBlank { "भाई" }
         val text1 = AlarmSpeak.message(who, task)
         val text2 = AlarmSpeak.short(who, task)
-        handler.postDelayed({ speaker?.sayTwiceInCall(text1, text2, 1) }, 600)
+        handler.postDelayed({ speaker?.sayTwiceInCall(text1, text2, 1) }, 1500)
     }
 
     private fun startRinging(vib: Boolean) {
@@ -207,7 +208,11 @@ private fun CallBtn(label: String, glyph: String, on: Boolean, onClick: () -> Un
 @Composable
 private fun CallRoot(onAnswer: () -> Unit, onDecline: () -> Unit, onEnd: () -> Unit) {
     val ctx = LocalContext.current
-    var inCall by remember { mutableStateOf(false) }
+    var inCall by remember {
+        mutableStateOf(
+            (ctx as? android.app.Activity)?.intent?.getBooleanExtra("autoAnswer", false) ?: false
+        )
+        }
     var keypadOpen by remember { mutableStateOf(false) }
     var typed by remember { mutableStateOf("") }
     var stopOn by remember { mutableStateOf(false) }
