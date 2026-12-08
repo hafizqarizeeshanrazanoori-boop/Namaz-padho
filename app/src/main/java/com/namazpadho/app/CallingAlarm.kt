@@ -300,3 +300,18 @@ fun CallingAlarmPage(app: AppState) {
         }
     }
 }
+
+private fun nextAlarmLine(list: List<AlarmItem>): String {
+    val on = list.filter { it.enabled }
+    if (on.isEmpty()) return "Koi alarm chalu nahi hai"
+    val diff = on.minOf { AlarmPlanner.nextTime(it) } - System.currentTimeMillis()
+    val mins = ((diff + 59999L) / 60000L).toInt().coerceAtLeast(0)
+    val d = mins / 1440
+    val h = (mins % 1440) / 60
+    val m = mins % 60
+    val parts = ArrayList<String>()
+    if (d > 0) parts.add(d.toString() + " din")
+    if (h > 0) parts.add(h.toString() + " ghante")
+    if (m > 0 || parts.isEmpty()) parts.add(m.toString() + " minute")
+    return "Agla alarm " + parts.joinToString(" ") + " me"
+} 
