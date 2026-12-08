@@ -61,6 +61,9 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import kotlinx.coroutines.delay
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
+import androidx.compose.ui.platform.LocalDensity
 
 // Patla teer (chevron). dir: 0 = peeche, 1 = aage, 2 = neeche
 @Composable
@@ -284,7 +287,7 @@ fun HomeScreen(app: AppState) {
     val menuLabel = listOf("Menu", "मेन्यू", "مینو", "القائمة")[lang]
     val close = L.t("close", lang)
 
-    Column(Modifier.fillMaxSize().background(th.bg)) {
+    Column(Modifier.fillMaxSize().background(th.bg).imePadding()) {
         Row(
             Modifier.fillMaxWidth()
                 .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
@@ -337,7 +340,7 @@ fun HomeScreen(app: AppState) {
                 else -> PlaceholderPage(lang)
             }
         }
-        Row(
+          if (WindowInsets.ime.getBottom(LocalDensity.current) == 0) Row(
             Modifier.fillMaxWidth()
                 .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                 .background(th.bar)
