@@ -57,6 +57,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 
+object CallFlag {
+    var auto by mutableStateOf(false)
+}
 class CallActivity : ComponentActivity() {
     private var ringtone: Ringtone? = null
     private var vibrator: Vibrator? = null
@@ -92,6 +95,7 @@ class CallActivity : ComponentActivity() {
         val name = intent.getStringExtra("name") ?: ""
         val task = intent.getStringExtra("task") ?: ""
         val vib = intent.getBooleanExtra("vibrate", true)
+        CallFlag.auto = intent.getBooleanExtra("autoAnswer", false)
 
         speaker = Speaker(this)
         if (intent.getBooleanExtra("autoAnswer", false)) answer(name, task)
@@ -121,7 +125,17 @@ class CallActivity : ComponentActivity() {
             )
         }
     }
-
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.getBooleanExtra("autoAnswer", false)) {
+            CallFlag.auto = true
+            answer(
+                intent.getStringExtra("name") ?: "",
+                intent.getStringExtra("task") ?: ""
+            )
+        }
+    }
     private fun answer(name: String, task: String) {
         if (answered) return
         answered = true
@@ -224,6 +238,7 @@ private fun CallRoot(onAnswer: () -> Unit, onDecline: () -> Unit, onEnd: () -> U
         )
         }
     var keypadOpen by remember { mutableStateOf(false) }
+     androidx.compose.runtime.LaunchedEffect(CallFlag.auto) { if (CallFlag.auto) inCall = true }
     var typed by remember { mutableStateOf("") }
     var stopOn by remember { mutableStateOf(false) }
     var muteOn by remember { mutableStateOf(false) }
