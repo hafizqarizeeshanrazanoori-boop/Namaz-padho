@@ -169,23 +169,7 @@ fun AlarmEditPage(app: AppState, item: AlarmItem?, onDone: () -> Unit) {
         // Time
         EditCard {
             Text("Time", color = th.subText, fontSize = 13.sp)
-            Text(
-                editTimeText(hour, minute),
-                color = th.text,
-                fontSize = 44.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.fillMaxWidth().clickable {
-                    TimePickerDialog(
-                        ctx,
-                        { _, h, m ->
-                            hour = h
-                            minute = m
-                        },
-                        hour, minute, false
-                    ).show()
-                }.padding(vertical = 6.dp)
-            )
-            Text("Badalne ke liye time par tap karein", color = th.subText, fontSize = 12.sp)
+            TimeWheel(hour, minute) { h, m -> hour = h; minute = m }
         }
 
         // Name
