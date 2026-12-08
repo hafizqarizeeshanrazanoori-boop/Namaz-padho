@@ -72,6 +72,7 @@ class CallRingService : Service() {
         )
                 val person = androidx.core.app.Person.Builder()
             .setName("Namaz Padho")
+            .setIcon(androidx.core.graphics.drawable.IconCompat.createWithResource(this, R.drawable.namaz_logo))
             .setImportant(true)
             .build()
         val answerIntent = Intent(this, CallActivity::class.java)
