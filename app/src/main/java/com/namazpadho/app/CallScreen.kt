@@ -128,6 +128,8 @@ class CallActivity : ComponentActivity() {
         stopRinging()
         AlarmPlanner.endCall(this, alarmId)
         CallAudio.begin(this)
+        handler.postDelayed({ CallAudio.choose(this, "Speaker") }, 400)
+        handler.postDelayed({ CallAudio.choose(this, "Speaker") }, 1400)
         val who = name.ifBlank { "भाई" }
         val text1 = AlarmSpeak.message(who, task)
         val text2 = AlarmSpeak.short(who, task)
@@ -217,7 +219,7 @@ private fun CallRoot(onAnswer: () -> Unit, onDecline: () -> Unit, onEnd: () -> U
     var typed by remember { mutableStateOf("") }
     var stopOn by remember { mutableStateOf(false) }
     var muteOn by remember { mutableStateOf(false) }
-    var route by remember { mutableStateOf("Phone") }
+    var route by remember { mutableStateOf("Speaker") }
     var routeOpen by remember { mutableStateOf(false) }
     val tone = remember {
         try { ToneGenerator(AudioManager.STREAM_DTMF, 80) } catch (e: Exception) { null }
