@@ -133,7 +133,15 @@ class CallActivity : ComponentActivity() {
         val who = name.ifBlank { "भाई" }
         val text1 = AlarmSpeak.message(who, task)
         val text2 = AlarmSpeak.short(who, task)
-        handler.postDelayed({ speaker?.sayTwiceInCall(text1, text2, 1) }, 1500)
+        handler.postDelayed({
+            speaker?.sayTwiceInCall(text1, text2, 1) {
+                runOnUiThread {
+                    release()
+                    CallAudio.end(this)
+                    finish()
+                }
+            }
+        }, 1500)
     }
 
     private fun startRinging(vib: Boolean) {
