@@ -31,7 +31,7 @@ object CallAudio {
     // Answer par: call jaisa audio mode, pehle phone ke kaan wale hisse se
     fun begin(ctx: Context) {
         am(ctx).mode = AudioManager.MODE_IN_COMMUNICATION
-        choose(ctx, "Phone")
+        choose(ctx, "Speaker")
     }
 
     @Suppress("DEPRECATION")
@@ -46,7 +46,8 @@ object CallAudio {
                         else -> d.type == AudioDeviceInfo.TYPE_BUILTIN_EARPIECE
                     }
                 }
-                if (dev != null) a.setCommunicationDevice(dev)
+                 val ok = dev != null && a.setCommunicationDevice(dev)
+                if (!ok) a.isSpeakerphoneOn = (name == "Speaker")
             } else {
                 when (name) {
                     "Bluetooth" -> {
