@@ -23,18 +23,18 @@ object AlarmSpeak {
         }
     }
 
-    // Doosri baar ka chhota message (bina salam)
+    // Doosri baar ka message (bina salam)
     fun short(name: String, task: String): String {
         val t = task.trim()
         return when {
             has(t, "namaz", "namaaz", "salah", "salat", "नमाज", "نماز") ->
-                "$name, आपकी नमाज़ का वक़्त हो गया है।"
+                "$name, क्या आप मुझे सुन रहे हैं? आपकी नमाज़ का वक़्त हो गया है। बराए मेहरबानी नमाज़ पढ़ लें।"
             has(t, "dawai", "dawa", "davai", "medicine", "tablet", "दवा") ->
-                "$name, आपकी दवाई खाने का वक़्त हो गया है।"
+                "$name, क्या आप मुझे सुन रहे हैं? आपकी दवाई खाने का वक़्त हो गया है। बराए मेहरबानी दवाई खा लें।"
             has(t, "padhai", "padhna", "study", "पढ") ->
-                "$name, आपकी पढ़ाई का वक़्त हो गया है।"
+                "$name, क्या आप मुझे सुन रहे हैं? आपकी पढ़ाई का वक़्त हो गया है। बराए मेहरबानी पढ़ाई शुरू कर लें।"
             else ->
-                "$name, आपके $t का वक़्त हो गया है।"
+                "$name, क्या आप मुझे सुन रहे हैं? आपके $t का वक़्त हो गया है। बराए मेहरबानी अपना यह काम कर लें।"
         }
     }
 }
