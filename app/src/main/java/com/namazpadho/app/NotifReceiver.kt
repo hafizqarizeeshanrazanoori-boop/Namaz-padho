@@ -62,6 +62,7 @@ object NotifSched {
         ensureChannel(c)
         val b = NotificationCompat.Builder(c, CH)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setLargeIcon(android.graphics.BitmapFactory.decodeResource(c.resources, R.drawable.namaz_logo))
             .setContentTitle(title)
             .setContentText(body.lines().first())
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
