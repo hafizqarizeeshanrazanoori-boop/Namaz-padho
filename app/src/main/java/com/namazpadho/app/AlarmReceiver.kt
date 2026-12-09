@@ -9,164 +9,122 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
-import java.util.Calendar
 
-class AlarmReceiver : BroadcastReceiver() {
-    override fun onReceive(ctx: Context, intent: Intent) {
-        val act = intent.action
-        // Jaanch ke liye: receiver ko kab alarm mila
-        ctx.getSharedPreferences("dbg", 0).edit()
-            .putString(
-                "recv",
-                java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(java.util.Date()) +
-                    " id=" + intent.getIntExtra("id", -9) + " r=" + intent.getIntExtra("round", -9)
-            )
-            .apply()
-                    if (act == "com.namazpadho.app.DECLINE") {
-            AlarmPlanner.endCall(ctx, intent.getIntExtra("id", -1))
-            return
-                    }
-        if (act == Intent.ACTION_BOOT_COMPLETED || act == Intent.ACTION_MY_PACKAGE_REPLACED) {
-            AlarmPlanner.rescheduleAll(ctx)
-            return
-        }
-        val id = intent.getIntExtra("id", -1)
-        val round = intent.getIntExtra("round", 0)
-        if (id == -2) {
-            AlarmPlanner.showCall(
-                ctx,
-                AlarmItem(-2, 0, 0, "Namaz", emptyList(), true, true, 3, 3, "Mr Saifi")
-            )
-            return
-        }
-        val a = AlarmStore.load(ctx).firstOrNull { it.id == id } ?: return
-        if (round == 0 && !a.enabled) return
+object NotifSched {
+    const val CH = "namaz_times"
+    const val CH_AZAN = "namaz_azan"
+    const val ACT_ALARM = "com.namazpadho.app.ALARM"
+    const val ACT_ANS = "com.namazpadho.app.ANS"
+    private const val FLAGS = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 
-        // Agli snooze call lagao
-        if (round < a.snoozeTimes) AlarmPlanner.scheduleSnooze(ctx, a, round + 1)
-        if (round == 0) {
-            if (a.days.isNotEmpty()) {
-                AlarmPlanner.scheduleAlarm(ctx, a) // agla din
-            } else {
-                AlarmStore.toggle(ctx, a.id, false) // ek baar wala alarm band
-            }
+    fun ensureChannel(c: Context) {
+        if (Build.VERSION.SDK_INT >= 26) {
+            val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            nm.createNotificationChannel(
+                NotificationChannel(CH, "Namaz", NotificationManager.IMPORTANCE_HIGH)
+            )
+            val ac = NotificationChannel(CH_AZAN, "Azan", NotificationManager.IMPORTANCE_HIGH)
+            ac.setSound(
+                android.net.Uri.parse("android.resource://" + c.packageName + "/" + R.raw.azan),
+                android.media.AudioAttributes.Builder()
+                    .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIC)
+                    .build()
+            )
+            nm.createNotificationChannel(ac)
         }
-        AlarmPlanner.showCall(ctx, a)
+    }
+
+    // Agla notification ka alarm lagata hai
+    fun schedule(c: Context, after: Long = System.currentTimeMillis()) {
+        NotifCfg.load(c)
+        val e = NotifPlan.next(after) ?: return
+        val i = Intent(c, NotifReceiver::class.java)
+            .setAction(ACT_ALARM)
+            .putExtra("time", e.time)
+            .putExtra("type", e.type)
+            .putExtra("index", e.index)
+            .putExtra("dk", e.dateKey)
+            .putExtra("title", e.title)
+            .putExtra("body", e.body)
+        val pi = PendingIntent.getBroadcast(c, 1, i, FLAGS)
+        val am = c.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()
+        try {
+            if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, e.time, pi)
+            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, e.time, pi)
+        } catch (x: SecurityException) {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, e.time, pi)
+        }
+    }
+
+    private fun ans(c: Context, id: Int, index: Int, dk: String, a: Int): PendingIntent {
+        val i = Intent(c, NotifReceiver::class.java)
+            .setAction(ACT_ANS)
+            .putExtra("id", id)
+            .putExtra("index", index)
+            .putExtra("dk", dk)
+            .putExtra("ans", a)
+        return PendingIntent.getBroadcast(c, id * 2 + a, i, FLAGS)
+    }
+
+    // type: 0 waqt ka message, 1 aur 2 Han/Na sawal, 3 azan
+    fun show(c: Context, id: Int, type: Int, index: Int, dk: String, title: String, body: String) {
+        ensureChannel(c)
+        val b = NotificationCompat.Builder(c, if (type == 3) CH_AZAN else CH)
+            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setLargeIcon(android.graphics.BitmapFactory.decodeResource(c.resources, R.drawable.namaz_logo))
+            .setContentTitle(title)
+            .setContentText(body.lines().first())
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+        val open = c.packageManager.getLaunchIntentForPackage(c.packageName)
+        if (open != null) {
+            b.setContentIntent(PendingIntent.getActivity(c, 0, open, FLAGS))
+        }
+        if (type == 1 || type == 2) {
+            b.addAction(0, NotifPlan.YES[NotifCfg.lang], ans(c, id, index, dk, 1))
+            b.addAction(0, NotifPlan.NO[NotifCfg.lang], ans(c, id, index, dk, 2))
+        }
+        val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        nm.notify(id, b.build())
     }
 }
 
-object AlarmPlanner {
-    const val CHANNEL = "calling_alarm"
-
-    private fun pi(ctx: Context, id: Int, round: Int): PendingIntent {
-        val i = Intent(ctx, AlarmReceiver::class.java)
-            .putExtra("id", id)
-            .putExtra("round", round)
-        return PendingIntent.getBroadcast(
-            ctx, id * 100 + round, i,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-    }
-
-    private fun setAt(ctx: Context, at: Long, p: PendingIntent) {
-        val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        try {
-            val show = PendingIntent.getActivity(
-                ctx, 0, Intent(ctx, MainActivity::class.java),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-            am.setAlarmClock(AlarmManager.AlarmClockInfo(at, show), p)
-        } catch (e: SecurityException) {
-            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, p)
-        }
-    }
-
-    // Agla waqt jab alarm bajna hai
-    fun nextTime(a: AlarmItem): Long {
-        val now = System.currentTimeMillis()
-        for (add in 0..7) {
-            val c = Calendar.getInstance()
-            c.add(Calendar.DAY_OF_YEAR, add)
-            c.set(Calendar.HOUR_OF_DAY, a.hour)
-            c.set(Calendar.MINUTE, a.minute)
-            c.set(Calendar.SECOND, 0)
-            c.set(Calendar.MILLISECOND, 0)
-            val dow = c.get(Calendar.DAY_OF_WEEK)
-            if (c.timeInMillis > now && (a.days.isEmpty() || a.days.contains(dow))) {
-                return c.timeInMillis
+class NotifReceiver : BroadcastReceiver() {
+    override fun onReceive(c: Context, intent: Intent) {
+        when (intent.action) {
+            NotifSched.ACT_ALARM -> {
+                NotifCfg.load(c)
+                val time = intent.getLongExtra("time", 0L)
+                val type = intent.getIntExtra("type", 0)
+                val index = intent.getIntExtra("index", 0)
+                val dk = intent.getStringExtra("dk") ?: ""
+                val title = intent.getStringExtra("title") ?: ""
+                val body = intent.getStringExtra("body") ?: ""
+                val id = (time / 60000L).toInt() * 4 + type
+                var skip = false
+                if (type == 1 || type == 2) {
+                    OmrData.load(c)
+                    if (OmrData.get(dk, index) != 0) skip = true
+                }
+                if (!skip) NotifSched.show(c, id, type, index, dk, title, body)
+                NotifSched.schedule(c, maxOf(time, System.currentTimeMillis()))
+            }
+            NotifSched.ACT_ANS -> {
+                val id = intent.getIntExtra("id", 0)
+                val index = intent.getIntExtra("index", 0)
+                val dk = intent.getStringExtra("dk") ?: ""
+                val a = intent.getIntExtra("ans", 0)
+                OmrData.load(c)
+                OmrData.set(c, dk, index, a)
+                val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                nm.cancel(id)
+            }
+            Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> {
+                NotifSched.schedule(c)
             }
         }
-        return now + 24 * 60 * 60 * 1000L
-    }
-
-    fun scheduleAlarm(ctx: Context, a: AlarmItem) {
-        setAt(ctx, nextTime(a), pi(ctx, a.id, 0))
-    }
-
-    fun scheduleSnooze(ctx: Context, a: AlarmItem, round: Int) {
-        setAt(ctx, System.currentTimeMillis() + a.snoozeMin * 60_000L, pi(ctx, a.id, round))
-    }
-
-    fun cancelMain(ctx: Context, id: Int) {
-        (ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(pi(ctx, id, 0))
-    }
-
-    fun cancelSnooze(ctx: Context, id: Int) {
-        val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        for (r in 1..10) am.cancel(pi(ctx, id, r))
-    }
-
-    fun cancelAll(ctx: Context, id: Int) {
-        cancelMain(ctx, id)
-        cancelSnooze(ctx, id)
-    }
-
-    // Answer ya Decline par: agli snooze calls band aur notification hatao
-    fun endCall(ctx: Context, id: Int) {
-        CallRingService.stop(ctx)
-        cancelSnooze(ctx, id)
-        (ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
-            .cancel(7000 + id)
-    }
-
-    fun rescheduleAll(ctx: Context) {
-        AlarmStore.load(ctx).forEach { a ->
-            if (a.enabled) scheduleAlarm(ctx, a) else cancelMain(ctx, a.id)
-        }
-    }
-
-    fun showCall(ctx: Context, a: AlarmItem) {
-        CallRingService.start(ctx, a)
-    }
-
-    // Purani, sirf notification wali call (ab istemal nahi hoti)
-    fun postCallNotification(ctx: Context, a: AlarmItem) {
-        val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (Build.VERSION.SDK_INT >= 26) {
-            val ch = NotificationChannel(CHANNEL, "Calling Alarm", NotificationManager.IMPORTANCE_HIGH)
-            ch.setSound(null, null)
-            nm.createNotificationChannel(ch)
-        }
-        val i = Intent(ctx, CallActivity::class.java)
-            .putExtra("id", a.id)
-            .putExtra("task", a.task)
-            .putExtra("name", a.name)
-            .putExtra("vibrate", a.vibrate)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-        val full = PendingIntent.getActivity(
-            ctx, a.id, i,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        val n = NotificationCompat.Builder(ctx, CHANNEL)
-            .setSmallIcon(android.R.drawable.sym_call_incoming)
-            .setContentTitle(a.task)
-            .setContentText("Incoming Call")
-            .setCategory(NotificationCompat.CATEGORY_CALL)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setOngoing(true)
-            .setContentIntent(full)
-            .setFullScreenIntent(full, true)
-            .build()
-        nm.notify(7000 + a.id, n)
     }
 }
