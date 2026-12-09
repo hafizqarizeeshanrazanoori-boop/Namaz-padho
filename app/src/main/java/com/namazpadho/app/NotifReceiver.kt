@@ -12,6 +12,7 @@ import androidx.core.app.NotificationCompat
 
 object NotifSched {
     const val CH = "namaz_times"
+    const val CH_AZAN = "namaz_azan"
     const val ACT_ALARM = "com.namazpadho.app.ALARM"
     const val ACT_ANS = "com.namazpadho.app.ANS"
     private const val FLAGS = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -22,6 +23,15 @@ object NotifSched {
             nm.createNotificationChannel(
                 NotificationChannel(CH, "Namaz", NotificationManager.IMPORTANCE_HIGH)
             )
+            val ac = NotificationChannel(CH_AZAN, "Azan", NotificationManager.IMPORTANCE_HIGH)
+            ac.setSound(
+                android.net.Uri.parse("android.resource://" + c.packageName + "/" + R.raw.azan),
+                android.media.AudioAttributes.Builder()
+                    .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            )
+            nm.createNotificationChannel(ac)
         }
     }
 
@@ -58,9 +68,10 @@ object NotifSched {
         return PendingIntent.getBroadcast(c, id * 2 + a, i, FLAGS)
     }
 
+    // type: 0 waqt ka message, 1 aur 2 Han/Na sawal, 3 azan
     fun show(c: Context, id: Int, type: Int, index: Int, dk: String, title: String, body: String) {
         ensureChannel(c)
-        val b = NotificationCompat.Builder(c, CH)
+        val b = NotificationCompat.Builder(c, if (type == 3) CH_AZAN else CH)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setLargeIcon(android.graphics.BitmapFactory.decodeResource(c.resources, R.drawable.namaz_logo))
             .setContentTitle(title)
@@ -72,7 +83,7 @@ object NotifSched {
         if (open != null) {
             b.setContentIntent(PendingIntent.getActivity(c, 0, open, FLAGS))
         }
-        if (type != 0) {
+        if (type == 1 || type == 2) {
             b.addAction(0, NotifPlan.YES[NotifCfg.lang], ans(c, id, index, dk, 1))
             b.addAction(0, NotifPlan.NO[NotifCfg.lang], ans(c, id, index, dk, 2))
         }
@@ -92,9 +103,9 @@ class NotifReceiver : BroadcastReceiver() {
                 val dk = intent.getStringExtra("dk") ?: ""
                 val title = intent.getStringExtra("title") ?: ""
                 val body = intent.getStringExtra("body") ?: ""
-                val id = (time / 60000L).toInt() * 3 + type
+                val id = (time / 60000L).toInt() * 4 + type
                 var skip = false
-                if (type != 0) {
+                if (type == 1 || type == 2) {
                     OmrData.load(c)
                     if (OmrData.get(dk, index) != 0) skip = true
                 }
