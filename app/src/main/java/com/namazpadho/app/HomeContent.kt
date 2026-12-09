@@ -112,6 +112,21 @@ fun HomeContent(app: AppState) {
     val dark = th.bg.luminance() < 0.5f
     val startC = if (dark) Color(0xFF5BE3A0) else Color(0xFF168A57)
     val endC = if (dark) Color(0xFFFFB259) else Color(0xFFD9730D)
+    val otherTitle = listOf("Other Time", "अन्य समय", "دوسرے اوقات", "أوقات أخرى")[lang]
+    val sunrise = rows[0].end.time
+    val zawalStart = rows[1].start.time - 10 * 60000L
+    val others = listOf(
+        Triple("🌌", listOf("Sehri", "सहरी", "سحری", "السحور"),
+            Pair<Date?, Date?>(null, rows[0].start)),
+        Triple("🌄", listOf("Ishraq", "इशराक़", "اشراق", "الإشراق"),
+            Pair<Date?, Date?>(Date(sunrise + 15 * 60000L), Date(sunrise + 60 * 60000L))),
+        Triple("🌞", listOf("Chasht", "चाश्त", "چاشت", "الضحى"),
+            Pair<Date?, Date?>(Date(sunrise + 60 * 60000L), Date(zawalStart))),
+        Triple("🕛", listOf("Zawal", "ज़वाल", "زوال", "الزوال"),
+            Pair<Date?, Date?>(Date(zawalStart), rows[1].start)),
+        Triple("🌆", listOf("Iftari", "इफ़्तारी", "افطاری", "الإفطار"),
+            Pair<Date?, Date?>(null, rows[3].start))
+    )
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)
@@ -253,6 +268,53 @@ fun HomeContent(app: AppState) {
                 ) {
                     Chevron(fg, 1, 16.dp)
                 }
+            }
+        }
+                Spacer(Modifier.height(18.dp))
+        Text(otherTitle, color = th.text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(10.dp))
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+            Spacer(Modifier.width(30.dp))
+            Text(
+                L.t("name", lang), color = th.subText, fontSize = 13.sp,
+                modifier = Modifier.weight(1.15f)
+            )
+            Text(
+                L.t("start", lang), color = startC, fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f), textAlign = TextAlign.Center
+            )
+            Text(
+                L.t("end", lang), color = endC, fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f), textAlign = TextAlign.Center
+            )
+        }
+        others.forEach { o ->
+            Row(
+                Modifier.fillMaxWidth()
+                    .padding(vertical = 4.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(th.card)
+                    .border(1.dp, th.line, RoundedCornerShape(16.dp))
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(o.first, fontSize = 20.sp, modifier = Modifier.width(30.dp))
+                Text(
+                    o.second[lang], color = th.text, fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold, modifier = Modifier.weight(1.15f)
+                )
+                Text(
+                    o.third.first?.let { PrayerCalc.fmt(it) } ?: "-",
+                    color = startC, fontSize = 14.sp, fontWeight = FontWeight.Medium,
+                    modifier = Modifier.weight(1f), textAlign = TextAlign.Center
+                )
+                Text(
+                    o.third.second?.let { PrayerCalc.fmt(it) } ?: "-",
+                    color = endC, fontSize = 14.sp, fontWeight = FontWeight.Medium,
+                    modifier = Modifier.weight(1f), textAlign = TextAlign.Center
+                )
             }
         }
         Spacer(Modifier.height(12.dp))
