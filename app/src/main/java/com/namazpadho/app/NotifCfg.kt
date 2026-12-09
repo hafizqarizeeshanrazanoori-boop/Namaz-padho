@@ -17,6 +17,7 @@ object NotifCfg {
     var onDate = true
     var onPre = true
     var onPost = true
+    var onAzan = true
 
     // 0 Fajr, 1 Zohar, 2 Asr, 3 Maghrib, 4 Isha
     val pray = BooleanArray(5) { true }
@@ -51,6 +52,7 @@ object NotifCfg {
         onDate = s.getBoolean("onDate", true)
         onPre = s.getBoolean("onPre", s.getBoolean("onCheck", true))
         onPost = s.getBoolean("onPost", s.getBoolean("onCheck", true))
+        onAzan = s.getBoolean("onAzan", true)
         for (i in 0..4) pray[i] = s.getBoolean("p" + i, true)
     }
 
@@ -102,6 +104,11 @@ object NotifCfg {
     fun setOnPost(c: Context, v: Boolean) {
         onPost = v
         p(c).edit().putBoolean("onPost", v).apply()
+    }
+
+        fun setOnAzan(c: Context, v: Boolean) {
+        onAzan = v
+        p(c).edit().putBoolean("onAzan", v).apply()
     }
 
     fun setPray(c: Context, i: Int, v: Boolean) {
