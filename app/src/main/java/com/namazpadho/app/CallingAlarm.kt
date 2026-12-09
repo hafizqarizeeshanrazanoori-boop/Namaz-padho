@@ -125,7 +125,7 @@ fun CallingAlarmPage(app: AppState) {
                         }.padding(vertical = 10.dp)
                     )
                 }
-                // Tutorial video ki khali jagah (video baad mein lagegi)
+                var playing by remember { mutableStateOf(false) }
                 Box(
                     Modifier.fillMaxWidth()
                         .aspectRatio(16f / 9f)
@@ -134,7 +134,31 @@ fun CallingAlarmPage(app: AppState) {
                         .border(1.dp, th.line, RoundedCornerShape(20.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("▶", color = th.accent, fontSize = 40.sp)
+                                        if (playing) {
+                        androidx.compose.ui.viewinterop.AndroidView(
+                            factory = { c ->
+                                val vv = android.widget.VideoView(c)
+                                val mc = android.widget.MediaController(c)
+                                mc.setAnchorView(vv)
+                                vv.setMediaController(mc)
+                                vv.setVideoURI(
+                                    android.net.Uri.parse(
+                                        "android.resource://" + c.packageName + "/" + R.raw.alarm_tutorial
+                                    )
+                                )
+                                vv.setOnPreparedListener { vv.start() }
+                                vv
+                            },
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    } else {
+                        Box(
+                            Modifier.fillMaxSize().clickable { playing = true },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("▶", color = th.accent, fontSize = 40.sp)
+                        }
+                                        }
                 }
                 Spacer(Modifier.height(12.dp))
                 Text(
