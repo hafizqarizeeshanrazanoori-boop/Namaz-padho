@@ -6,6 +6,7 @@ import android.media.AudioManager
 import android.os.Build
 
 object CallAudio {
+      var current = "Speaker"
     private fun am(ctx: Context) = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
     private fun isBt(t: Int): Boolean {
@@ -74,6 +75,7 @@ object CallAudio {
     @Suppress("DEPRECATION")
     fun end(ctx: Context) {
         val a = am(ctx)
+         current = name
         try {
             if (Build.VERSION.SDK_INT >= 31) {
                 a.clearCommunicationDevice()
