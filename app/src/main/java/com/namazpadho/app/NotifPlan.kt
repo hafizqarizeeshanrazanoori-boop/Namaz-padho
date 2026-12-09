@@ -31,6 +31,7 @@ object NotifPlan {
     private val TODAY = listOf("Today: %s", "आज: %s", "آج: %s", "اليوم: %s")
     private val URDU = listOf("Urdu date: %s", "उर्दू तारीख़: %s", "اردو تاریخ: %s", "التاريخ الهجري: %s")
     private val TTIME = listOf("Namaz time", "नमाज़ का वक़्त", "نماز کا وقت", "وقت الصلاة")
+    private val AZAN = listOf("Azan time", "अज़ान का वक़्त", "اذان کا وقت", "وقت الأذان")
     private val TASK = listOf("Namaz reminder", "नमाज़ रिमाइंडर", "نماز ریمائنڈر", "تذكير الصلاة")
     private val QUEST = listOf(
         "Have you prayed %s? : %s",
@@ -85,6 +86,14 @@ object NotifPlan {
             }
             for (i in 0..4) {
                 if (!NotifCfg.pray[i]) continue
+                if (NotifCfg.onAzan) {
+                    out.add(
+                        NotifEvent(
+                            rows[i].start.time + 10 * 60000L, 3, i, dk,
+                            name(i, lang), AZAN[lang]
+                        )
+                    )
+                                }
                 val q = QUEST[lang].format(name(i, lang), NotifCfg.name)
                 val ttl = TASK[lang] + ": " + name(i, lang)
                 val end = rows[i].end.time
