@@ -60,6 +60,7 @@ import androidx.compose.ui.window.Dialog
 object CallFlag {
     var auto by mutableStateOf(false)
 }
+
 class CallActivity : ComponentActivity() {
     private var ringtone: Ringtone? = null
     private var vibrator: Vibrator? = null
@@ -70,7 +71,7 @@ class CallActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-       val oldHandler = Thread.getDefaultUncaughtExceptionHandler()
+        val oldHandler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { t, e ->
             try {
                 getSharedPreferences("crash", MODE_PRIVATE).edit()
@@ -100,14 +101,14 @@ class CallActivity : ComponentActivity() {
         speaker = Speaker(this)
         if (intent.getBooleanExtra("autoAnswer", false)) answer(name, task)
 
-        // 45 second tak koi jawab na mile to ringtone band
+        // 30 second tak koi jawab na mile to ringtone band
         handler.postDelayed({
             if (!answered) {
                 stopRinging()
                 (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).cancel(7000 + alarmId)
                 finish()
             }
-         }, 30_000)
+        }, 30_000)
 
         setContent {
             CallRoot(
@@ -125,6 +126,7 @@ class CallActivity : ComponentActivity() {
             )
         }
     }
+
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -136,21 +138,21 @@ class CallActivity : ComponentActivity() {
             )
         }
     }
+
     private fun answer(name: String, task: String) {
         if (answered) return
         answered = true
         stopRinging()
         AlarmPlanner.endCall(this, alarmId)
         CallAudio.begin(this)
-       val keep = object : Runnable {
-      override fun run() {
-      if (isFinishing || isDestroyed) return
+        val keep = object : Runnable {
+            override fun run() {
+                if (isFinishing || isDestroyed) return
                 CallAudio.choose(this@CallActivity, CallAudio.current)
                 handler.postDelayed(this, 1000)
             }
         }
         handler.postDelayed(keep, 400)
-        
         val who = name.ifBlank { "भाई" }
         val text1 = AlarmSpeak.message(who, task)
         val text2 = AlarmSpeak.short(who, task)
@@ -243,9 +245,9 @@ private fun CallRoot(onAnswer: () -> Unit, onDecline: () -> Unit, onEnd: () -> U
         mutableStateOf(
             (ctx as? android.app.Activity)?.intent?.getBooleanExtra("autoAnswer", false) ?: false
         )
-        }
+    }
+    androidx.compose.runtime.LaunchedEffect(CallFlag.auto) { if (CallFlag.auto) inCall = true }
     var keypadOpen by remember { mutableStateOf(false) }
-     androidx.compose.runtime.LaunchedEffect(CallFlag.auto) { if (CallFlag.auto) inCall = true }
     var typed by remember { mutableStateOf("") }
     var stopOn by remember { mutableStateOf(false) }
     var muteOn by remember { mutableStateOf(false) }
