@@ -1,6 +1,5 @@
 package com.namazpadho.app
 
-import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -74,6 +73,21 @@ private fun nextText(a: AlarmItem): String {
     }
 }
 
+private fun nextAlarmLine(list: List<AlarmItem>): String {
+    val on = list.filter { it.enabled }
+    if (on.isEmpty()) return "Koi alarm chalu nahi hai"
+    val diff = on.minOf { AlarmPlanner.nextTime(it) } - System.currentTimeMillis()
+    val mins = ((diff + 59999L) / 60000L).toInt().coerceAtLeast(0)
+    val d = mins / 1440
+    val h = (mins % 1440) / 60
+    val m = mins % 60
+    val parts = ArrayList<String>()
+    if (d > 0) parts.add(d.toString() + " din")
+    if (h > 0) parts.add(h.toString() + " ghante")
+    if (m > 0 || parts.isEmpty()) parts.add(m.toString() + " minute")
+    return "Agla alarm " + parts.joinToString(" ") + " me"
+}
+
 @Composable
 fun CallingAlarmPage(app: AppState) {
     val th = LocalTheme.current
@@ -111,14 +125,6 @@ fun CallingAlarmPage(app: AppState) {
                         }.padding(vertical = 10.dp)
                     )
                 }
-                // Jaanch: receiver ko alarm kab mila
-                Text(
-                    "Receiver ko last mila: " +
-                        (ctx.getSharedPreferences("dbg", 0).getString("recv", "kabhi nahi") ?: ""),
-                    color = th.subText,
-                    fontSize = 12.sp
-                )
-                Spacer(Modifier.height(8.dp))
                 // Tutorial video ki khali jagah (video baad mein lagegi)
                 Box(
                     Modifier.fillMaxWidth()
@@ -130,7 +136,14 @@ fun CallingAlarmPage(app: AppState) {
                 ) {
                     Text("▶", color = th.accent, fontSize = 40.sp)
                 }
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    nextAlarmLine(list),
+                    color = th.accent,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(Modifier.height(12.dp))
                 list.forEach { a ->
                     Row(
                         Modifier.fillMaxWidth()
@@ -178,81 +191,7 @@ fun CallingAlarmPage(app: AppState) {
                     }
                 }
 
-                // Test 1: call screen seedha
-                Box(
-                    Modifier.fillMaxWidth().padding(bottom = 10.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .border(1.dp, th.line, RoundedCornerShape(16.dp))
-                        .clickable {
-                            try {
-                                ctx.startActivity(
-                                    Intent(ctx, CallActivity::class.java)
-                                        .putExtra("id", 999)
-                                        .putExtra("task", "Namaz")
-                                        .putExtra("name", "Mr Saifi")
-                                        .putExtra("vibrate", true)
-                                )
-                            } catch (e: Throwable) {
-                                android.widget.Toast.makeText(
-                                    ctx, e.toString(), android.widget.Toast.LENGTH_LONG
-                                ).show()
-                            }
-                        }
-                        .padding(14.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("Test 1: call screen seedha kholo", color = th.accent)
-                }
-
-                // Test 2: notification wali call
-                Box(
-                    Modifier.fillMaxWidth().padding(bottom = 10.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .border(1.dp, th.line, RoundedCornerShape(16.dp))
-                        .clickable {
-                            AlarmPlanner.showCall(
-                                ctx,
-                                AlarmItem(999, 0, 0, "Namaz", emptyList(), true, true, 3, 3, "Mr Saifi")
-                            )
-                        }
-                        .padding(14.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("Test 2: notification wali call", color = th.accent)
-                }
-
-                // Test 3: 15 second baad alarm
-                Box(
-                    Modifier.fillMaxWidth().padding(bottom = 10.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .border(1.dp, th.line, RoundedCornerShape(16.dp))
-                        .clickable {
-                            val i = Intent(ctx, AlarmReceiver::class.java)
-                                .putExtra("id", -2)
-                                .putExtra("round", 99)
-                            val p = android.app.PendingIntent.getBroadcast(
-                                ctx, 4242, i,
-                                android.app.PendingIntent.FLAG_UPDATE_CURRENT or
-                                    android.app.PendingIntent.FLAG_IMMUTABLE
-                            )
-                            (ctx.getSystemService(android.content.Context.ALARM_SERVICE)
-                                as android.app.AlarmManager)
-                                .setExactAndAllowWhileIdle(
-                                    android.app.AlarmManager.RTC_WAKEUP,
-                                    System.currentTimeMillis() + 15000,
-                                    p
-                                )
-                            android.widget.Toast.makeText(
-                                ctx, "15 second mein alarm bajega", android.widget.Toast.LENGTH_LONG
-                            ).show()
-                        }
-                        .padding(14.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("Test 3: 15 second baad alarm", color = th.accent)
-                }
-
-                // Test 4: pehla alarm 1 minute baad (asli raaste se)
+                // Test 1: pehla alarm 1 minute baad (asli raaste se)
                 Box(
                     Modifier.fillMaxWidth().padding(bottom = 10.dp)
                         .clip(RoundedCornerShape(16.dp))
@@ -278,7 +217,7 @@ fun CallingAlarmPage(app: AppState) {
                         .padding(14.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("Test 4: pehla alarm 1 minute baad", color = th.accent)
+                    Text("Test 1: pehla alarm 1 minute baad", color = th.accent)
                 }
                 Spacer(Modifier.height(100.dp))
             }
@@ -300,18 +239,3 @@ fun CallingAlarmPage(app: AppState) {
         }
     }
 }
-
-private fun nextAlarmLine(list: List<AlarmItem>): String {
-    val on = list.filter { it.enabled }
-    if (on.isEmpty()) return "Koi alarm chalu nahi hai"
-    val diff = on.minOf { AlarmPlanner.nextTime(it) } - System.currentTimeMillis()
-    val mins = ((diff + 59999L) / 60000L).toInt().coerceAtLeast(0)
-    val d = mins / 1440
-    val h = (mins % 1440) / 60
-    val m = mins % 60
-    val parts = ArrayList<String>()
-    if (d > 0) parts.add(d.toString() + " din")
-    if (h > 0) parts.add(h.toString() + " ghante")
-    if (m > 0 || parts.isEmpty()) parts.add(m.toString() + " minute")
-    return "Agla alarm " + parts.joinToString(" ") + " me"
-} 
