@@ -142,8 +142,15 @@ class CallActivity : ComponentActivity() {
         stopRinging()
         AlarmPlanner.endCall(this, alarmId)
         CallAudio.begin(this)
-        handler.postDelayed({ CallAudio.choose(this, "Speaker") }, 400)
-        handler.postDelayed({ CallAudio.choose(this, "Speaker") }, 1400)
+       val keep = object : Runnable {
+      override fun run() {
+      if (isFinishing || isDestroyed) return
+                CallAudio.choose(this@CallActivity, CallAudio.current)
+                handler.postDelayed(this, 1000)
+            }
+        }
+        handler.postDelayed(keep, 400)
+        
         val who = name.ifBlank { "भाई" }
         val text1 = AlarmSpeak.message(who, task)
         val text2 = AlarmSpeak.short(who, task)
