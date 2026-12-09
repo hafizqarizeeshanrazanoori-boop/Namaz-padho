@@ -162,6 +162,7 @@ fun NotifSettingsDialog(app: AppState, onClose: () -> Unit) {
     var dOn by remember { mutableStateOf(true) }
     var preOn by remember { mutableStateOf(true) }
     var postOn by remember { mutableStateOf(true) }
+    var aOn by remember { mutableStateOf(true) }
     var pre by remember { mutableStateOf(10) }
     var post by remember { mutableStateOf(1) }
     val pr = remember { mutableStateListOf(true, true, true, true, true) }
@@ -173,6 +174,7 @@ fun NotifSettingsDialog(app: AppState, onClose: () -> Unit) {
         dOn = NotifCfg.onDate
         preOn = NotifCfg.onPre
         postOn = NotifCfg.onPost
+        aOn = NotifCfg.onAzan
         pre = NotifCfg.preMin
         post = NotifCfg.postMin
         for (i in 0..4) pr[i] = NotifCfg.pray[i]
@@ -217,6 +219,19 @@ fun NotifSettingsDialog(app: AppState, onClose: () -> Unit) {
                 Box(Modifier.fillMaxWidth().height(1.dp).background(t.line))
                 Spacer(Modifier.height(6.dp))
 
+                                NsRow(
+                    listOf(
+                        "Azan 10 min after namaz time starts",
+                        "नमाज़ का वक़्त शुरू होने के 10 मिनट बाद अज़ान",
+                        "نماز کا وقت شروع ہونے کے 10 منٹ بعد اذان",
+                        "الأذان بعد 10 دقائق من بداية وقت الصلاة"
+                    )[lang],
+                    aOn
+                ) {
+                    aOn = !aOn
+                    NotifCfg.setOnAzan(ctx, aOn)
+                    apply()
+                }
                 NsRow(ns("pre", lang), preOn) {
                     preOn = !preOn
                     NotifCfg.setOnPre(ctx, preOn)
