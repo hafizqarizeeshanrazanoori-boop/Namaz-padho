@@ -6,7 +6,8 @@ import android.media.AudioManager
 import android.os.Build
 
 object CallAudio {
-      var current = "Speaker"
+    var current = "Speaker"
+
     private fun am(ctx: Context) = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
     private fun isBt(t: Int): Boolean {
@@ -29,7 +30,7 @@ object CallAudio {
         return l
     }
 
-    // Answer par: call jaisa audio mode, pehle phone ke kaan wale hisse se
+    // Answer par: call jaisa audio mode, seedha Speaker se
     fun begin(ctx: Context) {
         am(ctx).mode = AudioManager.MODE_IN_COMMUNICATION
         choose(ctx, "Speaker")
@@ -38,6 +39,7 @@ object CallAudio {
     @Suppress("DEPRECATION")
     fun choose(ctx: Context, name: String) {
         val a = am(ctx)
+        current = name
         try {
             if (Build.VERSION.SDK_INT >= 31) {
                 val dev = a.availableCommunicationDevices.firstOrNull { d ->
@@ -47,7 +49,7 @@ object CallAudio {
                         else -> d.type == AudioDeviceInfo.TYPE_BUILTIN_EARPIECE
                     }
                 }
-                 val ok = dev != null && a.setCommunicationDevice(dev)
+                val ok = dev != null && a.setCommunicationDevice(dev)
                 if (!ok) a.isSpeakerphoneOn = (name == "Speaker")
             } else {
                 when (name) {
@@ -75,7 +77,6 @@ object CallAudio {
     @Suppress("DEPRECATION")
     fun end(ctx: Context) {
         val a = am(ctx)
-         current = name
         try {
             if (Build.VERSION.SDK_INT >= 31) {
                 a.clearCommunicationDevice()
