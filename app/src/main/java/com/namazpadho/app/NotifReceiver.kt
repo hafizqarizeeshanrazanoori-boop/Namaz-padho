@@ -72,7 +72,7 @@ object NotifSched {
     fun show(c: Context, id: Int, type: Int, index: Int, dk: String, title: String, body: String) {
         ensureChannel(c)
         val b = NotificationCompat.Builder(c, if (type == 3) CH_AZAN else CH)
-            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setSmallIcon(R.drawable.namaz_logo)
             .setLargeIcon(android.graphics.BitmapFactory.decodeResource(c.resources, R.drawable.namaz_logo))
             .setContentTitle(title)
             .setContentText(body.lines().first())
