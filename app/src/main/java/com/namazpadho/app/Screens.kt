@@ -64,6 +64,16 @@ import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.StarBorder
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.vector.ImageVector
 
 // Patla teer (chevron). dir: 0 = peeche, 1 = aage, 2 = neeche
 @Composable
@@ -459,9 +469,28 @@ fun HomeScreen(app: AppState) {
             }
         }
         8 -> AppDialog(menuLabel, close, { dlg = 0 }) {
-            DlgRow(L.t("theme", lang), th.text) { dlg = 2 }
-            DlgRow(tr("location", lang), th.text) { dlg = 4 }
-            DlgRow(tr("notification", lang), th.text) { dlg = 5 }
+            Box(Modifier.fillMaxWidth().height(1.dp).background(th.line))
+            Spacer(Modifier.height(6.dp))
+            MenuRow(Icons.Outlined.Palette, L.t("theme", lang)) { dlg = 2 }
+            MenuRow(Icons.Outlined.LocationOn, tr("location", lang)) { dlg = 4 }
+            MenuRow(Icons.Outlined.Notifications, tr("notification", lang)) { dlg = 5 }
+            MenuRow(
+                Icons.Outlined.ChatBubbleOutline,
+                listOf("Feedback & Contact", "फ़ीडबैक और संपर्क", "فیڈبیک اور رابطہ", "ملاحظات والتواصل")[lang]
+            ) { dlg = 9 }
+            MenuRow(Icons.Outlined.Share, tr("share_app", lang)) {
+                dlg = 0
+                Links.share(ctx)
+            }
+            MenuRow(Icons.Outlined.StarBorder, tr("review", lang)) {
+                dlg = 0
+                Links.review(ctx)
+            }
+            MenuRow(Icons.Outlined.Info, L.t("about", lang)) { dlg = 3 }
+            Spacer(Modifier.height(6.dp))
+            Box(Modifier.fillMaxWidth().height(1.dp).background(th.line))
+        }
+        9 -> AppDialog(listOf("Feedback & Contact", "फ़ीडबैक और संपर्क", "فیڈبیک اور رابطہ", "ملاحظات والتواصل")[lang], close, { dlg = 0 }) {
             DlgRow(tr("feedback", lang), th.text) {
                 dlg = 0
                 Links.mail(ctx, "Feedback")
@@ -470,15 +499,6 @@ fun HomeScreen(app: AppState) {
                 dlg = 0
                 Links.mail(ctx, "Contact / Suggestion")
             }
-            DlgRow(tr("share_app", lang), th.text) {
-                dlg = 0
-                Links.share(ctx)
-            }
-            DlgRow(tr("review", lang), th.text) {
-                dlg = 0
-                Links.review(ctx)
-            }
-            DlgRow(L.t("about", lang), th.text) { dlg = 3 }
         }
         else -> {}
     }
@@ -494,5 +514,18 @@ fun PlaceholderPage(lang: Int) {
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold
         )
+    }
+}
+
+@Composable
+private fun MenuRow(icon: ImageVector, label: String, onClick: () -> Unit) {
+    val th = LocalTheme.current
+    Row(
+        Modifier.fillMaxWidth().clickable { onClick() }.padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(icon, contentDescription = null, tint = th.accent, modifier = Modifier.size(24.dp))
+        Spacer(Modifier.width(14.dp))
+        Text(label, color = th.text, fontSize = 18.sp)
     }
 }
