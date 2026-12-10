@@ -439,7 +439,29 @@ fun HomeScreen(app: AppState) {
             }
         }
         3 -> AppDialog(L.t("about", lang), close, { dlg = 0 }) {
-            Text(L.t("about_text", lang))
+                        Text(
+                """
+                Assalamu Alaikum!
+
+                Namaz Padho ek muft app hai, jiska maqsad aapko har namaz waqt par yaad dilana aur deen ke rozana kaam aasaan karna hai.
+
+                Is app mein:
+                • Namaz ke auqaat, Sehri, Iftari aur Ishraq
+                • Calling Alarm: phone call jaisa yaad dilane wala alarm
+                • Namaz ke waqt notification aur azan
+                • OMR Calendar: apni namazon ka record
+                • Islamic Calculation: Zakat, Ushr, Fitra, Meher aur Iddat
+                • Qareebi Masjid ki talash
+
+                Zaroori baat: namaz ke auqaat apni local masjid se mila lein. Zakat aur Iddat jaise masail mein kisi aalim se mashwara karein.
+
+                Banane wale: Mr Saifi
+                Mashwara ya shikayat: support.namazpadho@gmail.com
+
+                Apni duaon mein yaad rakhein. JazakAllah Khair!
+                Version 1.0
+                """.trimIndent()
+            )
         }
         4 -> LocationDialog(app) { dlg = 0 }
         5 -> NotifSettingsDialog(app) { dlg = 0 }
