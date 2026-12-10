@@ -443,34 +443,32 @@ fun HomeScreen(app: AppState) {
         }
         4 -> LocationDialog(app) { dlg = 0 }
         5 -> NotifSettingsDialog(app) { dlg = 0 }
-        7 -> AppDialog(followLabel, close, { dlg = 0 }) {
-            var soon by remember { mutableStateOf(false) }
+                7 -> AppDialog(followLabel, close, { dlg = 0 }) {
             val socials = listOf(
-                Triple("Facebook", "f", Color(0xFF3B5998)),
-                Triple("Instagram", "i", Color(0xFFC13584)),
-                Triple("Twitter (X)", "X", Color(0xFF1DA1F2)),
-                Triple("YouTube", "▶", Color(0xFFE62117))
+                Triple("YouTube", Color(0xFFE62117), "https://www.youtube.com/@MrSaifi-f6o"),
+                Triple("Instagram", Color(0xFFC13584), "https://www.instagram.com/mr_saifi124"),
+                Triple("Facebook", Color(0xFF3B5998), "https://www.facebook.com/share/1CYiwFf6zE/")
             )
-            socials.forEach { (name, letter, c) ->
+            socials.forEach { (name, c, url) ->
                 Row(
-                    Modifier.fillMaxWidth().clickable { soon = true }.padding(vertical = 10.dp),
+                    Modifier.fillMaxWidth().clickable {
+                        runCatching {
+                            ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)))
+                        }
+                    }.padding(vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
                         Modifier.size(36.dp).clip(CircleShape).background(c),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(letter, color = Color.White, fontWeight = FontWeight.Bold)
+                        Text(if (name == "YouTube") "▶" else name.take(1), color = Color.White, fontWeight = FontWeight.Bold)
                     }
                     Spacer(Modifier.width(14.dp))
                     Text(name, fontSize = 18.sp)
                 }
             }
-            if (soon) {
-                Spacer(Modifier.height(6.dp))
-                Text(L.t("coming_soon", lang), color = th.accent, fontWeight = FontWeight.Bold)
-            }
-        }
+                }
         8 -> AppDialog(menuLabel, close, { dlg = 0 }) {
             Box(Modifier.fillMaxWidth().height(1.dp).background(th.line))
             Spacer(Modifier.height(6.dp))
@@ -480,7 +478,12 @@ fun HomeScreen(app: AppState) {
             MenuRow(
                 Icons.Outlined.ChatBubbleOutline,
                 listOf("Feedback & Contact", "फ़ीडबैक और संपर्क", "فیڈبیک اور رابطہ", "ملاحظات والتواصل")[lang]
-            ) { dlg = 9 }
+                        ) {
+                dlg = 0
+                runCatching {
+                    ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:support.namazpadho@gmail.com?subject=Namaz%20Padho%20Feedback")))
+                }
+            }
             MenuRow(Icons.Outlined.Share, tr("share_app", lang)) {
                 dlg = 0
                 Links.share(ctx)
