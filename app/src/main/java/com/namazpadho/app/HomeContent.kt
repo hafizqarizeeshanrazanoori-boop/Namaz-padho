@@ -7,6 +7,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -60,6 +61,31 @@ fun speakText(lang: Int, name: String, s: String, e: String): String = when (lan
     else -> "Today's $name time is from $s to $e"
 }
 
+// Other Times mein jahan shuru ya khatam ka ek hi waqt hota hai
+fun otherSpeak(lang: Int, name: String, s: String?, e: String?): String {
+    if (s != null && e != null) return speakText(lang, name, s, e)
+    val t = e ?: s ?: ""
+    return when (lang) {
+        1 -> "आज $name का वक़्त $t है"
+        2 -> "آج $name کا وقت $t ہے"
+        3 -> "وقت $name اليوم $t"
+        else -> "Today's $name time is $t"
+    }
+}
+
+// k: 0 Sehri, 1 Ishraq, 2 Chasht, 3 Zawal, 4 Iftari
+fun otherTimes(k: Int, r: List<PrayerRow>): Pair<Date?, Date?> {
+    val sr = r[0].end.time
+    val zs = r[1].start.time - 10 * 60000L
+    return when (k) {
+        0 -> Pair<Date?, Date?>(null, r[0].start)
+        1 -> Pair<Date?, Date?>(Date(sr + 15 * 60000L), Date(sr + 60 * 60000L))
+        2 -> Pair<Date?, Date?>(Date(sr + 60 * 60000L), Date(zs))
+        3 -> Pair<Date?, Date?>(Date(zs), r[1].start)
+        else -> Pair<Date?, Date?>(null, r[3].start)
+    }
+}
+
 @Composable
 fun PlayIcon(color: Color, dim: Dp = 18.dp) {
     Canvas(Modifier.size(dim)) {
@@ -83,6 +109,8 @@ fun HomeContent(app: AppState) {
     DisposableEffect(Unit) { onDispose { speaker.stop() } }
     var now by remember { mutableStateOf(Date()) }
     var detail by remember { mutableStateOf(-1) }
+    var otherDetail by remember { mutableStateOf(-1) }
+    var showOther by remember { mutableStateOf(false) }
     var showHijri by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -112,20 +140,16 @@ fun HomeContent(app: AppState) {
     val dark = th.bg.luminance() < 0.5f
     val startC = if (dark) Color(0xFF5BE3A0) else Color(0xFF168A57)
     val endC = if (dark) Color(0xFFFFB259) else Color(0xFFD9730D)
-    val otherTitle = listOf("Other Time", "अन्य समय", "دوسرے اوقات", "أوقات أخرى")[lang]
-    val sunrise = rows[0].end.time
-    val zawalStart = rows[1].start.time - 10 * 60000L
-    val others = listOf(
-        Triple("🌌", listOf("Sehri", "सहरी", "سحری", "السحور"),
-            Pair<Date?, Date?>(null, rows[0].start)),
-        Triple("🌄", listOf("Ishraq", "इशराक़", "اشراق", "الإشراق"),
-            Pair<Date?, Date?>(Date(sunrise + 15 * 60000L), Date(sunrise + 60 * 60000L))),
-        Triple("🌞", listOf("Chasht", "चाश्त", "چاشت", "الضحى"),
-            Pair<Date?, Date?>(Date(sunrise + 60 * 60000L), Date(zawalStart))),
-        Triple("🕛", listOf("Zawal", "ज़वाल", "زوال", "الزوال"),
-            Pair<Date?, Date?>(Date(zawalStart), rows[1].start)),
-        Triple("🌆", listOf("Iftari", "इफ़्तारी", "افطاری", "الإفطار"),
-            Pair<Date?, Date?>(null, rows[3].start))
+
+    val farzLabel = listOf("Farz Times", "फ़र्ज़ वक़्त", "فرض اوقات", "أوقات الفرض")[lang]
+    val otherLabel = listOf("Other Times", "अन्य वक़्त", "دیگر اوقات", "أوقات أخرى")[lang]
+    val oEmoji = listOf("🌌", "🌄", "🌞", "🕛", "🌆")
+    val oNames = listOf(
+        listOf("Sehri", "सहरी", "سحری", "السحور"),
+        listOf("Ishraq", "इशराक़", "اشراق", "الإشراق"),
+        listOf("Chasht", "चाश्त", "چاشت", "الضحى"),
+        listOf("Zawal", "ज़वाल", "زوال", "الزوال"),
+        listOf("Iftari", "इफ़्तारी", "افطاری", "الإفطار")
     )
 
     Column(
@@ -199,6 +223,36 @@ fun HomeContent(app: AppState) {
         Spacer(Modifier.height(2.dp))
         Text("📍 " + app.city, color = th.subText, fontSize = 13.sp)
         Spacer(Modifier.height(10.dp))
+
+        // Farz Times | Other Times switch
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+            Row(
+                Modifier.clip(RoundedCornerShape(24.dp))
+                    .background(th.card)
+                    .border(1.dp, th.line, RoundedCornerShape(24.dp))
+                    .padding(4.dp)
+            ) {
+                listOf(farzLabel, otherLabel).forEachIndexed { i, lab ->
+                    val sel = (i == 1) == showOther
+                    Box(
+                        Modifier.clip(RoundedCornerShape(20.dp))
+                            .background(if (sel) th.accent else Color.Transparent)
+                            .clickable { showOther = (i == 1) }
+                            .padding(horizontal = 22.dp, vertical = 10.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            lab,
+                            color = if (sel) th.onAccent else th.text,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
             Spacer(Modifier.width(30.dp))
             Text(
@@ -217,104 +271,107 @@ fun HomeContent(app: AppState) {
             )
             Spacer(Modifier.width(66.dp))
         }
-        rows.forEachIndexed { i, r ->
-            val on = i == hi
-            val fg = if (on) th.onAccent else th.text
-            Row(
-                Modifier.fillMaxWidth()
-                    .padding(vertical = 4.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(if (on) th.accent else th.card)
-                    .border(1.dp, th.line, RoundedCornerShape(16.dp))
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(emoji[i], fontSize = 20.sp, modifier = Modifier.width(30.dp))
-                Text(
-                    L.t(r.key, lang), color = fg, fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold, modifier = Modifier.weight(1.15f)
-                )
-                Text(
-                    PrayerCalc.fmt(r.start),
-                    color = if (on) th.onAccent else startC,
-                    fontSize = 14.sp, fontWeight = FontWeight.Medium,
-                    modifier = Modifier.weight(1f), textAlign = TextAlign.Center
-                )
-                Text(
-                    PrayerCalc.fmt(r.end),
-                    color = if (on) th.onAccent.copy(alpha = 0.75f) else endC,
-                    fontSize = 14.sp, fontWeight = FontWeight.Medium,
-                    modifier = Modifier.weight(1f), textAlign = TextAlign.Center
-                )
-                Box(
-                    Modifier.size(34.dp).clip(CircleShape).clickable {
-                        speaker.say(
-                            speakText(
-                                lang,
-                                L.t(r.key, lang),
-                                PrayerCalc.fmt(r.start),
-                                PrayerCalc.fmt(r.end)
-                            ),
-                            lang
-                        )
-                    },
-                    contentAlignment = Alignment.Center
+
+        if (!showOther) {
+            rows.forEachIndexed { i, r ->
+                val on = i == hi
+                val fg = if (on) th.onAccent else th.text
+                Row(
+                    Modifier.fillMaxWidth()
+                        .padding(vertical = 4.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(if (on) th.accent else th.card)
+                        .border(1.dp, th.line, RoundedCornerShape(16.dp))
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    PlayIcon(fg.copy(alpha = 0.8f), 16.dp)
-                }
-                Box(
-                    Modifier.size(32.dp).clip(CircleShape).clickable { detail = i },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Chevron(fg, 1, 16.dp)
+                    Text(emoji[i], fontSize = 20.sp, modifier = Modifier.width(30.dp))
+                    Text(
+                        L.t(r.key, lang), color = fg, fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold, modifier = Modifier.weight(1.15f)
+                    )
+                    Text(
+                        PrayerCalc.fmt(r.start),
+                        color = if (on) th.onAccent else startC,
+                        fontSize = 14.sp, fontWeight = FontWeight.Medium,
+                        modifier = Modifier.weight(1f), textAlign = TextAlign.Center
+                    )
+                    Text(
+                        PrayerCalc.fmt(r.end),
+                        color = if (on) th.onAccent.copy(alpha = 0.75f) else endC,
+                        fontSize = 14.sp, fontWeight = FontWeight.Medium,
+                        modifier = Modifier.weight(1f), textAlign = TextAlign.Center
+                    )
+                    Box(
+                        Modifier.size(34.dp).clip(CircleShape).clickable {
+                            speaker.say(
+                                speakText(
+                                    lang,
+                                    L.t(r.key, lang),
+                                    PrayerCalc.fmt(r.start),
+                                    PrayerCalc.fmt(r.end)
+                                ),
+                                lang
+                            )
+                        },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        PlayIcon(fg.copy(alpha = 0.8f), 16.dp)
+                    }
+                    Box(
+                        Modifier.size(32.dp).clip(CircleShape).clickable { detail = i },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Chevron(fg, 1, 16.dp)
+                    }
                 }
             }
-        }
-                Spacer(Modifier.height(18.dp))
-        Text(otherTitle, color = th.text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(10.dp))
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
-            Spacer(Modifier.width(30.dp))
-            Text(
-                L.t("name", lang), color = th.subText, fontSize = 13.sp,
-                modifier = Modifier.weight(1.15f)
-            )
-            Text(
-                L.t("start", lang), color = startC, fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f), textAlign = TextAlign.Center
-            )
-            Text(
-                L.t("end", lang), color = endC, fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f), textAlign = TextAlign.Center
-            )
-        }
-        others.forEach { o ->
-            Row(
-                Modifier.fillMaxWidth()
-                    .padding(vertical = 4.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(th.card)
-                    .border(1.dp, th.line, RoundedCornerShape(16.dp))
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(o.first, fontSize = 20.sp, modifier = Modifier.width(30.dp))
-                Text(
-                    o.second[lang], color = th.text, fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold, modifier = Modifier.weight(1.15f)
-                )
-                Text(
-                    o.third.first?.let { PrayerCalc.fmt(it) } ?: "-",
-                    color = startC, fontSize = 14.sp, fontWeight = FontWeight.Medium,
-                    modifier = Modifier.weight(1f), textAlign = TextAlign.Center
-                )
-                Text(
-                    o.third.second?.let { PrayerCalc.fmt(it) } ?: "-",
-                    color = endC, fontSize = 14.sp, fontWeight = FontWeight.Medium,
-                    modifier = Modifier.weight(1f), textAlign = TextAlign.Center
-                )
+        } else {
+            for (k in 0..4) {
+                val t = otherTimes(k, rows)
+                val sTxt = t.first?.let { PrayerCalc.fmt(it) }
+                val eTxt = t.second?.let { PrayerCalc.fmt(it) }
+                Row(
+                    Modifier.fillMaxWidth()
+                        .padding(vertical = 4.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(th.card)
+                        .border(1.dp, th.line, RoundedCornerShape(16.dp))
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(oEmoji[k], fontSize = 20.sp, modifier = Modifier.width(30.dp))
+                    Text(
+                        oNames[k][lang], color = th.text, fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold, modifier = Modifier.weight(1.15f)
+                    )
+                    Text(
+                        sTxt ?: "-",
+                        color = startC,
+                        fontSize = 14.sp, fontWeight = FontWeight.Medium,
+                        modifier = Modifier.weight(1f), textAlign = TextAlign.Center
+                    )
+                    Text(
+                        eTxt ?: "-",
+                        color = endC,
+                        fontSize = 14.sp, fontWeight = FontWeight.Medium,
+                        modifier = Modifier.weight(1f), textAlign = TextAlign.Center
+                    )
+                    Box(
+                        Modifier.size(34.dp).clip(CircleShape).clickable {
+                            speaker.say(otherSpeak(lang, oNames[k][lang], sTxt, eTxt), lang)
+                        },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        PlayIcon(th.text.copy(alpha = 0.8f), 16.dp)
+                    }
+                    Box(
+                        Modifier.size(32.dp).clip(CircleShape).clickable { otherDetail = k },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Chevron(th.text, 1, 16.dp)
+                    }
+                }
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -353,6 +410,55 @@ fun HomeContent(app: AppState) {
             },
             confirmButton = {
                 TextButton(onClick = { detail = -1 }) {
+                    Text(L.t("close", lang), color = th.accent)
+                }
+            }
+        )
+    }
+
+    if (otherDetail >= 0) {
+        val k = otherDetail
+        val days = remember(k, app.city) {
+            (0..6).map { off ->
+                val c = java.util.Calendar.getInstance()
+                c.add(java.util.Calendar.DAY_OF_YEAR, off)
+                Pair(c.time, otherTimes(k, PrayerCalc.forDay(off)))
+            }
+        }
+        AlertDialog(
+            onDismissRequest = { otherDetail = -1 },
+            containerColor = th.card,
+            titleContentColor = th.text,
+            textContentColor = th.text,
+            title = { Text(oNames[k][lang]) },
+            text = {
+                Column {
+                    days.forEach { (d, t) ->
+                        Row(
+                            Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                SimpleDateFormat("EEE, d MMM", Locale.ENGLISH).format(d),
+                                fontSize = 14.sp,
+                                modifier = Modifier.weight(1.3f)
+                            )
+                            Text(
+                                t.first?.let { PrayerCalc.fmt(it) } ?: "-",
+                                fontSize = 14.sp, color = startC,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Text(
+                                t.second?.let { PrayerCalc.fmt(it) } ?: "-",
+                                fontSize = 14.sp, color = endC,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { otherDetail = -1 }) {
                     Text(L.t("close", lang), color = th.accent)
                 }
             }
