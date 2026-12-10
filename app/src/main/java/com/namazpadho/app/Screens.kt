@@ -286,6 +286,9 @@ fun HomeScreen(app: AppState) {
     val followLabel = listOf("Follow us", "फ़ॉलो करें", "ہمیں فالو کریں", "تابعنا")[lang]
     val menuLabel = listOf("Menu", "मेन्यू", "مینو", "القائمة")[lang]
     val close = L.t("close", lang)
+    androidx.activity.compose.BackHandler(enabled = tab != 0) {
+    tab = 0
+    }
 
     Column(Modifier.fillMaxSize().background(th.bg).imePadding()) {
         Row(
