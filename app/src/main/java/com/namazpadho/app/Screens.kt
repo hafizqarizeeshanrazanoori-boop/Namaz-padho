@@ -1,5 +1,8 @@
 package com.namazpadho.app
 
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.ChatBubbleOutline
+import androidx.compose.material.icons.filled.StarBorder
 import android.view.Gravity
 import android.view.ViewGroup
 import androidx.compose.foundation.Canvas
