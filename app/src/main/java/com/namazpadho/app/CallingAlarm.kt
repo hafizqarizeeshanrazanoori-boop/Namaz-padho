@@ -130,6 +130,7 @@ fun CallingAlarmPage(app: AppState) {
                     )
                 }
                                 var playing by remember {
+                                val sp = ctx.getSharedPreferences("tut", 0)
                                 val first = !TutState.shown
                     TutState.shown = true
                     if (first) sp.edit().putBoolean("seen", true).apply()
