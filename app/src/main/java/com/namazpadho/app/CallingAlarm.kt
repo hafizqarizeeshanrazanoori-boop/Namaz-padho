@@ -35,6 +35,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+object TutState {
+    var shown = false
+}
+
 private fun alarmIcon(task: String): String {
     val t = task.lowercase()
     return when {
@@ -125,7 +129,28 @@ fun CallingAlarmPage(app: AppState) {
                         }.padding(vertical = 10.dp)
                     )
                 }
-                var playing by remember { mutableStateOf(false) }
+                                var playing by remember {
+                                val first = !TutState.shown
+                    TutState.shown = true
+                    if (first) sp.edit().putBoolean("seen", true).apply()
+                    mutableStateOf(first)
+                }
+                var thumb by remember { mutableStateOf<android.graphics.Bitmap?>(null) }
+                androidx.compose.runtime.LaunchedEffect(Unit) {
+                    thumb = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        try {
+                            val r = android.media.MediaMetadataRetriever()
+                            val afd = ctx.resources.openRawResourceFd(R.raw.alarm_tutorial)
+                            r.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+                            val bm = r.getFrameAtTime(1_000_000L)
+                            r.release()
+                            afd.close()
+                            bm
+                        } catch (e: Exception) {
+                            null
+                        }
+                    }
+                }
                 Box(
                     Modifier.fillMaxWidth()
                         .aspectRatio(16f / 9f)
@@ -138,9 +163,8 @@ fun CallingAlarmPage(app: AppState) {
                         androidx.compose.ui.viewinterop.AndroidView(
                             factory = { c ->
                                 val vv = android.widget.VideoView(c)
-                                val mc = android.widget.MediaController(c)
-                                mc.setAnchorView(vv)
-                                vv.setMediaController(mc)
+                                vv.setOnClickListener { if (vv.isPlaying) vv.pause() else vv.start() }
+                                vv.setOnCompletionListener { playing = false }
                                 vv.setVideoURI(
                                     android.net.Uri.parse(
                                         "android.resource://" + c.packageName + "/" + R.raw.alarm_tutorial
@@ -156,7 +180,18 @@ fun CallingAlarmPage(app: AppState) {
                             Modifier.fillMaxSize().clickable { playing = true },
                             contentAlignment = Alignment.Center
                         ) {
-                            Text("▶", color = th.accent, fontSize = 40.sp)
+                                                        if (thumb != null) {
+                                androidx.compose.ui.viewinterop.AndroidView(
+                                    factory = { c ->
+                                        android.widget.ImageView(c).apply {
+                                            scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+                                            setImageBitmap(thumb)
+                                        }
+                                    },
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            }
+                            Text("▶", color = th.accent, fontSize = 48.sp)
                         }
                                         }
                 }
