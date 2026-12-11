@@ -1,6 +1,5 @@
 package com.namazpadho.app
 
-import android.app.TimePickerDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -39,6 +38,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+
+// lang: 0 English, 1 Hindi, 2 Urdu, 3 Arabic
+private fun et(lang: Int, en: String, hi: String, ur: String, ar: String): String =
+    listOf(en, hi, ur, ar)[lang]
 
 @Composable
 private fun EditCard(content: @Composable () -> Unit) {
@@ -88,15 +91,10 @@ private fun Stepper(label: String, value: Int, min: Int, max: Int, onChange: (In
     }
 }
 
-private fun editTimeText(h: Int, m: Int): String {
-    val h12 = if (h % 12 == 0) 12 else h % 12
-    val ap = if (h < 12) "AM" else "PM"
-    return h12.toString() + ":" + m.toString().padStart(2, '0') + " " + ap
-}
-
 @Composable
 fun AlarmEditPage(app: AppState, item: AlarmItem?, onDone: () -> Unit) {
     val th = LocalTheme.current
+    val lang = app.lang
     val ctx = LocalContext.current
     val defName = (app.first + " " + app.last).trim()
 
@@ -132,9 +130,12 @@ fun AlarmEditPage(app: AppState, item: AlarmItem?, onDone: () -> Unit) {
             Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            TextButton(onClick = onDone) { Text("Cancel", color = th.accent, fontSize = 17.sp) }
+            TextButton(onClick = onDone) {
+                Text(et(lang, "Cancel", "रद्द करें", "منسوخ", "إلغاء"), color = th.accent, fontSize = 17.sp)
+            }
             Text(
-                if (item == null) "Naya alarm" else "Alarm badlein",
+                if (item == null) et(lang, "New alarm", "नया अलार्म", "نیا الارم", "منبه جديد")
+                else et(lang, "Edit alarm", "अलार्म बदलें", "الارم بدلیں", "تعديل المنبه"),
                 color = th.text,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
@@ -157,7 +158,7 @@ fun AlarmEditPage(app: AppState, item: AlarmItem?, onDone: () -> Unit) {
                 }
             ) {
                 Text(
-                    "Done",
+                    et(lang, "Done", "हो गया", "ہو گیا", "تم"),
                     color = if (task.isNotBlank()) th.accent else th.subText,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold
@@ -168,13 +169,13 @@ fun AlarmEditPage(app: AppState, item: AlarmItem?, onDone: () -> Unit) {
 
         // Time
         EditCard {
-            Text("Time", color = th.subText, fontSize = 13.sp)
+            Text(et(lang, "Time", "समय", "وقت", "الوقت"), color = th.subText, fontSize = 13.sp)
             TimeWheel(hour, minute) { h, m -> hour = h; minute = m }
         }
 
         // Name
         EditCard {
-            Text("Name", color = th.subText, fontSize = 13.sp)
+            Text(et(lang, "Name", "नाम", "نام", "الاسم"), color = th.subText, fontSize = 13.sp)
             Spacer(Modifier.height(6.dp))
             OutlinedTextField(
                 value = name,
@@ -189,13 +190,24 @@ fun AlarmEditPage(app: AppState, item: AlarmItem?, onDone: () -> Unit) {
 
         // Kaam
         EditCard {
-            Text("Kaam (ek lafz)", color = th.subText, fontSize = 13.sp)
+            Text(
+                et(lang, "Task (one word)", "काम (एक शब्द)", "کام (ایک لفظ)", "المهمة (كلمة واحدة)"),
+                color = th.subText,
+                fontSize = 13.sp
+            )
             Spacer(Modifier.height(6.dp))
             OutlinedTextField(
                 value = task,
                 onValueChange = { task = it },
                 singleLine = true,
-                placeholder = { Text("Namaz, Dawai khana, Padhai karna") },
+                placeholder = {
+                    Text(
+                        et(
+                            lang, "Namaz, Medicine, Study", "नमाज़, दवा, पढ़ाई",
+                            "نماز، دوا، پڑھائی", "الصلاة، الدواء، الدراسة"
+                        )
+                    )
+                },
                 shape = RoundedCornerShape(16.dp),
                 colors = fieldColors,
                 modifier = Modifier.fillMaxWidth()
@@ -204,15 +216,26 @@ fun AlarmEditPage(app: AppState, item: AlarmItem?, onDone: () -> Unit) {
 
         // Repeat
         EditCard {
-            Text("Repeat", color = th.text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
             Text(
-                if (days.isEmpty()) "Ek baar" else if (days.size == 7) "Har din" else "Chune hue din",
+                et(lang, "Repeat", "दोहराएँ", "دہرائیں", "التكرار"),
+                color = th.text, fontSize = 17.sp, fontWeight = FontWeight.Bold
+            )
+            Text(
+                if (days.isEmpty()) et(lang, "Once", "एक बार", "ایک بار", "مرة واحدة")
+                else if (days.size == 7) et(lang, "Every day", "हर दिन", "ہر روز", "كل يوم")
+                else et(lang, "Selected days", "चुने हुए दिन", "منتخب دن", "أيام محددة"),
                 color = th.accent,
                 fontSize = 14.sp
             )
             Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                listOf("S", "M", "T", "W", "T", "F", "S").forEachIndexed { i, l ->
+                val letters = listOf(
+                    listOf("S", "M", "T", "W", "T", "F", "S"),
+                    listOf("र", "सो", "मं", "बु", "गु", "शु", "श"),
+                    listOf("ا", "پ", "م", "ب", "ج", "ج", "ہ"),
+                    listOf("ح", "ن", "ث", "ر", "خ", "ج", "س")
+                )[lang]
+                letters.forEachIndexed { i, l ->
                     val d = i + 1
                     val on = days.contains(d)
                     Box(
@@ -238,7 +261,10 @@ fun AlarmEditPage(app: AppState, item: AlarmItem?, onDone: () -> Unit) {
         // Vibrate
         EditCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Vibrate", color = th.text, fontSize = 17.sp, modifier = Modifier.weight(1f))
+                Text(
+                    et(lang, "Vibrate", "वाइब्रेट", "وائبریٹ", "الاهتزاز"),
+                    color = th.text, fontSize = 17.sp, modifier = Modifier.weight(1f)
+                )
                 Switch(
                     checked = vib,
                     onCheckedChange = { vib = it },
@@ -254,15 +280,23 @@ fun AlarmEditPage(app: AppState, item: AlarmItem?, onDone: () -> Unit) {
 
         // Snooze
         EditCard {
-            Text("Snooze", color = th.text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
             Text(
-                "Answer na karne par call dobara aayegi",
+                et(lang, "Snooze", "स्नूज़", "اسنوز", "الغفوة"),
+                color = th.text, fontSize = 17.sp, fontWeight = FontWeight.Bold
+            )
+            Text(
+                et(
+                    lang, "If you don't answer, the call will come again",
+                    "जवाब न देने पर कॉल दोबारा आएगी",
+                    "جواب نہ دینے پر کال دوبارہ آئے گی",
+                    "إذا لم ترد ستتكرر المكالمة"
+                ),
                 color = th.subText,
                 fontSize = 12.sp
             )
             Spacer(Modifier.height(6.dp))
-            Stepper("Kitne minute baad", sMin, 1, 30) { sMin = it }
-            Stepper("Kitni baar", sTimes, 1, 10) { sTimes = it }
+            Stepper(et(lang, "After minutes", "कितने मिनट बाद", "کتنے منٹ بعد", "بعد كم دقيقة"), sMin, 1, 30) { sMin = it }
+            Stepper(et(lang, "How many times", "कितनी बार", "کتنی بار", "عدد المرات"), sTimes, 1, 10) { sTimes = it }
         }
 
         // Delete (sirf purane alarm par)
@@ -279,7 +313,10 @@ fun AlarmEditPage(app: AppState, item: AlarmItem?, onDone: () -> Unit) {
                     .padding(16.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Text("Alarm delete karein", color = th.accent, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    et(lang, "Delete alarm", "अलार्म हटाएँ", "الارم حذف کریں", "حذف المنبه"),
+                    color = th.accent, fontSize = 17.sp, fontWeight = FontWeight.Bold
+                )
             }
         }
         Spacer(Modifier.height(40.dp))
