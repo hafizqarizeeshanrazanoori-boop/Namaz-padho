@@ -296,8 +296,8 @@ fun OmrHijriSection(app: AppState, selY: Int, selM: Int, selD: Int, onEnglish: (
         2 -> OhListDialog(oh("month", lang), OHM, { hm = it + 1; pk = pk or 2; dlg = 0 }, { dlg = 0 })
         3 -> OhListDialog(
             oh("year", lang),
-            (1440..1470).map { ud(it) },
-            { hy = 1440 + it; pk = pk or 4; dlg = 0 },
+            (1408..1479).map { ud(it) },
+            { hy = 1408 + it; pk = pk or 4; dlg = 0 },
             { dlg = 0 }
         )
     }
