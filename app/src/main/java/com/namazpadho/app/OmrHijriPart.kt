@@ -174,7 +174,7 @@ fun OmrModeToggle(hijri: Boolean, lang: Int, onSet: (Boolean) -> Unit) {
 }
 
 @Composable
-fun OmrHijriSection(app: AppState, selY: Int, selM: Int, selD: Int, onPick: (Int, Int, Int) -> Unit) {
+fun OmrHijriSection(app: AppState, selY: Int, selM: Int, selD: Int, onEnglish: () -> Unit, onPick: (Int, Int, Int) -> Unit) {
     val t = LocalTheme.current
     val lang = app.lang
     val adj = app.hijriAdj
@@ -209,11 +209,28 @@ fun OmrHijriSection(app: AppState, selY: Int, selM: Int, selD: Int, onPick: (Int
             .border(1.dp, t.line, RoundedCornerShape(16.dp))
             .padding(10.dp)
     ) {
-        BasicText(
-            "\u200F" + OHM[hm - 1] + " " + ud(hy),
-            modifier = Modifier.padding(6.dp),
-            style = TextStyle(color = t.text, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-        )
+                CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                val match = JC.getInstance().apply { clear(); set(selY, selM - 1, selD, 12, 0) }.time
+                Box(
+                    Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .border(1.dp, t.accent, RoundedCornerShape(12.dp))
+                        .clickable { onEnglish() }
+                        .padding(horizontal = 10.dp, vertical = 8.dp)
+                ) {
+                    BasicText(
+                        "⇄ " + java.text.SimpleDateFormat("d MMM yyyy", java.util.Locale.ENGLISH).format(match),
+                        style = TextStyle(color = t.accent, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    )
+                }
+                BasicText(
+                    "\u200F" + OHM[hm - 1] + " " + ud(hy),
+                    modifier = Modifier.weight(1f).padding(6.dp),
+                    style = TextStyle(color = t.text, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = androidx.compose.ui.text.style.TextAlign.Right)
+                )
+            }
+                }
         Spacer(Modifier.height(6.dp))
         Row(Modifier.fillMaxWidth()) {
             for (c in 0..6) {
