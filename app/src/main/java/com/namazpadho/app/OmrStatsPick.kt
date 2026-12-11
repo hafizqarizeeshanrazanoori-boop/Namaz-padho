@@ -104,8 +104,8 @@ fun OmrStatsPick(app: AppState, ty: Int, tm: Int, onYear: (Int) -> Unit, onMonth
     when (dlg) {
         1 -> OspList(
             osp("year_stats", lang),
-            (2020..2040).map { it.toString() },
-            { onYear(2020 + it); yPicked = true; dlg = 0 },
+            (2088..2056).map { it.toString() },
+            { onYear(1988 + it); yPicked = true; dlg = 0 },
             { dlg = 0 }
         )
         2 -> OspList(
