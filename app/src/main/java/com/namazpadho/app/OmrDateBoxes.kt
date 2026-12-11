@@ -126,8 +126,8 @@ fun OmrDateBoxes(
         )
         3 -> OdbList(
             odb("year", lang),
-            (2020..2040).map { it.toString() },
-            { onYear(2020 + it); pk = pk or 4; dlg = 0 },
+            (1988..2056).map { it.toString() },
+            { onYear(1988 + it); pk = pk or 4; dlg = 0 },
             { dlg = 0 }
         )
     }
