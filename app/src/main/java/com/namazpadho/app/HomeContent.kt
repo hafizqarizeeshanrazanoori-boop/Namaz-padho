@@ -326,34 +326,38 @@ fun HomeContent(app: AppState) {
                     }
                 }
             }
-        } else {
+                } else {
             for (k in 0..4) {
                 val t = otherTimes(k, rows)
                 val sTxt = t.first?.let { PrayerCalc.fmt(it) }
                 val eTxt = t.second?.let { PrayerCalc.fmt(it) }
+                val s = t.first
+                val e = t.second
+                val on = s != null && e != null && !now.before(s) && now.before(e)
+                val fg = if (on) th.onAccent else th.text
                 Row(
                     Modifier.fillMaxWidth()
                         .padding(vertical = 4.dp)
                         .clip(RoundedCornerShape(16.dp))
-                        .background(th.card)
+                        .background(if (on) th.accent else th.card)
                         .border(1.dp, th.line, RoundedCornerShape(16.dp))
                         .padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(oEmoji[k], fontSize = 20.sp, modifier = Modifier.width(30.dp))
                     Text(
-                        oNames[k][lang], color = th.text, fontSize = 16.sp,
+                        oNames[k][lang], color = fg, fontSize = 16.sp,
                         fontWeight = FontWeight.Bold, modifier = Modifier.weight(1.15f)
                     )
                     Text(
                         sTxt ?: "-",
-                        color = startC,
+                        color = if (on) th.onAccent else startC,
                         fontSize = 14.sp, fontWeight = FontWeight.Medium,
                         modifier = Modifier.weight(1f), textAlign = TextAlign.Center
                     )
                     Text(
                         eTxt ?: "-",
-                        color = endC,
+                        color = if (on) th.onAccent.copy(alpha = 0.75f) else endC,
                         fontSize = 14.sp, fontWeight = FontWeight.Medium,
                         modifier = Modifier.weight(1f), textAlign = TextAlign.Center
                     )
@@ -363,13 +367,13 @@ fun HomeContent(app: AppState) {
                         },
                         contentAlignment = Alignment.Center
                     ) {
-                        PlayIcon(th.text.copy(alpha = 0.8f), 16.dp)
+                        PlayIcon(fg.copy(alpha = 0.8f), 16.dp)
                     }
                     Box(
                         Modifier.size(32.dp).clip(CircleShape).clickable { otherDetail = k },
                         contentAlignment = Alignment.Center
                     ) {
-                        Chevron(th.text, 1, 16.dp)
+                        Chevron(fg, 1, 16.dp)
                     }
                 }
             }
