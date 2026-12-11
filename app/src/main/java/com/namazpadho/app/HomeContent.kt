@@ -333,7 +333,7 @@ fun HomeContent(app: AppState) {
                 val eTxt = t.second?.let { PrayerCalc.fmt(it) }
                 val s = t.first
                 val e = t.second
-                val on = s != null && e != null && !now.before(s) && now.before(e)
+                val on = k == (0..4).indexOfFirst { val p = otherTimes(it, rows); now.before((p.second ?: p.first)!!) }.coerceAtLeast(0)
                 val fg = if (on) th.onAccent else th.text
                 Row(
                     Modifier.fillMaxWidth()
