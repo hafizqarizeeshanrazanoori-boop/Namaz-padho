@@ -117,8 +117,8 @@ fun OmrStatsRow(app: AppState) {
     when (dlg) {
         1 -> OsListDialog(
             os("year_stats", lang),
-            (2020..2040).map { it.toString() },
-            { sy = 2020 + it; dlg = 0 },
+            (1988..2056).map { it.toString() },
+            { sy = 1988 + it; dlg = 0 },
             { dlg = 0 }
         )
         2 -> OsListDialog(
