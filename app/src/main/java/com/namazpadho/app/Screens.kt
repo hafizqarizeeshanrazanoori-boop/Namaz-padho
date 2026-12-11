@@ -438,31 +438,95 @@ fun HomeScreen(app: AppState) {
                 }
             }
         }
-        3 -> AppDialog(L.t("about", lang), close, { dlg = 0 }) {
-                        Text(
+                3 -> AppDialog(L.t("about", lang), close, { dlg = 0 }) {
+            val about = listOf(
                 """
                 Assalamu Alaikum!
 
-                Namaz Padho ek muft app hai, jiska maqsad aapko har namaz waqt par yaad dilana aur deen ke rozana kaam aasaan karna hai.
+                Namaz Padho is a free app that reminds you of every namaz on time and makes daily religious tasks easy.
 
-                Is app mein:
-                • Namaz ke auqaat, Sehri, Iftari aur Ishraq
-                • Calling Alarm: phone call jaisa yaad dilane wala alarm
-                • Namaz ke waqt notification aur azan
-                • OMR Calendar: apni namazon ka record
-                • Islamic Calculation: Zakat, Ushr, Fitra, Meher aur Iddat
-                • Qareebi Masjid ki talash
+                In this app:
+                • Namaz times, Sehri, Iftari and Ishraq
+                • Calling Alarm: a reminder that rings like a phone call
+                • Namaz notifications and azan
+                • OMR Calendar: your namaz record
+                • Islamic Calculation: Zakat, Ushr, Fitra, Meher and Iddat
+                • Nearby Masjid search
 
-                Zaroori baat: namaz ke auqaat apni local masjid se mila lein. Zakat aur Iddat jaise masail mein kisi aalim se mashwara karein.
+                Please check namaz times with your local masjid. For matters like Zakat and Iddat, consult an Aalim.
 
-                Banane wale: Mr Saifi
-                Mashwara ya shikayat: support.namazpadho@gmail.com
+                Made by: Mr Saifi
+                Suggestions or complaints: support.namazpadho@gmail.com
 
-                Apni duaon mein yaad rakhein. JazakAllah Khair!
+                Remember us in your duas. JazakAllah Khair!
                 Version 1.0
-                """.trimIndent()
+                """,
+                """
+                अस्सलामु अलैकुम!
+
+                नमाज़ पढ़ो एक मुफ़्त ऐप है, जो हर नमाज़ वक़्त पर याद दिलाता है और दीन के रोज़ाना काम आसान करता है।
+
+                इस ऐप में:
+                • नमाज़ के वक़्त, सहरी, इफ़्तारी और इशराक़
+                • कॉलिंग अलार्म: फ़ोन कॉल जैसा याद दिलाने वाला अलार्म
+                • नमाज़ के वक़्त नोटिफ़िकेशन और अज़ान
+                • OMR कैलेंडर: अपनी नमाज़ों का रिकॉर्ड
+                • इस्लामी हिसाब: ज़कात, उश्र, फ़ित्रा, महर और इद्दत
+                • क़रीबी मस्जिद की तलाश
+
+                नमाज़ के वक़्त अपनी मस्जिद से मिला लें। ज़कात और इद्दत जैसे मसाइल में किसी आलिम से मशवरा करें।
+
+                बनाने वाले: Mr Saifi
+                मशवरा या शिकायत: support.namazpadho@gmail.com
+
+                अपनी दुआओं में याद रखें। जज़ाकल्लाह ख़ैर!
+                Version 1.0
+                """,
+                """
+                السلام علیکم!
+
+                نماز پڑھو ایک مفت ایپ ہے جو ہر نماز وقت پر یاد دلاتی ہے اور دین کے روزانہ کام آسان کرتی ہے۔
+
+                اس ایپ میں:
+                • نماز کے اوقات، سحری، افطاری اور اشراق
+                • کالنگ الارم: فون کال جیسا یاد دلانے والا الارم
+                • نماز کے وقت نوٹیفکیشن اور اذان
+                • OMR کیلنڈر: اپنی نمازوں کا ریکارڈ
+                • اسلامی حساب: زکوٰۃ، عشر، فطرہ، مہر اور عدت
+                • قریبی مسجد کی تلاش
+
+                نماز کے اوقات اپنی مسجد سے ملا لیں۔ زکوٰۃ اور عدت جیسے مسائل میں کسی عالم سے مشورہ کریں۔
+
+                بنانے والے: Mr Saifi
+                مشورہ یا شکایت: support.namazpadho@gmail.com
+
+                اپنی دعاؤں میں یاد رکھیں۔ جزاک اللہ خیر!
+                Version 1.0
+                """,
+                """
+                السلام عليكم!
+
+                «نماز پڑھو» تطبيق مجاني يذكرك بكل صلاة في وقتها ويسهل أعمالك الدينية اليومية.
+
+                في هذا التطبيق:
+                • أوقات الصلاة والسحور والإفطار والإشراق
+                • منبه الاتصال: تذكير يرن كالمكالمة
+                • إشعارات الصلاة والأذان
+                • تقويم OMR: سجل صلواتك
+                • الحساب الإسلامي: الزكاة والعشر والفطرة والمهر والعدة
+                • البحث عن المساجد القريبة
+
+                تأكد من أوقات الصلاة مع مسجدك. وفي مسائل الزكاة والعدة استشر عالمًا.
+
+                إعداد: Mr Saifi
+                للاقتراحات والشكاوى: support.namazpadho@gmail.com
+
+                لا تنسونا من دعائكم. جزاكم الله خيرًا!
+                Version 1.0
+                """
             )
-        }
+            Text(about[lang].trimIndent())
+                }
         4 -> LocationDialog(app) { dlg = 0 }
         5 -> NotifSettingsDialog(app) { dlg = 0 }
                 7 -> AppDialog(followLabel, close, { dlg = 0 }) {
