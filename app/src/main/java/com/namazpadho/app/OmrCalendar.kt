@@ -230,7 +230,7 @@ fun OmrCalendarPage(app: AppState) {
         // Teen barabar khane: Day, Month, Year
             OmrModeToggle(hijriMode, lang) { hijriMode = it }
         Spacer(Modifier.height(12.dp))
-        if (hijriMode) OmrHijriSection(app, year, month, shownDay) { y, m, d -> year = y; month = m; day = d }
+        if (hijriMode) OmrHijriSection(app, year, month, shownDay, { hijriMode = false }) { y, m, d -> year = y; month = m; day = d }
         if (!hijriMode) OmrDateBoxes(app, year, month, shownDay, dim, { day = it }, { month = it }, { year = it })
         if (false) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             OmrPickBox(ot("day", lang), Modifier.weight(1f)) { dlg = 1 }
