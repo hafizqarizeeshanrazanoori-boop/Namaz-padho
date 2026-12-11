@@ -249,11 +249,26 @@ fun OmrCalendarPage(app: AppState) {
                 .border(1.dp, t.line, RoundedCornerShape(16.dp))
                 .padding(10.dp)
         ) {
-            BasicText(
-                MONTHS[lang][month - 1] + " " + year,
-                modifier = Modifier.padding(6.dp),
-                style = TextStyle(color = t.text, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-            )
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                BasicText(
+                    MONTHS[lang][month - 1] + " " + year,
+                    modifier = Modifier.weight(1f).padding(6.dp),
+                    style = TextStyle(color = t.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                )
+                val match = Calendar.getInstance().apply { clear(); set(year, month - 1, shownDay, 12, 0) }.time
+                Box(
+                    Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .border(1.dp, t.accent, RoundedCornerShape(12.dp))
+                        .clickable { hijriMode = true }
+                        .padding(horizontal = 10.dp, vertical = 8.dp)
+                ) {
+                    BasicText(
+                        "⇄ " + Hijri.urdu(match, app.hijriAdj),
+                        style = TextStyle(color = t.accent, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    )
+                }
+                        }
             Spacer(Modifier.height(6.dp))
             Row(Modifier.fillMaxWidth()) {
                 for (c in 0..6) {
