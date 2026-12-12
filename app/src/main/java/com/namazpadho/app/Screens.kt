@@ -292,6 +292,7 @@ fun HomeScreen(app: AppState) {
     var tab by remember { mutableStateOf(0) }
     var dlg by remember { mutableStateOf(0) }
     var langOpen by remember { mutableStateOf(false) }
+    var askOpen by remember { mutableStateOf(false) }
     val keys = listOf("home", "calling_alarm", "omr_calendar", "islamic_calc", "ask")
     val icons = listOf("🏠", "⏰", "📅", "🧮", "💬")
     val title = if (tab == 1) L.t("my_calling_alarm", lang) else tabName(keys[tab], lang)
@@ -303,6 +304,7 @@ fun HomeScreen(app: AppState) {
     tab = 0
     }
 
+    if (askOpen) AskFullScreen { askOpen = false } else
     Column(Modifier.fillMaxSize().background(th.bg).imePadding()) {
         Row(
             Modifier.fillMaxWidth()
@@ -366,7 +368,7 @@ fun HomeScreen(app: AppState) {
             keys.forEachIndexed { i, k ->
                 val sel = tab == i
                 Column(
-                    Modifier.weight(1f).clickable { tab = i },
+                Modifier.weight(1f).clickable { if (i == 4) askOpen = true else tab = i },
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Box(
