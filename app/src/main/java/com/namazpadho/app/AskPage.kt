@@ -45,6 +45,7 @@ fun AskPage() {
     var input by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     val listState = rememberLazyListState()
+    val fm = androidx.compose.ui.platform.LocalFocusManager.current
 
     LaunchedEffect(Unit) {
         if (uid == null) {
@@ -94,7 +95,8 @@ fun AskPage() {
                 "createdAt" to FieldValue.serverTimestamp()
             )
         ).addOnFailureListener { error = "Sawal nahi bhej paye: " + it.message }
-        input = ""
+         input = ""
+        fm.clearFocus()
     }
 
     Column(Modifier.fillMaxSize().padding(16.dp)) {
@@ -130,12 +132,8 @@ fun AskPage() {
                                 reply,
                                 color = if (q.status == "approved") th.text else th.subText,
                                 fontSize = 16.sp,
-                                modifier = Modifier
-                                    .widthIn(max = 300.dp)
-                                    .clip(RoundedCornerShape(20.dp))
-                                    .background(th.card)
-                                    .border(1.5.dp, th.accent, RoundedCornerShape(20.dp))
-                                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                                lineHeight = 24.sp,
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
                             )
                         }
                     }
