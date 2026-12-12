@@ -292,9 +292,9 @@ fun HomeScreen(app: AppState) {
     var tab by remember { mutableStateOf(0) }
     var dlg by remember { mutableStateOf(0) }
     var langOpen by remember { mutableStateOf(false) }
-    val keys = listOf("home", "calling_alarm", "omr_calendar", "islamic_calc", "nearby_masjid")
-    val icons = listOf("🏠", "⏰", "📅", "🧮", "📍")
-    val title = if (tab == 1) L.t("my_calling_alarm", lang) else L.t(keys[tab], lang)
+    val keys = listOf("home", "calling_alarm", "omr_calendar", "islamic_calc", "ask")
+    val icons = listOf("🏠", "⏰", "📅", "🧮", "💬")
+    val title = if (tab == 1) L.t("my_calling_alarm", lang) else tabName(keys[tab], lang)
     val fullName = (app.first + " " + app.last).trim()
     val followLabel = listOf("Follow us", "फ़ॉलो करें", "ہمیں فالو کریں", "تابعنا")[lang]
     val menuLabel = listOf("Menu", "मेन्यू", "مینو", "القائمة")[lang]
@@ -352,7 +352,7 @@ fun HomeScreen(app: AppState) {
                 1 -> CallingAlarmPage(app)
                 2 -> OmrCalendarPage(app)
                 3 -> IslamicCalcPage(app)
-                4 -> NearbyMasjidPage(app) { dlg = 4 }
+                4 -> AskPage()
                 else -> PlaceholderPage(lang)
             }
         }
@@ -390,7 +390,7 @@ fun HomeScreen(app: AppState) {
                         Text(icons[i], fontSize = 24.sp)
                     }
                     Text(
-                        L.t(k, lang),
+                        tabName(k, lang),
                         color = if (sel) th.accent else th.subText,
                         fontSize = 10.sp,
                         textAlign = TextAlign.Center,
@@ -402,8 +402,7 @@ fun HomeScreen(app: AppState) {
             }
         }
     }
-
-    when (dlg) {
+        when (dlg) {
         1 -> AppDialog(L.t("profile", lang), close, { dlg = 0 }) {
             Text(L.t("your_name", lang), color = th.subText, fontSize = 13.sp)
             Text(
@@ -451,7 +450,7 @@ fun HomeScreen(app: AppState) {
                 • Namaz notifications and azan
                 • OMR Calendar: your namaz record
                 • Islamic Calculation: Zakat, Ushr, Fitra, Meher and Iddat
-                • Nearby Masjid search
+                • Ask: questions about Islam
 
                 Please check namaz times with your local masjid. For matters like Zakat and Iddat, consult an Aalim.
 
@@ -472,7 +471,7 @@ fun HomeScreen(app: AppState) {
                 • नमाज़ के वक़्त नोटिफ़िकेशन और अज़ान
                 • OMR कैलेंडर: अपनी नमाज़ों का रिकॉर्ड
                 • इस्लामी हिसाब: ज़कात, उश्र, फ़ित्रा, महर और इद्दत
-                • क़रीबी मस्जिद की तलाश
+                • पूछें: इस्लाम से जुड़े सवाल
 
                 नमाज़ के वक़्त अपनी मस्जिद से मिला लें। ज़कात और इद्दत जैसे मसाइल में किसी आलिम से मशवरा करें।
 
@@ -493,7 +492,7 @@ fun HomeScreen(app: AppState) {
                 • نماز کے وقت نوٹیفکیشن اور اذان
                 • OMR کیلنڈر: اپنی نمازوں کا ریکارڈ
                 • اسلامی حساب: زکوٰۃ، عشر، فطرہ، مہر اور عدت
-                • قریبی مسجد کی تلاش
+                • پوچھیں: اسلام سے متعلق سوالات
 
                 نماز کے اوقات اپنی مسجد سے ملا لیں۔ زکوٰۃ اور عدت جیسے مسائل میں کسی عالم سے مشورہ کریں۔
 
@@ -514,7 +513,7 @@ fun HomeScreen(app: AppState) {
                 • إشعارات الصلاة والأذان
                 • تقويم OMR: سجل صلواتك
                 • الحساب الإسلامي: الزكاة والعشر والفطرة والمهر والعدة
-                • البحث عن المساجد القريبة
+                • اسأل: أسئلة عن الإسلام
 
                 تأكد من أوقات الصلاة مع مسجدك. وفي مسائل الزكاة والعدة استشر عالمًا.
 
@@ -621,3 +620,6 @@ private fun MenuRow(icon: ImageVector, label: String, onClick: () -> Unit) {
         Text(label, color = th.text, fontSize = 18.sp)
     }
 }
+
+private fun tabName(k: String, lang: Int): String =
+    if (k == "ask") listOf("Ask", "पूछें", "پوچھیں", "اسأل")[lang] else L.t(k, lang)
