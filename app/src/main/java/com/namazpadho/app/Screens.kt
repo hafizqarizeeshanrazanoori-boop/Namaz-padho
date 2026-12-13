@@ -303,8 +303,9 @@ fun HomeScreen(app: AppState) {
     androidx.activity.compose.BackHandler(enabled = tab != 0) {
     tab = 0
     }
+    LaunchedEffect(Unit) { AskNotify.start(ctx, app) }
 
-    if (askOpen) AskFullScreen { askOpen = false } else
+    if (askOpen) AskFullScreen(app) { askOpen = false } else
     Column(Modifier.fillMaxSize().background(th.bg).imePadding()) {
         Row(
             Modifier.fillMaxWidth()
@@ -354,7 +355,7 @@ fun HomeScreen(app: AppState) {
                 1 -> CallingAlarmPage(app)
                 2 -> OmrCalendarPage(app)
                 3 -> IslamicCalcPage(app)
-                4 -> AskPage()
+                4 -> AskPage(app)
                 else -> PlaceholderPage(lang)
             }
         }
