@@ -54,7 +54,8 @@ private data class QA(
     val text: String,
     val status: String,
     val answer: String,
-    val time: Long
+    val time: Long,
+    val by: String = ""
 )
 
 private fun tx(l: Int, en: String, hi: String, ur: String, ar: String): String =
@@ -280,7 +281,8 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
                         d.getString("status") ?: "pending",
                         d.getString("answer") ?: "",
                         d.getTimestamp("createdAt", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
-                            ?.toDate()?.time ?: Long.MAX_VALUE
+                         ?.toDate()?.time ?: Long.MAX_VALUE,
+                        d.getString("reviewerName") ?: ""
                     )
                 } ?: emptyList()
             }
@@ -402,7 +404,8 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
                         Spacer(Modifier.height(8.dp))
                         val shown = q.status == "approved" || q.status == "auto"
                         val reply: AnnotatedString = when (q.status) {
-                            "approved", "auto" -> niceText(q.answer)
+                           "approved" -> niceText(q.answer + (if (q.by.isBlank()) "" else "\n\n" + tx(lang, "Approved by: ", "अप्रूव करने वाले: ", "منظور کرنے والے: ", "تمت الموافقة من: ") + q.by))
+                            "auto" -> niceText(q.answer)
                             "wait" -> AnnotatedString("…")
                             "rejected" -> AnnotatedString(
                                 tx(
