@@ -1,5 +1,6 @@
 package com.namazpadho.app
 
+import android.content.Context
 import android.content.Intent
 import android.speech.RecognizerIntent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -20,12 +21,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 private data class QA(
     val id: String,
@@ -35,23 +46,149 @@ private data class QA(
     val time: Long
 )
 
+private fun tx(l: Int, en: String, hi: String, ur: String, ar: String): String =
+    when (l) { 1 -> hi; 2 -> ur; 3 -> ar; else -> en }
+
+// ---- Hi / Salam pehchaan ----
+private val strongWords = setOf(
+    "hi", "hii", "hiii", "hello", "hey", "heyy", "helo", "hallo", "namaste", "namaskar",
+    "ok", "okay", "thanks", "thank", "thankyou", "shukriya", "shukria", "kaise", "kese",
+    "kaisay", "how", "morning", "evening", "night", "afternoon", "bye", "wasalam",
+    "khuda", "hafiz", "jazakallah", "jazakallahu", "khair", "khairan",
+    "हाय", "हैलो", "हेलो", "नमस्ते", "शुक्रिया", "धन्यवाद", "कैसे", "सलाम", "अस्सलामु",
+    "अस्सलाम", "अलैकुम", "वालेकुम", "वअलैकुम", "रहमतुल्लाह", "बरकातुहु",
+    "ہیلو", "ہائے", "سلام", "السلام", "علیکم", "رحمۃ", "شکریہ", "کیسے",
+    "مرحبا", "عليكم", "شكرا", "أهلا", "اهلا", "كيف"
+)
+private val fillerWords = setOf(
+    "ho", "hai", "hain", "aap", "kya", "haal", "hal", "you", "are", "good", "wa", "wo",
+    "ji", "jee", "han", "haan", "bhai", "allah", "and",
+    "हो", "है", "हैं", "आप", "क्या", "हाल", "जी", "हाँ", "भाई", "अल्लाह",
+    "ہو", "ہے", "ہیں", "آپ", "کیا", "حال", "جی", "بھائی", "اللہ", "و",
+    "حالك", "الله"
+)
+private val salamBits = listOf(
+    "alaikum", "alaykum", "aleikum", "alikum", "salam", "salaam", "rahmatullah", "barakat"
+)
+private val salamNative = setOf(
+    "सलाम", "अस्सलामु", "अस्सलाम", "अलैकुम", "वालेकुम", "वअलैकुम",
+    "سلام", "السلام", "علیکم", "عليكم"
+)
+
+private fun words(t: String): List<String> =
+    Regex("[\\p{L}\\p{M}\\p{N}]+").findAll(t.lowercase()).map { it.value }.toList()
+
+private fun isSalamWord(w: String) = w in salamNative || salamBits.any { w.contains(it) }
+
+private fun isGreeting(t: String): Boolean {
+    val w = words(t)
+    if (w.isEmpty() || w.size > 8) return false
+    val strongs = w.count { it in strongWords || isSalamWord(it) || it.contains("jazak") || it.contains("shukr") }
+    return strongs > 0 && w.all {
+        it in strongWords || it in fillerWords || isSalamWord(it) || it.contains("jazak") || it.contains("shukr")
+    }
+}
+
+private fun greetReply(t: String, l: Int): String {
+    val salam = words(t).any { isSalamWord(it) }
+    val head = if (salam) {
+        tx(
+            l,
+            "Walaikum Assalam wa rahmatullahi wa barakatuhu!",
+            "व अलैकुम अस्सलाम व रहमतुल्लाहि व बरकातुहु!",
+            "وعلیکم السلام ورحمۃ اللہ وبرکاتہ!",
+            "وعليكم السلام ورحمة الله وبركاته!"
+        )
+    } else {
+        tx(l, "Assalamu Alaikum!", "अस्सलामु अलैकुम!", "السلام علیکم!", "السلام عليكم!")
+    }
+    val tail = tx(
+        l,
+        "Aap mujhse Islam se juda kuch bhi pooch sakte hain.",
+        "आप मुझसे इस्लाम से जुड़ा कुछ भी पूछ सकते हैं।",
+        "آپ مجھ سے اسلام سے متعلق کچھ بھی پوچھ سکتے ہیں۔",
+        "يمكنك أن تسألني عن أي شيء يتعلق بالإسلام."
+    )
+    return head + "\n\n" + tail
+}
+
+// ---- ** wagairah saaf karke bold banana ----
+private fun niceText(raw: String): AnnotatedString {
+    val s = raw
+        .replace(Regex("(?m)^#{1,6}\\s*"), "")
+        .replace(Regex("(?m)^\\s*[*-]\\s+"), "• ")
+    return buildAnnotatedString {
+        s.split("**").forEachIndexed { i, p ->
+            if (i % 2 == 1) withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(p) }
+            else append(p)
+        }
+    }
+}
+
+private fun loadMap(p: android.content.SharedPreferences): Map<String, String> =
+    (p.getStringSet("ask_map", emptySet()) ?: emptySet()).mapNotNull { s ->
+        val i = s.indexOf('|')
+        if (i > 0) s.substring(0, i) to s.substring(i + 1) else null
+    }.toMap()
+
+private fun fmtTime(t: Long): String =
+    SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.ENGLISH).format(Date(t))
+
 @Composable
-fun AskPage() {
+fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
     val th = LocalTheme.current
+    val lang = app.lang
+    val ctx = LocalContext.current
+    val prefs = remember { ctx.getSharedPreferences("namaz", Context.MODE_PRIVATE) }
     val db = remember { FirebaseFirestore.getInstance() }
     val auth = remember { FirebaseAuth.getInstance() }
     var uid by remember { mutableStateOf(auth.currentUser?.uid) }
-    var chat by remember { mutableStateOf<List<QA>>(emptyList()) }
+    var remote by remember { mutableStateOf<List<QA>>(emptyList()) }
+    var local by remember { mutableStateOf<List<QA>>(emptyList()) }
+    var chatId by remember { mutableStateOf(prefs.getString("ask_chat", "legacy") ?: "legacy") }
+    var chatMap by remember { mutableStateOf(loadMap(prefs)) }
+    var hidden by remember {
+        mutableStateOf<Set<String>>(prefs.getStringSet("ask_hidden", emptySet())?.toSet() ?: emptySet())
+    }
+    var showHistory by remember { mutableStateOf(false) }
     var input by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     val listState = rememberLazyListState()
     val fm = androidx.compose.ui.platform.LocalFocusManager.current
 
+    fun chatOf(id: String): String = chatMap[id] ?: "legacy"
+
+    fun link(id: String, c: String, persist: Boolean) {
+        chatMap = chatMap + (id to c)
+        if (persist) {
+            val s = (prefs.getStringSet("ask_map", emptySet()) ?: emptySet()).toMutableSet()
+            s.add("$id|$c")
+            prefs.edit().putStringSet("ask_map", s).apply()
+        }
+    }
+
+    fun hideIds(ids: List<String>) {
+        hidden = hidden + ids
+        prefs.edit().putStringSet("ask_hidden", HashSet(hidden)).apply()
+    }
+
+    val chat = (remote + local)
+        .filter { chatOf(it.id) == chatId && it.id !in hidden }
+        .sortedBy { it.time }
+
+    // Is page ke khule rehte notification na aaye
+    DisposableEffect(Unit) {
+        AskNotify.visible = true
+        onDispose { AskNotify.visible = false }
+    }
+
     LaunchedEffect(Unit) {
         if (uid == null) {
             auth.signInAnonymously()
                 .addOnSuccessListener { uid = it.user?.uid }
-                .addOnFailureListener { error = "Login nahi ho paya: " + it.message }
+                .addOnFailureListener {
+                    error = tx(lang, "Login failed: ", "लॉगिन नहीं हो पाया: ", "لاگ اِن نہیں ہو سکا: ", "تعذّر تسجيل الدخول: ") + it.message
+                }
         }
     }
 
@@ -61,21 +198,39 @@ fun AskPage() {
             .whereEqualTo("userId", u)
             .addSnapshotListener { snap, e ->
                 if (e != null) { error = e.message; return@addSnapshotListener }
-                chat = snap?.documents?.map { d ->
+                remote = snap?.documents?.map { d ->
                     QA(
                         d.id,
                         d.getString("text") ?: "",
                         d.getString("status") ?: "pending",
                         d.getString("answer") ?: "",
-                        d.getTimestamp("createdAt")?.toDate()?.time ?: Long.MAX_VALUE
+                        d.getTimestamp("createdAt", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                            ?.toDate()?.time ?: Long.MAX_VALUE
                     )
-                }?.sortedBy { it.time } ?: emptyList()
+                } ?: emptyList()
             }
         onDispose { reg?.remove() }
     }
 
     LaunchedEffect(chat.size) {
         if (chat.isNotEmpty()) listState.animateScrollToItem(chat.size - 1)
+    }
+
+    // Teen dot menu ke hukm: 1 = Clear chat, 2 = New chat, 3 = History
+    LaunchedEffect(cmdNo) {
+        if (cmdNo == 0) return@LaunchedEffect
+        when (cmd) {
+            1 -> {
+                hideIds(chat.map { it.id })
+                local = local.filter { it.id !in hidden }
+            }
+            2 -> if (chat.isNotEmpty()) {
+                val n = "c" + System.currentTimeMillis()
+                chatId = n
+                prefs.edit().putString("ask_chat", n).apply()
+            }
+            3 -> showHistory = true
+        }
     }
 
     val mic = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
@@ -85,17 +240,30 @@ fun AskPage() {
 
     fun send() {
         val t = input.trim()
-        val u = uid
-        if (t.isEmpty() || u == null) return
-        db.collection("questions").add(
+        if (t.isEmpty()) return
+        if (isGreeting(t)) {
+            val now = System.currentTimeMillis()
+            val id = "local-$now"
+            link(id, chatId, false)
+            local = local + QA(id, t, "auto", greetReply(t, lang), now)
+            input = ""
+            fm.clearFocus()
+            return
+        }
+        val u = uid ?: return
+        val ref = db.collection("questions").document()
+        link(ref.id, chatId, true)
+        ref.set(
             hashMapOf(
                 "text" to t,
                 "userId" to u,
                 "status" to "pending",
                 "createdAt" to FieldValue.serverTimestamp()
             )
-        ).addOnFailureListener { error = "Sawal nahi bhej paye: " + it.message }
-         input = ""
+        ).addOnFailureListener {
+            error = tx(lang, "Could not send the question: ", "सवाल नहीं भेज पाए: ", "سوال نہیں بھیج سکے: ", "تعذّر إرسال السؤال: ") + it.message
+        }
+        input = ""
         fm.clearFocus()
     }
 
@@ -103,7 +271,13 @@ fun AskPage() {
         Box(Modifier.weight(1f).fillMaxWidth()) {
             if (chat.isEmpty()) {
                 Text(
-                    "Islam se juda apna sawal likhein.\nJawab manzoori ke baad yahan aayega.",
+                    tx(
+                        lang,
+                        "Write your question related to Islam.\nThe answer will appear here after Islamic scholar approval.",
+                        "इस्लाम से जुड़ा अपना सवाल लिखें।\nइस्लामिक स्कॉलर की मंज़ूरी के बाद जवाब यहाँ आएगा।",
+                        "اسلام سے متعلق اپنا سوال لکھیں۔\nاسلامک اسکالر کی منظوری کے بعد جواب یہاں آئے گا۔",
+                        "اكتب سؤالك المتعلق بالإسلام.\nسيظهر الجواب هنا بعد موافقة العالم الإسلامي."
+                    ),
                     color = th.subText, fontSize = 15.sp,
                     modifier = Modifier.align(Alignment.Center).padding(24.dp)
                 )
@@ -122,15 +296,33 @@ fun AskPage() {
                             )
                         }
                         Spacer(Modifier.height(8.dp))
-                        val reply = when (q.status) {
-                            "approved" -> q.answer
-                            "rejected" -> "Is sawal ka jawab abhi nahi diya ja saka. Aap sawal badal kar dobara poochh sakte hain."
-                            else -> "Aapka sawal mil gaya. Jawab manzoori ke baad yahan aayega."
+                        val shown = q.status == "approved" || q.status == "auto"
+                        val reply: AnnotatedString = when (q.status) {
+                            "approved" -> niceText(q.answer)
+                            "auto" -> AnnotatedString(q.answer)
+                            "rejected" -> AnnotatedString(
+                                tx(
+                                    lang,
+                                    "This question could not be answered right now. You can change your question and ask again.",
+                                    "इस सवाल का जवाब अभी नहीं दिया जा सका। आप सवाल बदलकर दोबारा पूछ सकते हैं।",
+                                    "اس سوال کا جواب ابھی نہیں دیا جا سکا۔ آپ سوال بدل کر دوبارہ پوچھ سکتے ہیں۔",
+                                    "تعذّر الرد على هذا السؤال الآن. يمكنك تعديل سؤالك وإعادة طرحه."
+                                )
+                            )
+                            else -> AnnotatedString(
+                                tx(
+                                    lang,
+                                    "Your question has been received. The answer will appear here after Islamic scholar approval.",
+                                    "आपका सवाल मिल गया। इस्लामिक स्कॉलर की मंज़ूरी के बाद जवाब यहाँ आएगा।",
+                                    "آپ کا سوال مل گیا۔ اسلامک اسکالر کی منظوری کے بعد جواب یہاں آئے گا۔",
+                                    "تم استلام سؤالك. سيظهر الجواب هنا بعد موافقة العالم الإسلامي."
+                                )
+                            )
                         }
                         Row(Modifier.fillMaxWidth()) {
                             Text(
                                 reply,
-                                color = if (q.status == "approved") th.text else th.subText,
+                                color = if (shown) th.text else th.subText,
                                 fontSize = 16.sp,
                                 lineHeight = 24.sp,
                                 modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
@@ -157,7 +349,10 @@ fun AskPage() {
         ) {
             Box(Modifier.weight(1f)) {
                 if (input.isEmpty()) {
-                    Text("Type your message...", color = th.subText, fontSize = 16.sp)
+                    Text(
+                        tx(lang, "Type your message...", "अपना मैसेज लिखें...", "اپنا پیغام لکھیں...", "اكتب رسالتك..."),
+                        color = th.subText, fontSize = 16.sp
+                    )
                 }
                 BasicTextField(
                     value = input,
@@ -182,7 +377,13 @@ fun AskPage() {
                                 )
                             )
                         } catch (e: Exception) {
-                            error = "Is phone par voice input nahi mila"
+                            error = tx(
+                                lang,
+                                "Voice input not available on this phone",
+                                "इस फ़ोन पर वॉइस इनपुट नहीं मिला",
+                                "اس فون پر وائس ان پٹ نہیں ملا",
+                                "الإدخال الصوتي غير متاح على هذا الهاتف"
+                            )
                         }
                     },
                 contentAlignment = Alignment.Center
@@ -196,6 +397,50 @@ fun AskPage() {
                     .clickable { send() },
                 contentAlignment = Alignment.Center
             ) { Text("➤", color = th.onAccent, fontSize = 18.sp) }
+        }
+    }
+
+    if (showHistory) {
+        val groups = (remote + local)
+            .filter { it.id !in hidden }
+            .groupBy { chatOf(it.id) }
+            .map { (cid, list) ->
+                val s = list.sortedBy { it.time }
+                Triple(cid, s.first().text, s.last().time)
+            }
+            .sortedByDescending { it.third }
+        AppDialog(
+            tx(lang, "History", "हिस्ट्री", "ہسٹری", "السجل"),
+            L.t("close", lang),
+            { showHistory = false }
+        ) {
+            if (groups.isEmpty()) {
+                Text(
+                    tx(lang, "No chats yet", "अभी कोई चैट नहीं", "ابھی کوئی چیٹ نہیں", "لا توجد محادثات بعد"),
+                    color = th.subText, fontSize = 15.sp
+                )
+            }
+            groups.forEach { (cid, title, tm) ->
+                Column(
+                    Modifier.fillMaxWidth()
+                        .clickable {
+                            chatId = cid
+                            prefs.edit().putString("ask_chat", cid).apply()
+                            showHistory = false
+                        }
+                        .padding(vertical = 10.dp)
+                ) {
+                    Text(
+                        (if (cid == chatId) "✓ " else "") + title.take(60),
+                        color = if (cid == chatId) th.accent else th.text,
+                        fontSize = 16.sp,
+                        maxLines = 2
+                    )
+                    if (tm < Long.MAX_VALUE / 2) {
+                        Text(fmtTime(tm), color = th.subText, fontSize = 12.sp)
+                    }
+                }
+            }
         }
     }
 }
