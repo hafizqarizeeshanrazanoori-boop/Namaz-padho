@@ -210,7 +210,16 @@ vv.holder.addCallback(object : android.view.SurfaceHolder.Callback {
                                         "android.resource://" + c.packageName + "/" + R.raw.alarm_tutorial
                                     )
                                 )
-                                vv.setOnPreparedListener { vv.start() }
+                                vv.setOnPreparedListener {
+                                vv.start()
+                               val nudge = Runnable {
+                                vv.requestLayout()
+                                vv.invalidate()
+                                (vv.parent as? android.view.View)?.requestLayout()
+                              }
+                                vv.postDelayed(nudge, 100)
+                                vv.postDelayed(nudge, 400)
+                                }
                                 vv
                             },
                             modifier = Modifier.fillMaxSize()
