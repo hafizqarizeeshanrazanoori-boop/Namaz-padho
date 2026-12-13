@@ -193,6 +193,15 @@ fun CallingAlarmPage(app: AppState) {
                     contentAlignment = Alignment.Center
                 ) {
                     if (playing) {
+                                                val tb = thumb
+                        if (tb != null) {
+                            Image(
+                                bitmap = tb.asImageBitmap(),
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
                         androidx.compose.ui.viewinterop.AndroidView(
                             factory = { c ->
                                 val tv = android.view.TextureView(c)
