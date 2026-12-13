@@ -195,32 +195,60 @@ fun CallingAlarmPage(app: AppState) {
                     if (playing) {
                         androidx.compose.ui.viewinterop.AndroidView(
                             factory = { c ->
-                                val vv = android.widget.VideoView(c)
-                                vv.setOnClickListener { if (vv.isPlaying) vv.pause() else vv.start() }
-                                vv.setOnCompletionListener { playing = false }
-vv.holder.addCallback(object : android.view.SurfaceHolder.Callback {
-    override fun surfaceCreated(h: android.view.SurfaceHolder) {}
-    override fun surfaceChanged(h: android.view.SurfaceHolder, f: Int, w: Int, ht: Int) {}
-    override fun surfaceDestroyed(h: android.view.SurfaceHolder) {
-        playing = false
-    }
-})
-                                vv.setVideoURI(
-                                    android.net.Uri.parse(
-                                        "android.resource://" + c.packageName + "/" + R.raw.alarm_tutorial
-                                    )
-                                )
-                                vv.setOnPreparedListener {
-                                vv.start()
-                               val nudge = Runnable {
-                                vv.requestLayout()
-                                vv.invalidate()
-                                (vv.parent as? android.view.View)?.requestLayout()
-                              }
-                                vv.postDelayed(nudge, 100)
-                                vv.postDelayed(nudge, 400)
+                                val tv = android.view.TextureView(c)
+                                var mp: android.media.MediaPlayer? = null
+                                tv.surfaceTextureListener =
+                                    object : android.view.TextureView.SurfaceTextureListener {
+                                        override fun onSurfaceTextureAvailable(
+                                            st: android.graphics.SurfaceTexture, w: Int, h: Int
+                                        ) {
+                                            try {
+                                                val afd = c.resources.openRawResourceFd(R.raw.alarm_tutorial)
+                                                val p = android.media.MediaPlayer()
+                                                p.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+                                                afd.close()
+                                                p.setSurface(android.view.Surface(st))
+                                                p.setOnPreparedListener { it.start() }
+                                                p.setOnCompletionListener { playing = false }
+                                                p.prepareAsync()
+                                                mp = p
+                                            } catch (e: Exception) {
+                                                playing = false
+                                            }
+                                        }
+
+                                        override fun onSurfaceTextureSizeChanged(
+                                            st: android.graphics.SurfaceTexture, w: Int, h: Int
+                                        ) {
+                                        }
+
+                                        override fun onSurfaceTextureDestroyed(
+                                            st: android.graphics.SurfaceTexture
+                                        ): Boolean {
+                                            try {
+                                                mp?.release()
+                                            } catch (e: Exception) {
+                                            }
+                                            mp = null
+                                            playing = false
+                                            return true
+                                        }
+
+                                        override fun onSurfaceTextureUpdated(
+                                            st: android.graphics.SurfaceTexture
+                                        ) {
+                                        }
+                                    }
+                                tv.setOnClickListener {
+                                    val p = mp
+                                    if (p != null) {
+                                        try {
+                                            if (p.isPlaying) p.pause() else p.start()
+                                        } catch (e: Exception) {
+                                        }
+                                    }
                                 }
-                                vv
+                                tv
                             },
                             modifier = Modifier.fillMaxSize()
                         )
