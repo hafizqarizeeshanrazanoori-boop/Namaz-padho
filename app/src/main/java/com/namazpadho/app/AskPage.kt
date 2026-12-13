@@ -257,7 +257,6 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
                         d.id,
                         d.getString("text") ?: "",
                         d.getString("status") ?: "pending",
-                     "fcmToken" to (prefs.getString("fcm_token", "") ?: ""),
                         d.getString("answer") ?: "",
                         d.getTimestamp("createdAt", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
                             ?.toDate()?.time ?: Long.MAX_VALUE
@@ -302,6 +301,7 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
                 "text" to t,
                 "userId" to u,
                 "status" to "pending",
+                "fcmToken" to (prefs.getString("fcm_token", "") ?: ""),
                 "createdAt" to FieldValue.serverTimestamp()
             )
         ).addOnFailureListener {
