@@ -1,5 +1,6 @@
 package com.namazpadho.app
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -30,13 +31,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 object TutState {
+    // true hone ke baad app process band hone tak video khud dobara nahi chalega
     var shown = false
+    // thumbnail memory me save rehta hai, taaki tab badalne par dobara load na karna pade
+    var thumb: android.graphics.Bitmap? = null
 }
 
 // lang: 0 English, 1 Hindi, 2 Urdu, 3 Arabic
@@ -149,6 +155,9 @@ fun CallingAlarmPage(app: AppState) {
                         }.padding(vertical = 10.dp)
                     )
                 }
+                // Pehli baar app khulne par video khud chalega.
+                // Uske baad sirf ▶ dikhega, tap karne par chalega.
+                // App band karke dobara kholne par phir se khud chalega.
                 var playing by remember {
                     val sp = ctx.getSharedPreferences("tut", 0)
                     val first = !TutState.shown
@@ -156,9 +165,10 @@ fun CallingAlarmPage(app: AppState) {
                     if (first) sp.edit().putBoolean("seen", true).apply()
                     mutableStateOf(first)
                 }
-                var thumb by remember { mutableStateOf<android.graphics.Bitmap?>(null) }
+                var thumb by remember { mutableStateOf<android.graphics.Bitmap?>(TutState.thumb) }
                 androidx.compose.runtime.LaunchedEffect(Unit) {
-                    thumb = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    if (thumb != null) return@LaunchedEffect
+                    val bmp = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                         try {
                             val r = android.media.MediaMetadataRetriever()
                             val afd = ctx.resources.openRawResourceFd(R.raw.alarm_tutorial)
@@ -171,6 +181,8 @@ fun CallingAlarmPage(app: AppState) {
                             null
                         }
                     }
+                    TutState.thumb = bmp
+                    thumb = bmp
                 }
                 Box(
                     Modifier.fillMaxWidth()
@@ -201,16 +213,14 @@ fun CallingAlarmPage(app: AppState) {
                             Modifier.fillMaxSize().clickable { playing = true },
                             contentAlignment = Alignment.Center
                         ) {
-                            if (thumb != null) {
-                                androidx.compose.ui.viewinterop.AndroidView(
-    factory = { c ->
-        android.widget.ImageView(c).apply {
-            scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
-        }
-    },
-    update = { iv -> iv.setImageBitmap(thumb) },
-    modifier = Modifier.fillMaxSize()
-)
+                            val bmp = thumb
+                            if (bmp != null) {
+                                Image(
+                                    bitmap = bmp.asImageBitmap(),
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize()
+                                )
                             }
                             Text("▶", color = th.accent, fontSize = 48.sp)
                         }
