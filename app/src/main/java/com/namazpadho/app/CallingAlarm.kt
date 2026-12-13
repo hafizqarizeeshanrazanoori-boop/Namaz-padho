@@ -203,14 +203,14 @@ fun CallingAlarmPage(app: AppState) {
                         ) {
                             if (thumb != null) {
                                 androidx.compose.ui.viewinterop.AndroidView(
-                                    factory = { c ->
-                                        android.widget.ImageView(c).apply {
-                                            scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
-                                            setImageBitmap(thumb)
-                                        }
-                                    },
-                                    modifier = Modifier.fillMaxSize()
-                                )
+    factory = { c ->
+        android.widget.ImageView(c).apply {
+            scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+        }
+    },
+    update = { iv -> iv.setImageBitmap(thumb) },
+    modifier = Modifier.fillMaxSize()
+)
                             }
                             Text("▶", color = th.accent, fontSize = 48.sp)
                         }
