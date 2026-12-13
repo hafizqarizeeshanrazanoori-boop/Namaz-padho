@@ -198,6 +198,13 @@ fun CallingAlarmPage(app: AppState) {
                                 val vv = android.widget.VideoView(c)
                                 vv.setOnClickListener { if (vv.isPlaying) vv.pause() else vv.start() }
                                 vv.setOnCompletionListener { playing = false }
+vv.holder.addCallback(object : android.view.SurfaceHolder.Callback {
+    override fun surfaceCreated(h: android.view.SurfaceHolder) {}
+    override fun surfaceChanged(h: android.view.SurfaceHolder, f: Int, w: Int, ht: Int) {}
+    override fun surfaceDestroyed(h: android.view.SurfaceHolder) {
+        playing = false
+    }
+})
                                 vv.setVideoURI(
                                     android.net.Uri.parse(
                                         "android.resource://" + c.packageName + "/" + R.raw.alarm_tutorial
