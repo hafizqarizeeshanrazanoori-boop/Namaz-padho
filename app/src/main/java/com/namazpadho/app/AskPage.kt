@@ -231,7 +231,11 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
         AskNotify.visible = true
         onDispose { AskNotify.visible = false }
     }
-
+        LaunchedEffect(Unit) {
+        com.google.firebase.messaging.FirebaseMessaging.getInstance().token.addOnSuccessListener {
+            prefs.edit().putString("fcm_token", it).apply()
+        }
+        }
     LaunchedEffect(Unit) {
         if (uid == null) {
             auth.signInAnonymously()
@@ -253,6 +257,7 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
                         d.id,
                         d.getString("text") ?: "",
                         d.getString("status") ?: "pending",
+                     "fcmToken" to (prefs.getString("fcm_token", "") ?: ""),
                         d.getString("answer") ?: "",
                         d.getTimestamp("createdAt", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
                             ?.toDate()?.time ?: Long.MAX_VALUE
