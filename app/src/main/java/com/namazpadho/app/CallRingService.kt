@@ -26,6 +26,9 @@ class CallRingService : Service() {
     private val handler = Handler(Looper.getMainLooper())
 
     companion object {
+        @Volatile
+        private var instance: CallRingService? = null
+
         fun start(ctx: Context, a: AlarmItem) {
             val i = Intent(ctx, CallRingService::class.java)
                 .putExtra("id", a.id)
@@ -38,9 +41,20 @@ class CallRingService : Service() {
         fun stop(ctx: Context) {
             ctx.stopService(Intent(ctx, CallRingService::class.java))
         }
+
+        // Power ya volume button par: sirf ringtone aur vibration band.
+        // Call (notification aur call screen) chalu rehti hai.
+        fun silence() {
+            instance?.silenceNow()
+        }
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        instance = this
+    }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent == null) {
@@ -70,7 +84,7 @@ class CallRingService : Service() {
             this, id, open,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-                val person = androidx.core.app.Person.Builder()
+        val person = androidx.core.app.Person.Builder()
             .setName("Namaz Padho")
             .setIcon(androidx.core.graphics.drawable.IconCompat.createWithResource(this, R.drawable.namaz_logo))
             .setImportant(true)
@@ -112,7 +126,7 @@ class CallRingService : Service() {
 
         stopRinging()
         startRinging(vib)
-                // "Display over other apps" allow ho to call screen khud khule
+        // "Display over other apps" allow ho to call screen khud khule
         try {
             startActivity(open)
         } catch (e: Exception) {
@@ -122,6 +136,15 @@ class CallRingService : Service() {
         handler.removeCallbacksAndMessages(null)
         handler.postDelayed({ stopSelf() }, 30_000)
         return START_NOT_STICKY
+    }
+
+    // Sirf awaaz aur vibration band. Notification aur service chalu rehte hain,
+    // taaki call screen bani rahe. Safai ke liye 3 minute baad service band ho jati hai
+    // (tab tak agli snooze call bhi aa chuki hoti hai).
+    private fun silenceNow() {
+        stopRinging()
+        handler.removeCallbacksAndMessages(null)
+        handler.postDelayed({ stopSelf() }, 180_000)
     }
 
     private fun startRinging(vib: Boolean) {
@@ -164,6 +187,7 @@ class CallRingService : Service() {
     }
 
     override fun onDestroy() {
+        if (instance === this) instance = null
         stopRinging()
         handler.removeCallbacksAndMessages(null)
         super.onDestroy()
