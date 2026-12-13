@@ -182,7 +182,28 @@ private suspend fun classify(token: String, q: String, lang: Int): Pair<Boolean,
             null
         }
     }
-
+// ---- Naya sawal aaya: Worker ko khabar (mufti sahab ko Telegram alert) ----
+private suspend fun notifyNewQ(token: String, qid: String) {
+    withContext(Dispatchers.IO) {
+        try {
+            val c = URL(WORKER).openConnection() as HttpURLConnection
+            c.requestMethod = "POST"
+            c.connectTimeout = 10000
+            c.readTimeout = 15000
+            c.doOutput = true
+            c.setRequestProperty("Content-Type", "application/json")
+            val body = JSONObject()
+                .put("token", token)
+                .put("action", "newq")
+                .put("qid", qid)
+                .toString()
+            c.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+            c.responseCode
+            c.disconnect()
+        } catch (e: Exception) {
+        }
+    }
+}
 @Composable
 fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
     val th = LocalTheme.current
@@ -304,7 +325,12 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
                 "fcmToken" to (prefs.getString("fcm_token", "") ?: ""),
                 "createdAt" to FieldValue.serverTimestamp()
             )
-        ).addOnFailureListener {
+                ).addOnSuccessListener {
+            scope.launch {
+                val tk = idToken(auth.currentUser)
+                if (tk != null) notifyNewQ(tk, ref.id)
+            }
+        }.addOnFailureListener {
             error = tx(lang, "Could not send the question: ", "सवाल नहीं भेज पाए: ", "سوال نہیں بھیج سکے: ", "تعذّر إرسال السؤال: ") + it.message
         }
     }
