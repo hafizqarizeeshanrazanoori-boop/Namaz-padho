@@ -31,12 +31,23 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.coroutines.resume
+import kotlin.coroutines.suspendCoroutine
+
+private const val WORKER = "https://namazaii.hafizqarizeeshanrazanoori.workers.dev"
 
 private data class QA(
     val id: String,
@@ -134,6 +145,44 @@ private fun loadMap(p: android.content.SharedPreferences): Map<String, String> =
 private fun fmtTime(t: Long): String =
     SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.ENGLISH).format(Date(t))
 
+// ---- Login ka token lena ----
+private suspend fun idToken(u: FirebaseUser?): String? = suspendCoroutine { cont ->
+    if (u == null) {
+        cont.resume(null)
+    } else {
+        u.getIdToken(false).addOnCompleteListener {
+            cont.resume(if (it.isSuccessful) it.result?.token else null)
+        }
+    }
+}
+
+// ---- Worker se poochna: Islami masla hai ya aam baat ----
+// Jawab: Pair(islamic, reply). Koi bhi gadbad ho to null (sawal admin ke paas jayega).
+private suspend fun classify(token: String, q: String, lang: Int): Pair<Boolean, String>? =
+    withContext(Dispatchers.IO) {
+        try {
+            val c = URL(WORKER).openConnection() as HttpURLConnection
+            c.requestMethod = "POST"
+            c.connectTimeout = 10000
+            c.readTimeout = 15000
+            c.doOutput = true
+            c.setRequestProperty("Content-Type", "application/json")
+            val body = JSONObject()
+                .put("token", token)
+                .put("action", "classify")
+                .put("question", q)
+                .put("lang", lang)
+                .toString()
+            c.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+            if (c.responseCode != 200) return@withContext null
+            val s = c.inputStream.bufferedReader().use { it.readText() }
+            val j = JSONObject(s)
+                 Pair(j.optBoolean("islamic", true), "")
+        } catch (e: Exception) {
+            null
+        }
+    }
+
 @Composable
 fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
     val th = LocalTheme.current
@@ -142,6 +191,7 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
     val prefs = remember { ctx.getSharedPreferences("namaz", Context.MODE_PRIVATE) }
     val db = remember { FirebaseFirestore.getInstance() }
     val auth = remember { FirebaseAuth.getInstance() }
+    val scope = rememberCoroutineScope()
     var uid by remember { mutableStateOf(auth.currentUser?.uid) }
     var remote by remember { mutableStateOf<List<QA>>(emptyList()) }
     var local by remember { mutableStateOf<List<QA>>(emptyList()) }
@@ -238,21 +288,10 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
         if (!t.isNullOrBlank()) input = (input + " " + t).trim()
     }
 
-    fun send() {
-        val t = input.trim()
-        if (t.isEmpty()) return
-        if (isGreeting(t)) {
-            val now = System.currentTimeMillis()
-            val id = "local-$now"
-            link(id, chatId, false)
-            local = local + QA(id, t, "auto", greetReply(t, lang), now)
-            input = ""
-            fm.clearFocus()
-            return
-        }
-        val u = uid ?: return
+    // Sawal admin ke paas bhejna
+    fun submit(t: String, u: String, cid: String) {
         val ref = db.collection("questions").document()
-        link(ref.id, chatId, true)
+        link(ref.id, cid, true)
         ref.set(
             hashMapOf(
                 "text" to t,
@@ -263,8 +302,42 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
         ).addOnFailureListener {
             error = tx(lang, "Could not send the question: ", "सवाल नहीं भेज पाए: ", "سوال نہیں بھیج سکے: ", "تعذّر إرسال السؤال: ") + it.message
         }
+    }
+
+    fun send() {
+        val t = input.trim()
+        if (t.isEmpty()) return
+        val now = System.currentTimeMillis()
+        val cid = chatId
+        // Hi / Salam: app khud jawab deta hai
+        if (isGreeting(t)) {
+            val id = "local-$now"
+            link(id, cid, false)
+            local = local + QA(id, t, "auto", greetReply(t, lang), now)
+            input = ""
+            fm.clearFocus()
+            return
+        }
+        val u = uid ?: return
         input = ""
         fm.clearFocus()
+        val wid = "wait-$now"
+        link(wid, cid, false)
+        local = local + QA(wid, t, "wait", "", now)
+        scope.launch {
+            val tok = idToken(auth.currentUser)
+            val r = if (tok == null) null else classify(tok, t, lang)
+            if (r != null && !r.first) {
+                // Aam baat: AI ka jawab, admin tak nahi jayega
+                local = local.map {
+                  if (it.id == wid) it.copy(status = "auto", answer = tx(lang, "Aap yahan Islam se related masail pooch sakte hain.", "आप यहाँ इस्लाम से जुड़े मसाइल पूछ सकते हैं।", "آپ یہاں اسلام سے متعلق مسائل پوچھ سکتے ہیں۔", "يمكنك أن تسأل هنا عن المسائل المتعلقة بالإسلام.")) else it
+                }
+            } else {
+                // Islami masla (ya koi gadbad): admin ke paas
+                local = local.filter { it.id != wid }
+                submit(t, u, cid)
+            }
+        }
     }
 
     Column(Modifier.fillMaxSize().padding(16.dp)) {
@@ -298,8 +371,8 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
                         Spacer(Modifier.height(8.dp))
                         val shown = q.status == "approved" || q.status == "auto"
                         val reply: AnnotatedString = when (q.status) {
-                            "approved" -> niceText(q.answer)
-                            "auto" -> AnnotatedString(q.answer)
+                            "approved", "auto" -> niceText(q.answer)
+                            "wait" -> AnnotatedString("…")
                             "rejected" -> AnnotatedString(
                                 tx(
                                     lang,
