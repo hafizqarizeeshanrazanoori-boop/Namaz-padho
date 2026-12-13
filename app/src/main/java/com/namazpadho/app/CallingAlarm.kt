@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -41,7 +42,7 @@ import androidx.compose.ui.unit.sp
 object TutState {
     // true hone ke baad app process band hone tak video khud dobara nahi chalega
     var shown = false
-    // thumbnail memory me save rehta hai, taaki tab badalne par dobara load na karna pade
+    // video ke peeche dikhne wala frame (flicker rokne ke liye)
     var thumb: android.graphics.Bitmap? = null
 }
 
@@ -156,7 +157,7 @@ fun CallingAlarmPage(app: AppState) {
                     )
                 }
                 // Pehli baar app khulne par video khud chalega.
-                // Uske baad sirf ▶ dikhega, tap karne par chalega.
+                // Uske baad sirf thumbnail dikhega, tap karne par chalega.
                 // App band karke dobara kholne par phir se khud chalega.
                 var playing by remember {
                     val sp = ctx.getSharedPreferences("tut", 0)
@@ -165,6 +166,7 @@ fun CallingAlarmPage(app: AppState) {
                     if (first) sp.edit().putBoolean("seen", true).apply()
                     mutableStateOf(first)
                 }
+                // Video ke peeche dikhne wala frame, taaki shuru me pardaa na jhapke
                 var thumb by remember { mutableStateOf<android.graphics.Bitmap?>(TutState.thumb) }
                 androidx.compose.runtime.LaunchedEffect(Unit) {
                     if (thumb != null) return@LaunchedEffect
@@ -193,7 +195,7 @@ fun CallingAlarmPage(app: AppState) {
                     contentAlignment = Alignment.Center
                 ) {
                     if (playing) {
-                                                val tb = thumb
+                        val tb = thumb
                         if (tb != null) {
                             Image(
                                 bitmap = tb.asImageBitmap(),
@@ -262,21 +264,14 @@ fun CallingAlarmPage(app: AppState) {
                             modifier = Modifier.fillMaxSize()
                         )
                     } else {
-                        Box(
-                            Modifier.fillMaxSize().clickable { playing = true },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            val bmp = thumb
-                            if (bmp != null) {
-                                Image(
-                                    bitmap = bmp.asImageBitmap(),
-                                    contentDescription = null,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                            }
-                            Text("▶", color = th.accent, fontSize = 48.sp)
-                        }
+                        // Video khatam hone ke baad (ya dobara aane par) ye thumbnail dikhta hai.
+                        // Isme play button already bana hua hai, isliye alag se ▶ nahi lagaya.
+                        Image(
+                            painter = painterResource(R.drawable.alarm_thumb),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize().clickable { playing = true }
+                        )
                     }
                 }
                 Spacer(Modifier.height(12.dp))
