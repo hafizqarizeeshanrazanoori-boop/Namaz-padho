@@ -23,6 +23,7 @@ class AlarmReceiver : BroadcastReceiver() {
             )
             .apply()
         if (act == "com.namazpadho.app.DECLINE") {
+            // Reject: ye call band aur aage koi call nahi aayegi
             AlarmPlanner.endCall(ctx, intent.getIntExtra("id", -1))
             return
         }
@@ -121,10 +122,19 @@ object AlarmPlanner {
         cancelSnooze(ctx, id)
     }
 
-    // Answer ya Decline par: agli snooze calls band aur notification hatao
+    // REJECT (Decline) par: agli snooze calls band aur notification hatao.
+    // Pehli baar reject karne par bhi dobara call nahi aati.
     fun endCall(ctx: Context, id: Int) {
         CallRingService.stop(ctx)
         cancelSnooze(ctx, id)
+        (ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
+            .cancel(7000 + id)
+    }
+
+    // ANSWER par: sirf ye call ki ringtone/notification band.
+    // Snooze calls band NAHI hoti, to set ki hui baar tak call dobara aati rahegi.
+    fun answerCall(ctx: Context, id: Int) {
+        CallRingService.stop(ctx)
         (ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
             .cancel(7000 + id)
     }
