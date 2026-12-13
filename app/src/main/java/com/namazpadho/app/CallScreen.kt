@@ -67,7 +67,18 @@ class CallActivity : ComponentActivity() {
     private var speaker: Speaker? = null
     private var alarmId = -1
     private var answered = false
+    private var ringSilenced = false
+    private var screenOffReceiver: android.content.BroadcastReceiver? = null
     private val handler = Handler(Looper.getMainLooper())
+
+    // 30 second tak koi jawab na mile to ringtone band
+    private val timeoutTask = Runnable {
+        if (!answered) {
+            stopRinging()
+            (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).cancel(7000 + alarmId)
+            finish()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -101,14 +112,19 @@ class CallActivity : ComponentActivity() {
         speaker = Speaker(this)
         if (intent.getBooleanExtra("autoAnswer", false)) answer(name, task)
 
-        // 30 second tak koi jawab na mile to ringtone band
-        handler.postDelayed({
-            if (!answered) {
-                stopRinging()
-                (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).cancel(7000 + alarmId)
-                finish()
+        // Power button dabane se screen band hoti hai: tab sirf ringtone band, call chalu
+        try {
+            val off = object : android.content.BroadcastReceiver() {
+                override fun onReceive(c: android.content.Context, i: android.content.Intent) {
+                    silenceRing()
+                }
             }
-        }, 30_000)
+            screenOffReceiver = off
+            registerReceiver(off, android.content.IntentFilter(android.content.Intent.ACTION_SCREEN_OFF))
+        } catch (e: Exception) {
+        }
+
+        handler.postDelayed(timeoutTask, 30_000)
 
         setContent {
             CallRoot(
@@ -136,14 +152,43 @@ class CallActivity : ComponentActivity() {
                 intent.getStringExtra("name") ?: "",
                 intent.getStringExtra("task") ?: ""
             )
+        } else if (!answered) {
+            // Nayi snooze call aayi: ringtone phir se bajegi, to dobara chup karana ho sake
+            ringSilenced = false
+            handler.removeCallbacks(timeoutTask)
+            handler.postDelayed(timeoutTask, 30_000)
         }
+    }
+
+    // Volume button dabane par: sirf ringtone aur vibration band, call screen chalu
+    override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent?): Boolean {
+        if (!answered &&
+            (keyCode == android.view.KeyEvent.KEYCODE_VOLUME_UP ||
+                keyCode == android.view.KeyEvent.KEYCODE_VOLUME_DOWN ||
+                keyCode == android.view.KeyEvent.KEYCODE_VOLUME_MUTE)
+        ) {
+            silenceRing()
+            return true
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
+    // Sirf ringtone/vibration band. Call screen aur notification bane rehte hain.
+    // Agli snooze call apne waqt par aayegi.
+    private fun silenceRing() {
+        if (answered || ringSilenced) return
+        ringSilenced = true
+        CallRingService.silence()
+        handler.removeCallbacks(timeoutTask)
+        handler.postDelayed(timeoutTask, 180_000)
     }
 
     private fun answer(name: String, task: String) {
         if (answered) return
         answered = true
         stopRinging()
-        AlarmPlanner.endCall(this, alarmId)
+        // Answer par agli snooze calls band nahi hoti
+        AlarmPlanner.answerCall(this, alarmId)
         CallAudio.begin(this)
         val keep = object : Runnable {
             override fun run() {
@@ -213,6 +258,11 @@ class CallActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        try {
+            screenOffReceiver?.let { unregisterReceiver(it) }
+        } catch (e: Exception) {
+        }
+        screenOffReceiver = null
         release()
         handler.removeCallbacksAndMessages(null)
         if (answered) CallAudio.end(this)
