@@ -75,6 +75,7 @@ class CallActivity : ComponentActivity() {
     private val timeoutTask = Runnable {
         if (!answered) {
             stopRinging()
+            CallRingService.stop(this@CallActivity)
             (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).cancel(7000 + alarmId)
             finish()
         }
@@ -179,8 +180,6 @@ class CallActivity : ComponentActivity() {
         if (answered || ringSilenced) return
         ringSilenced = true
         CallRingService.silence()
-        handler.removeCallbacks(timeoutTask)
-        handler.postDelayed(timeoutTask, 180_000)
     }
 
     private fun answer(name: String, task: String) {
@@ -259,8 +258,7 @@ class CallActivity : ComponentActivity() {
 
     override fun onDestroy() {
         try {
-            screenOffReceiver?.let { unregisterReceiver(it) }
-        } catch (e: Exception) {
+            screenOffReceiver?.let { unregisterReceiver(it)if    } catch (e: Exception) {
         }
         screenOffReceiver = null
         release()
