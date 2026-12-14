@@ -257,10 +257,11 @@ class CallActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        try {
-            screenOffReceiver?.let { unregisterReceiver(it)if    } catch (e: Exception) {
-        }
-        screenOffReceiver = null
+    try {
+        screenOffReceiver?.let { unregisterReceiver(it) }
+    } catch (e: Exception) {
+    }
+    screenOffReceiver = null
         release()
         handler.removeCallbacksAndMessages(null)
         if (answered) CallAudio.end(this)
