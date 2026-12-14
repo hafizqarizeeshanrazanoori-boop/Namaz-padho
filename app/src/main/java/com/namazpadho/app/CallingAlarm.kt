@@ -94,14 +94,9 @@ private fun nextText(a: AlarmItem, lang: Int): String {
     }
 }
 
-private fun nextAlarmLine(list: List<AlarmItem>, lang: Int): String {
-    val on = list.filter { it.enabled }
-    if (on.isEmpty()) return tx(
-        lang, "No alarm is on", "कोई अलार्म चालू नहीं है",
-        "کوئی الارم آن نہیں ہے", "لا يوجد منبه مفعّل"
-    )
-    val diff = on.minOf { AlarmPlanner.nextTime(it) } - System.currentTimeMillis()
-    val mins = ((diff + 59999L) / 60000L).toInt().coerceAtLeast(0)
+// "8 hours 5 minutes" jaisa baaki waqt ka text (Edit page me bhi yahi istemal hoga)
+fun timeLeftText(minsIn: Int, lang: Int): String {
+    val mins = minsIn.coerceAtLeast(0)
     val d = mins / 1440
     val h = (mins % 1440) / 60
     val m = mins % 60
@@ -111,7 +106,28 @@ private fun nextAlarmLine(list: List<AlarmItem>, lang: Int): String {
     if (m > 0 || parts.isEmpty()) {
         parts.add("$m " + tx(lang, if (m == 1) "minute" else "minutes", "मिनट", "منٹ", "دقيقة"))
     }
-    val time = parts.joinToString(if (lang == 3) " و" else " ")
+    return parts.joinToString(if (lang == 3) " و" else " ")
+}
+
+private fun nextAlarmLine(
+    ctx: android.content.Context,
+    list: List<AlarmItem>,
+    lang: Int,
+    now: Long
+): String {
+    var best = Long.MAX_VALUE
+    list.forEach { a ->
+        if (a.enabled) best = minOf(best, AlarmPlanner.nextTime(a))
+        // Agli snooze call (agar lagi hai) bhi "next alarm" me ginti jati hai
+        val s = AlarmPlanner.pendingSnooze(ctx, a.id)
+        if (s > 0L) best = minOf(best, s)
+    }
+    if (best == Long.MAX_VALUE) return tx(
+        lang, "No alarm is on", "कोई अलार्म चालू नहीं है",
+        "کوئی الارم آن نہیں ہے", "لا يوجد منبه مفعّل"
+    )
+    val mins = ((best - now + 59999L) / 60000L).toInt().coerceAtLeast(0)
+    val time = timeLeftText(mins, lang)
     return tx(
         lang, "Next alarm in $time", "अगला अलार्म $time में",
         "اگلا الارم $time میں", "المنبه التالي بعد $time"
@@ -127,6 +143,14 @@ fun CallingAlarmPage(app: AppState) {
     var editing by remember { mutableStateOf<AlarmItem?>(null) }
     var showEdit by remember { mutableStateOf(false) }
     androidx.compose.runtime.LaunchedEffect(Unit) { AlarmPlanner.rescheduleAll(ctx) }
+    // "Next alarm in ..." har second apne aap badalta rahe
+    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        while (true) {
+            kotlinx.coroutines.delay(1_000)
+            now = System.currentTimeMillis()
+        }
+    }
 
     if (showEdit) {
         AlarmEditPage(app, editing) {
@@ -264,19 +288,25 @@ fun CallingAlarmPage(app: AppState) {
                             modifier = Modifier.fillMaxSize()
                         )
                     } else {
-                        // Video khatam hone ke baad (ya dobara aane par) ye thumbnail dikhta hai.
-                        // Isme play button already bana hua hai, isliye alag se ▶ nahi lagaya.
-                        Image(
-                            painter = painterResource(R.drawable.alarm_thumb),
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize().clickable { playing = true }
-                        )
+                        // Video khatam hone ke baad (ya dobara aane par) thumbnail aur
+                        // uske beech me play button dikhta hai. Tap karne par video chalta hai.
+                        Box(
+                            Modifier.fillMaxSize().clickable { playing = true },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Image(
+                                painter = painterResource(R.drawable.alarm_thumb),
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                            PlayButton()
+                        }
                     }
                 }
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    nextAlarmLine(list, lang),
+                    nextAlarmLine(ctx, list, lang, now),
                     color = th.accent,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold
@@ -392,6 +422,28 @@ fun CallingAlarmPage(app: AppState) {
             ) {
                 Text("+", color = th.onAccent, fontSize = 36.sp, fontWeight = FontWeight.Bold)
             }
+        }
+    }
+}
+
+// Thumbnail ke beech wala asli play button (gol ghera + tikona)
+@Composable
+private fun PlayButton() {
+    Box(
+        Modifier.size(72.dp)
+            .clip(CircleShape)
+            .background(androidx.compose.ui.graphics.Color(0x66000000))
+            .border(3.dp, androidx.compose.ui.graphics.Color.White, CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        androidx.compose.foundation.Canvas(Modifier.size(28.dp)) {
+            val p = androidx.compose.ui.graphics.Path().apply {
+                moveTo(size.width * 0.18f, 0f)
+                lineTo(size.width, size.height / 2f)
+                lineTo(size.width * 0.18f, size.height)
+                close()
+            }
+            drawPath(p, androidx.compose.ui.graphics.Color.White)
         }
     }
 }
