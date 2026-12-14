@@ -33,6 +33,9 @@ class AlarmReceiver : BroadcastReceiver() {
         }
         val id = intent.getIntExtra("id", -1)
         val round = intent.getIntExtra("round", 0)
+        // Ye snooze call ab aa gayi: "agli call ka waqt" ka nishan hata do
+        // (agli snooze lagi to neeche naya nishan lag jayega)
+        if (round > 0) AlarmPlanner.clearSnoozeMark(ctx, id)
         if (id == -2) {
             AlarmPlanner.showCall(
                 ctx,
@@ -105,7 +108,23 @@ object AlarmPlanner {
     }
 
     fun scheduleSnooze(ctx: Context, a: AlarmItem, round: Int) {
-        setAt(ctx, System.currentTimeMillis() + a.snoozeMin * 60_000L, pi(ctx, a.id, round))
+        val at = System.currentTimeMillis() + a.snoozeMin * 60_000L
+        setAt(ctx, at, pi(ctx, a.id, round))
+        // "Next alarm in ..." dikhane ke liye agli call ka waqt yaad rakho
+        ctx.getSharedPreferences("snooze_times", Context.MODE_PRIVATE)
+            .edit().putLong("t" + a.id, at).apply()
+    }
+
+    // Agli snooze call ka waqt (agar lagi hai), warna 0
+    fun pendingSnooze(ctx: Context, id: Int): Long {
+        val t = ctx.getSharedPreferences("snooze_times", Context.MODE_PRIVATE)
+            .getLong("t" + id, 0L)
+        return if (t > System.currentTimeMillis()) t else 0L
+    }
+
+    fun clearSnoozeMark(ctx: Context, id: Int) {
+        ctx.getSharedPreferences("snooze_times", Context.MODE_PRIVATE)
+            .edit().remove("t" + id).apply()
     }
 
     fun cancelMain(ctx: Context, id: Int) {
@@ -115,6 +134,7 @@ object AlarmPlanner {
     fun cancelSnooze(ctx: Context, id: Int) {
         val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         for (r in 1..10) am.cancel(pi(ctx, id, r))
+        clearSnoozeMark(ctx, id)
     }
 
     fun cancelAll(ctx: Context, id: Int) {
