@@ -426,14 +426,11 @@ fun CallingAlarmPage(app: AppState) {
     }
 }
 
-// Thumbnail ke beech wala asli play button (gol ghera + tikona)
+// Thumbnail ke beech wala asli play button (sirf tikona)
 @Composable
 private fun PlayButton() {
     Box(
-        Modifier.size(72.dp)
-            .clip(CircleShape)
-            .background(androidx.compose.ui.graphics.Color(0x66000000))
-            .border(3.dp, androidx.compose.ui.graphics.Color.White, CircleShape),
+      Modifier.size(72.dp),
         contentAlignment = Alignment.Center
     ) {
         androidx.compose.foundation.Canvas(Modifier.size(28.dp)) {
