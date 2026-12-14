@@ -165,7 +165,44 @@ fun AlarmEditPage(app: AppState, item: AlarmItem?, onDone: () -> Unit) {
                 )
             }
         }
-        Spacer(Modifier.height(8.dp))
+                // Next alarm
+        var now by remember { mutableStateOf(System.currentTimeMillis()) }
+        androidx.compose.runtime.LaunchedEffect(Unit) {
+            while (true) {
+                now = System.currentTimeMillis()
+                kotlinx.coroutines.delay(1000)
+            }
+        }
+        val next = (0..7).map { d ->
+            java.util.Calendar.getInstance().apply {
+                timeInMillis = now
+                add(java.util.Calendar.DAY_OF_YEAR, d)
+                set(java.util.Calendar.HOUR_OF_DAY, hour)
+                set(java.util.Calendar.MINUTE, minute)
+                set(java.util.Calendar.SECOND, 0)
+                set(java.util.Calendar.MILLISECOND, 0)
+            }
+        }.first {
+            it.timeInMillis > now &&
+                (days.isEmpty() || it.get(java.util.Calendar.DAY_OF_WEEK) in days)
+        }
+        val total = (next.timeInMillis - now + 59_999) / 60_000
+        val dd = total / 1440
+        val hh = total % 1440 / 60
+        val mm = total % 60
+        val left = listOfNotNull(
+            if (dd > 0) "$dd " + et(lang, if (dd == 1L) "day" else "days", "दिन", "دن", "يوم") else null,
+            if (hh > 0) "$hh " + et(lang, if (hh == 1L) "hour" else "hours", "घंटे", "گھنٹے", "ساعة") else null,
+            if (mm > 0) "$mm " + et(lang, if (mm == 1L) "minute" else "minutes", "मिनट", "منٹ", "دقيقة") else null
+        ).joinToString(" ")
+        Text(
+            et(lang, "Next alarm in $left", "अगला अलार्म $left बाद", "اگلا الارم $left بعد", "المنبه التالي بعد $left"),
+            color = th.subText,
+            fontSize = 14.sp,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(12.dp))
 
         // Time
         EditCard {
