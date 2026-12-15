@@ -75,6 +75,8 @@ import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.SmartToy
 import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.vector.ImageVector
 
@@ -565,7 +567,7 @@ fun HomeScreen(app: AppState) {
             MenuRow(Icons.Outlined.LocationOn, tr("location", lang)) { dlg = 4 }
             MenuRow(Icons.Outlined.Notifications, tr("notification", lang)) { dlg = 5 }
             MenuRow(
-                Icons.Outlined.ChatBubbleOutline,
+                Icons.Outlined.Email,
                 listOf("Feedback & Contact", "फ़ीडबैक और संपर्क", "فیڈبیک اور رابطہ", "ملاحظات والتواصل")[lang]
             ) {
                 dlg = 0
@@ -573,7 +575,7 @@ fun HomeScreen(app: AppState) {
                     ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:support.namazpadho@gmail.com?subject=Namaz%20Padho%20Feedback")))
                 }
             }
-            MenuRow(Icons.Outlined.ChatBubbleOutline, listOf("Chat Bot", "चैट बॉट", "چیٹ بوٹ", "روبوت الدردشة")[lang]) {
+            MenuRow(Icons.Outlined.SmartToy, listOf("Chat Bot", "चैट बॉट", "چیٹ بوٹ", "روبوت الدردشة")[lang]) {
                 dlg = 0
                 botOpen = true
             }
