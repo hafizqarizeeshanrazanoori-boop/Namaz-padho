@@ -69,20 +69,27 @@ private suspend fun freshLocation(ctx: Context): Location? {
 @Suppress("DEPRECATION")
 fun fullAddress(ctx: Context, lat: Double, lon: Double): Pair<String, String> {
     return try {
-        val a = Geocoder(ctx, Locale.getDefault()).getFromLocation(lat, lon, 1)?.firstOrNull()
+        val list = Geocoder(ctx, Locale.getDefault()).getFromLocation(lat, lon, 5)
+        val a = list?.firstOrNull()
         if (a == null) {
             Pair("My Location", "")
         } else {
             val short = a.locality ?: a.subAdminArea ?: a.adminArea ?: "My Location"
             val parts = ArrayList<String>()
             fun add(s: String?) {
-                if (!s.isNullOrBlank() && parts.none { it.equals(s, true) }) parts.add(s)
+                val t = s?.trim()
+                if (t.isNullOrBlank()) return
+                if (parts.any { it.contains(t, true) || t.contains(it, true) }) return
+                parts.add(t)
             }
+            val road = list.firstOrNull { !it.thoroughfare.isNullOrBlank() }?.thoroughfare
+            val pin = list.firstOrNull { !it.postalCode.isNullOrBlank() }?.postalCode
+            add(a.featureName)
+            add(road)
             add(a.subLocality)
             add(a.locality)
-            add(a.subAdminArea)
-            val st = listOfNotNull(a.adminArea, a.postalCode).joinToString(" ")
-            add(st)
+            if (a.locality.isNullOrBlank()) add(a.subAdminArea)
+            add(listOfNotNull(a.adminArea, pin).joinToString(" "))
             val full = if (parts.isEmpty()) (a.getAddressLine(0) ?: "") else parts.joinToString(", ")
             Pair(short, full)
         }
