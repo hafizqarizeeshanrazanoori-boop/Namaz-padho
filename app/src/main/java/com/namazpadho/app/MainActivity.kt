@@ -77,18 +77,20 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
-            LaunchedEffect(app.city, app.lang, app.hijriAdj, app.first, app.last, app.hanafi, app.method, app.loggedIn) {
+             LaunchedEffect(app.city, app.address, app.lang, app.hijriAdj, app.first, app.last, app.hanafi, app.method, app.loggedIn) {
                 if (app.loggedIn) {
                     NotifCfg.save(ctx, app)
                     NotifSched.schedule(ctx)
                 }
             }
-            LaunchedEffect(Unit) {
-                while (true) {
-                    delay(60000)
-                    tick++
+                        LaunchedEffect(step, app.loggedIn, app.autoLoc) {
+                if (step >= 2 && app.loggedIn && app.autoLoc) {
+                    while (true) {
+                        autoLocate(ctx, app, false)
+                        delay(5 * 60000L)
+                    }
                 }
-            }
+                        }
             val theme = remember(app.themeMode, tick) { ThemePick.pick(app.themeMode) }
             val light = theme.bg.luminance() > 0.5f
             val view = LocalView.current
