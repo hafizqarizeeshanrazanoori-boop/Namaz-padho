@@ -70,19 +70,17 @@ fun LocationDialog(app: AppState, onClose: () -> Unit) {
     val lang = app.lang
     val scope = rememberCoroutineScope()
     var msg by remember { mutableStateOf("") }
-
     fun useGps() {
         scope.launch {
-            val loc = lastLocation(ctx)
-            if (loc == null) {
+            msg = "..."
+            if (autoLocate(ctx, app, true)) {
+                msg = "✓ " + app.address
+            } else {
                 msg = "Turn on GPS and try again"
-                return@launch
             }
-            val name = withContext(Dispatchers.IO) { cityName(ctx, loc.latitude, loc.longitude) }
-            app.chooseCity(name, loc.latitude, loc.longitude)
-            onClose()
         }
     }
+    
 
     val launcher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
