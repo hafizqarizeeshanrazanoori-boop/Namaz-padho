@@ -15,7 +15,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.LocalFocusManager
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -169,7 +169,7 @@ fun ChatBotScreen(app: AppState, onBack: () -> Unit) {
         if (q.isEmpty()) return
         text = ""
         focus.clearFocus()
-        msgs.add(true to Tx(q))
+         msgs.add(true to Tx(q, q))
         val s = q.lowercase()
         if (s.length >= 2) {
             val ti = topics.indexOfFirst { t -> t.title.all().any { it.lowercase().contains(s) } }
