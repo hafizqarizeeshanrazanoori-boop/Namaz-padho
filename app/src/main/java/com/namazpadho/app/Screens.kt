@@ -300,9 +300,9 @@ fun HomeScreen(app: AppState) {
     val fullName = (app.first + " " + app.last).trim()
     val followLabel = listOf("Follow us", "फ़ॉलो करें", "ہمیں فالو کریں", "تابعنا")[lang]
     val menuLabel = listOf("Menu", "मेन्यू", "مینو", "القائمة")[lang]
-    val else L.t("close", lang)
+    val close = L.t("close", lang)
     androidx.activity.compose.BackHandler(enabled = tab != 0) {
-    tab = 0
+        tab = 0
     }
     LaunchedEffect(Unit) { AskNotify.start(ctx, app) }
 
@@ -360,7 +360,7 @@ fun HomeScreen(app: AppState) {
                 else -> PlaceholderPage(lang)
             }
         }
-          if (WindowInsets.ime.getBottom(LocalDensity.current) == 0) Row(
+        if (WindowInsets.ime.getBottom(LocalDensity.current) == 0) Row(
             Modifier.fillMaxWidth()
                 .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                 .background(th.bar)
@@ -370,7 +370,7 @@ fun HomeScreen(app: AppState) {
             keys.forEachIndexed { i, k ->
                 val sel = tab == i
                 Column(
-                Modifier.weight(1f).clickable { if (i == 4) askOpen = true else tab = i },
+                    Modifier.weight(1f).clickable { if (i == 4) askOpen = true else tab = i },
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Box(
@@ -401,12 +401,12 @@ fun HomeScreen(app: AppState) {
                         maxLines = 2,
                         modifier = Modifier.padding(horizontal = 4.dp),
                         fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal
-                    )
+                     )
                 }
             }
         }
     }
-        when (dlg) {
+    when (dlg) {
         1 -> AppDialog(L.t("profile", lang), close, { dlg = 0 }) {
             Text(L.t("your_name", lang), color = th.subText, fontSize = 13.sp)
             Text(
@@ -441,7 +441,7 @@ fun HomeScreen(app: AppState) {
                 }
             }
         }
-                3 -> AppDialog(L.t("about", lang), close, { dlg = 0 }) {
+        3 -> AppDialog(L.t("about", lang), close, { dlg = 0 }) {
             val about = listOf(
                 """
                 Assalamu Alaikum!
@@ -486,14 +486,7 @@ fun HomeScreen(app: AppState) {
                 Version 1.0
                 """,
                 """
-                السلام ().height(1.dp).background(th.line))
-            Spacer(Modifier.height(6.dp))
-            MenuRow(Icons.Outlined.Palette, L.t("theme", lang)) { dlg = 2 }
-            MenuRow(Icons.Outlined.LocationOn, tr("location", lang)) { dlg = 4 }
-            MenuRow(Icons.Outlined.Notifications, tr("notification", lang)) { dlg = 5 }
-            MenuRow(
-                Icons.Outlined.ChatBubbleOutline,
-                listOf("Feedbackعلیکم!
+                السلام علیکم!
 
                 نماز پڑھو ایک مفت ایپ ہے جو ہر نماز وقت پر یاد دلاتی ہے اور دین کے روزانہ کام آسان کرتی ہے۔
 
@@ -536,10 +529,10 @@ fun HomeScreen(app: AppState) {
                 """
             )
             Text(about[lang].trimIndent())
-                }
+        }
         4 -> LocationDialog(app) { dlg = 0 }
         5 -> NotifSettingsDialog(app) { dlg = 0 }
-                7 -> AppDialog(followLabel, close, { dlg = 0 }) {
+        7 -> AppDialog(followLabel, close, { dlg = 0 }) {
             val socials = listOf(
                 Triple("YouTube", Color(0xFFE62117), "https://www.youtube.com/@MrSaifi-f6o"),
                 Triple("Instagram", Color(0xFFC13584), "https://www.instagram.com/mr_saifi124"),
@@ -564,16 +557,26 @@ fun HomeScreen(app: AppState) {
                     Text(name, fontSize = 18.sp)
                 }
             }
-                }
+        }
         8 -> AppDialog(menuLabel, close, { dlg = 0 }) {
-            Box(Modifier.fillMaxWidth & Contact", "फ़ीडबैक और संपर्क", "فیڈبیک اور رابطہ", "ملاحظات والتواصل")[lang]
-                        ) {
+            Box(Modifier.fillMaxWidth().height(1.dp).background(th.line))
+            Spacer(Modifier.height(6.dp))
+            MenuRow(Icons.Outlined.Palette, L.t("theme", lang)) { dlg = 2 }
+            MenuRow(Icons.Outlined.LocationOn, tr("location", lang)) { dlg = 4 }
+            MenuRow(Icons.Outlined.Notifications, tr("notification", lang)) { dlg = 5 }
+            MenuRow(
+                Icons.Outlined.ChatBubbleOutline,
+                listOf("Feedback & Contact", "फ़ीडबैक और संपर्क", "فیڈبیک اور رابطہ", "ملاحظات والتواصل")[lang]
+            ) {
                 dlg = 0
                 runCatching {
                     ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:support.namazpadho@gmail.com?subject=Namaz%20Padho%20Feedback")))
                 }
             }
-            MenuRow(Icons.Outlined.ChatBubbleOutline, listOf("Chat Bot", "चैट बॉट", "چیٹ بوٹ", "روبوت الدردشة")[lang]) { dlg = 0; botOpen = true }
+            MenuRow(Icons.Outlined.ChatBubbleOutline, listOf("Chat Bot", "चैट बॉट", "چیٹ بوٹ", "روبوت الدردشة")[lang]) {
+                dlg = 0
+                botOpen = true
+            }
             MenuRow(Icons.Outlined.Share, tr("share_app", lang)) {
                 dlg = 0
                 Links.share(ctx)
