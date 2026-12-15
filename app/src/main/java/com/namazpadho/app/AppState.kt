@@ -15,6 +15,8 @@ class AppState(private val prefs: SharedPreferences) {
     var hanafi by mutableStateOf(prefs.getBoolean("hanafi", true))
     var method by mutableStateOf(prefs.getInt("method", 0))
     var loggedIn by mutableStateOf(prefs.getBoolean("done", false))
+    var address by mutableStateOf(prefs.getString("address", "") ?: "")
+    var autoLoc by mutableStateOf(prefs.getBoolean("autoLoc", true))
 
     init {
         PrayerCalc.lat = (prefs.getString("lat", null) ?: "28.6139").toDouble()
@@ -34,7 +36,26 @@ class AppState(private val prefs: SharedPreferences) {
         prefs.edit().putInt("theme", i).apply()
     }
 
+        fun chooseAuto(name: String, lat: Double, lon: Double, full: String) {
+        city = name
+        PrayerCalc.city = name
+        PrayerCalc.lat = lat
+        PrayerCalc.lon = lon
+        address = full
+        autoLoc = true
+        prefs.edit()
+            .putString("city", name)
+            .putString("lat", lat.toString())
+            .putString("lon", lon.toString())
+            .putString("address", full)
+            .putBoolean("autoLoc", true)
+            .apply()
+    }
+
     fun chooseCity(name: String, lat: Double, lon: Double) {
+        address = ""
+        autoLoc = false
+        prefs.edit().putString("address", "").putBoolean("autoLoc", false).apply()
         city = name
         PrayerCalc.city = name
         PrayerCalc.lat = lat
