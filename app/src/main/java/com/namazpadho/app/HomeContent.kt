@@ -4,6 +4,8 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -101,6 +103,7 @@ fun PlayIcon(color: Color, dim: Dp = 18.dp) {
 }
 
 @Composable
+@OptIn(ExperimentalFoundationApi::class)
 fun HomeContent(app: AppState) {
     val th = LocalTheme.current
     val lang = app.lang
@@ -221,7 +224,14 @@ fun HomeContent(app: AppState) {
             }
         }
         Spacer(Modifier.height(2.dp))
-        Text("📍 " + app.city, color = th.subText, fontSize = 13.sp)
+                Text(
+            "📍 " + (if (app.address.isNotBlank()) app.address else app.city),
+            color = th.subText,
+            fontSize = 13.sp,
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier.fillMaxWidth().basicMarquee(iterations = Int.MAX_VALUE)
+        )
         Spacer(Modifier.height(10.dp))
 
         // Farz Times | Other Times switch
