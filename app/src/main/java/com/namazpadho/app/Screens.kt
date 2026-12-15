@@ -293,19 +293,20 @@ fun HomeScreen(app: AppState) {
     var dlg by remember { mutableStateOf(0) }
     var langOpen by remember { mutableStateOf(false) }
     var askOpen by remember { mutableStateOf(false) }
+    var botOpen by remember { mutableStateOf(false) }
     val keys = listOf("home", "calling_alarm", "omr_calendar", "islamic_calc", "ask")
     val icons = listOf("🏠", "⏰", "📅", "🧮", "💬")
     val title = if (tab == 1) L.t("my_calling_alarm", lang) else tabName(keys[tab], lang)
     val fullName = (app.first + " " + app.last).trim()
     val followLabel = listOf("Follow us", "फ़ॉलो करें", "ہمیں فالو کریں", "تابعنا")[lang]
     val menuLabel = listOf("Menu", "मेन्यू", "مینو", "القائمة")[lang]
-    val close = L.t("close", lang)
+    val else L.t("close", lang)
     androidx.activity.compose.BackHandler(enabled = tab != 0) {
     tab = 0
     }
     LaunchedEffect(Unit) { AskNotify.start(ctx, app) }
 
-    if (askOpen) AskFullScreen(app) { askOpen = false } else
+    if (botOpen) ChatBotScreen(app) { botOpen = false } else if (askOpen) AskFullScreen(app) { askOpen = false } else
     Column(Modifier.fillMaxSize().background(th.bg).imePadding()) {
         Row(
             Modifier.fillMaxWidth()
@@ -485,7 +486,14 @@ fun HomeScreen(app: AppState) {
                 Version 1.0
                 """,
                 """
-                السلام علیکم!
+                السلام ().height(1.dp).background(th.line))
+            Spacer(Modifier.height(6.dp))
+            MenuRow(Icons.Outlined.Palette, L.t("theme", lang)) { dlg = 2 }
+            MenuRow(Icons.Outlined.LocationOn, tr("location", lang)) { dlg = 4 }
+            MenuRow(Icons.Outlined.Notifications, tr("notification", lang)) { dlg = 5 }
+            MenuRow(
+                Icons.Outlined.ChatBubbleOutline,
+                listOf("Feedbackعلیکم!
 
                 نماز پڑھو ایک مفت ایپ ہے جو ہر نماز وقت پر یاد دلاتی ہے اور دین کے روزانہ کام آسان کرتی ہے۔
 
@@ -558,20 +566,14 @@ fun HomeScreen(app: AppState) {
             }
                 }
         8 -> AppDialog(menuLabel, close, { dlg = 0 }) {
-            Box(Modifier.fillMaxWidth().height(1.dp).background(th.line))
-            Spacer(Modifier.height(6.dp))
-            MenuRow(Icons.Outlined.Palette, L.t("theme", lang)) { dlg = 2 }
-            MenuRow(Icons.Outlined.LocationOn, tr("location", lang)) { dlg = 4 }
-            MenuRow(Icons.Outlined.Notifications, tr("notification", lang)) { dlg = 5 }
-            MenuRow(
-                Icons.Outlined.ChatBubbleOutline,
-                listOf("Feedback & Contact", "फ़ीडबैक और संपर्क", "فیڈبیک اور رابطہ", "ملاحظات والتواصل")[lang]
+            Box(Modifier.fillMaxWidth & Contact", "फ़ीडबैक और संपर्क", "فیڈبیک اور رابطہ", "ملاحظات والتواصل")[lang]
                         ) {
                 dlg = 0
                 runCatching {
                     ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:support.namazpadho@gmail.com?subject=Namaz%20Padho%20Feedback")))
                 }
             }
+            MenuRow(Icons.Outlined.ChatBubbleOutline, listOf("Chat Bot", "चैट बॉट", "چیٹ بوٹ", "روبوت الدردشة")[lang]) { dlg = 0; botOpen = true }
             MenuRow(Icons.Outlined.Share, tr("share_app", lang)) {
                 dlg = 0
                 Links.share(ctx)
