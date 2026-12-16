@@ -16,56 +16,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 
-private val NST: Map<String, List<String>> = mapOf(
-    "title" to listOf("Notification", "नोटिफिकेशन", "نوٹیفکیشن", "الإشعارات"),
-    "start" to listOf(
-        "Namaz time start message",
-        "नमाज़ का वक़्त शुरू होने का मैसेज",
-        "نماز کا وقت شروع ہونے کا پیغام",
-        "رسالة بداية وقت الصلاة"
-    ),
-    "end" to listOf(
-        "Namaz time end message",
-        "नमाज़ का वक़्त ख़त्म होने का मैसेज",
-        "نماز کا وقت ختم ہونے کا پیغام",
-        "رسالة نهاية وقت الصلاة"
-    ),
-    "date" to listOf(
-        "Morning date message (at sunrise)",
-        "सुबह की तारीख़ का मैसेज (तुलू-ए-आफ़ताब पर)",
-        "صبح کی تاریخ کا پیغام (طلوعِ آفتاب پر)",
-        "رسالة التاريخ صباحاً (عند الشروق)"
-    ),
-    "pre" to listOf(
-        "Did you pray? before the time ends",
-        "क्या नमाज़ पढ़ी? वक़्त ख़त्म होने से पहले",
-        "کیا نماز پڑھی؟ وقت ختم ہونے سے پہلے",
-        "هل صليت؟ قبل انتهاء الوقت"
-    ),
-    "post" to listOf(
-        "Did you pray? after the time ends",
-        "क्या नमाज़ पढ़ी? वक़्त ख़त्म होने के बाद",
-        "کیا نماز پڑھی؟ وقت ختم ہونے کے بعد",
-        "هل صليت؟ بعد انتهاء الوقت"
-    ),
-    "each" to listOf(
-        "Notifications for each namaz",
-        "हर नमाज़ के लिए नोटिफिकेशन",
-        "ہر نماز کے لیے نوٹیفکیشن",
-        "الإشعارات لكل صلاة"
-    ),
-    "min" to listOf("min", "मिनट", "منٹ", "دقيقة"),
-    "close" to listOf("Close", "बंद करें", "بند کریں", "إغلاق")
-)
+// सारे अनुवाद StringsMore.kt में हैं
+private fun ns(k: String, lang: Int): String = when (k) {
+    "title" -> tr("notification", lang)
+    "close" -> L.t("close", lang)
+    else -> tr("ns_" + k, lang)
+}
 
-private fun ns(k: String, lang: Int): String = NST[k]?.getOrNull(lang) ?: k
-
-private val NSN = listOf(
-    listOf("Fajr", "Zohar", "Asr", "Maghrib", "Isha"),
-    listOf("फ़ज्र", "ज़ोहर", "असर", "मग़रिब", "इशा"),
-    listOf("فجر", "ظہر", "عصر", "مغرب", "عشاء"),
-    listOf("الفجر", "الظهر", "العصر", "المغرب", "العشاء")
-)
+private val NSN_KEYS = listOf("fajr", "zohr", "asr", "maghrib", "isha")
 
 private val PRE_LIST = listOf(5, 10, 15, 20, 30, 45, 60)
 private val POST_LIST = listOf(1, 2, 5, 10, 15, 20, 30)
@@ -219,15 +177,7 @@ fun NotifSettingsDialog(app: AppState, onClose: () -> Unit) {
                 Box(Modifier.fillMaxWidth().height(1.dp).background(t.line))
                 Spacer(Modifier.height(6.dp))
 
-                                NsRow(
-                    listOf(
-                        "Azan 10 min after namaz time starts",
-                        "नमाज़ का वक़्त शुरू होने के 10 मिनट बाद अज़ान",
-                        "نماز کا وقت شروع ہونے کے 10 منٹ بعد اذان",
-                        "الأذان بعد 10 دقائق من بداية وقت الصلاة"
-                    )[lang],
-                    aOn
-                ) {
+                NsRow(ns("azan", lang), aOn) {
                     aOn = !aOn
                     NotifCfg.setOnAzan(ctx, aOn)
                     apply()
@@ -266,7 +216,7 @@ fun NotifSettingsDialog(app: AppState, onClose: () -> Unit) {
                     style = TextStyle(color = t.subText, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                 )
                 for (i in 0..4) {
-                    NsRow(NSN[lang][i], pr[i]) {
+                    NsRow(L.t(NSN_KEYS[i], lang), pr[i]) {
                         pr[i] = !pr[i]
                         NotifCfg.setPray(ctx, i, pr[i])
                         apply()
@@ -274,7 +224,7 @@ fun NotifSettingsDialog(app: AppState, onClose: () -> Unit) {
                 }
             }
 
-                        Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(10.dp))
             Box(
                 Modifier
                     .fillMaxWidth()
@@ -284,7 +234,7 @@ fun NotifSettingsDialog(app: AppState, onClose: () -> Unit) {
                     .padding(vertical = 12.dp),
                 contentAlignment = Alignment.Center
             ) {
-                BasicText("Test notification", style = TextStyle(color = t.accent, fontSize = 15.sp, fontWeight = FontWeight.Bold))
+                BasicText(ns("test", lang), style = TextStyle(color = t.accent, fontSize = 15.sp, fontWeight = FontWeight.Bold))
             }
             Spacer(Modifier.height(10.dp))
             Box(
