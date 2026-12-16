@@ -19,6 +19,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+val labels = listOf("ak_clear_chat", "ak_new_chat", "ak_history")
 @Composable
 fun AskFullScreen(app: AppState, onBack: () -> Unit) {
     val th = LocalTheme.current
@@ -26,11 +27,7 @@ fun AskFullScreen(app: AppState, onBack: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
     var cmd by remember { mutableStateOf(0) }
     var cmdNo by remember { mutableStateOf(0) }
-    val labels = listOf(
-        listOf("Clear chat", "चैट साफ़ करें", "چیٹ صاف کریں", "مسح المحادثة"),
-        listOf("New chat", "नई चैट", "نئی چیٹ", "محادثة جديدة"),
-        listOf("History", "हिस्ट्री", "ہسٹری", "السجل")
-    )
+    
     BackHandler { onBack() }
     Column(
         Modifier.fillMaxSize().background(th.bg).navigationBarsPadding().imePadding()
@@ -74,7 +71,7 @@ fun AskFullScreen(app: AppState, onBack: () -> Unit) {
                 ) {
                     labels.forEachIndexed { i, l ->
                         DropdownMenuItem(
-                            text = { Text(l[lang], color = th.text, fontSize = 16.sp) },
+                            text = { Text(tr(l, lang), color = th.text, fontSize = 16.sp) },
                             onClick = {
                                 menu = false
                                 cmd = i + 1
