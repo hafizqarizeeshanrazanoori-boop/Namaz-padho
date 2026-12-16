@@ -89,7 +89,7 @@ object NotifPlan {
                 if (NotifCfg.onAzan) {
                     out.add(
                         NotifEvent(
-                            rows[i].start.time + 10 * 60000L, 3, i, dk,
+                            rows[i].start.time + (if (i == 3) 0L else 10 * 60000L), 3, i, dk,
                             name(i, lang), AZAN[lang]
                         )
                     )
