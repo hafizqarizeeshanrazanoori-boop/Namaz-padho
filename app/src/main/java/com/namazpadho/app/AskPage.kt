@@ -49,6 +49,9 @@ import kotlin.coroutines.suspendCoroutine
 
 private const val WORKER = "https://namazaii.hafizqarizeeshanrazanoori.workers.dev"
 
+// lang: 0 English, 1 Hindi, 2 Urdu, 3 Arabic, 4 Marathi, 5 Telugu, 6 Kannada, 7 Gujarati
+// Sare anuvaad StringsMore.kt me hain (ak_ se shuru hone wali chaabiyan)
+
 private data class QA(
     val id: String,
     val text: String,
@@ -57,9 +60,6 @@ private data class QA(
     val time: Long,
     val by: String = ""
 )
-
-private fun tx(l: Int, en: String, hi: String, ur: String, ar: String): String =
-    when (l) { 1 -> hi; 2 -> ur; 3 -> ar; else -> en }
 
 // ---- Hi / Salam pehchaan ----
 private val strongWords = setOf(
@@ -103,24 +103,8 @@ private fun isGreeting(t: String): Boolean {
 
 private fun greetReply(t: String, l: Int): String {
     val salam = words(t).any { isSalamWord(it) }
-    val head = if (salam) {
-        tx(
-            l,
-            "Walaikum Assalam wa rahmatullahi wa barakatuhu!",
-            "व अलैकुम अस्सलाम व रहमतुल्लाहि व बरकातुहु!",
-            "وعلیکم السلام ورحمۃ اللہ وبرکاتہ!",
-            "وعليكم السلام ورحمة الله وبركاته!"
-        )
-    } else {
-        tx(l, "Assalamu Alaikum!", "अस्सलामु अलैकुम!", "السلام علیکم!", "السلام عليكم!")
-    }
-    val tail = tx(
-        l,
-        "Aap mujhse Islam se juda kuch bhi pooch sakte hain.",
-        "आप मुझसे इस्लाम से जुड़ा कुछ भी पूछ सकते हैं।",
-        "آپ مجھ سے اسلام سے متعلق کچھ بھی پوچھ سکتے ہیں۔",
-        "يمكنك أن تسألني عن أي شيء يتعلق بالإسلام."
-    )
+    val head = if (salam) tr("ak_greet_wa", l) else tr("ak_greet_salam", l)
+    val tail = tr("ak_greet_tail", l)
     return head + "\n\n" + tail
 }
 
@@ -273,7 +257,7 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
             auth.signInAnonymously()
                 .addOnSuccessListener { uid = it.user?.uid }
                 .addOnFailureListener {
-                    error = tx(lang, "Login failed: ", "लॉगिन नहीं हो पाया: ", "لاگ اِن نہیں ہو سکا: ", "تعذّر تسجيل الدخول: ") + it.message
+                    error = tr("ak_login_failed", lang) + it.message
                 }
         }
     }
@@ -343,7 +327,7 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
                 if (tk != null) notifyNewQ(tk, ref.id)
             }
         }.addOnFailureListener {
-            error = tx(lang, "Could not send the question: ", "सवाल नहीं भेज पाए: ", "سوال نہیں بھیج سکے: ", "تعذّر إرسال السؤال: ") + it.message
+            error = tr("ak_send_failed", lang) + it.message
         }
     }
 
@@ -375,13 +359,7 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
                 local = local.map {
                     if (it.id == wid) it.copy(
                         status = "auto",
-                        answer = tx(
-                            lang,
-                            "Aap yahan Islam se related masail pooch sakte hain.",
-                            "आप यहाँ इस्लाम से जुड़े मसाइल पूछ सकते हैं।",
-                            "آپ یہاں اسلام سے متعلق مسائل پوچھ سکتے ہیں۔",
-                            "يمكنك أن تسأل هنا عن المسائل المتعلقة بالإسلام."
-                        )
+                        answer = tr("ak_general", lang)
                     ) else it
                 }
             } else {
@@ -396,13 +374,7 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
             if (chat.isEmpty()) {
                 Text(
-                    tx(
-                        lang,
-                        "Write your question related to Islam.\nThe answer will appear here after Islamic scholar approval.",
-                        "इस्लाम से जुड़ा अपना सवाल लिखें।\nइस्लामिक स्कॉलर की मंज़ूरी के बाद जवाब यहाँ आएगा।",
-                        "اسلام سے متعلق اپنا سوال لکھیں۔\nاسلامک اسکالر کی منظوری کے بعد جواب یہاں آئے گا۔",
-                        "اكتب سؤالك المتعلق بالإسلام.\nسيظهر الجواب هنا بعد موافقة العالم الإسلامي."
-                    ),
+                    tr("ak_empty", lang),
                     color = th.subText, fontSize = 15.sp,
                     modifier = Modifier.align(Alignment.Center).padding(24.dp)
                 )
@@ -426,24 +398,8 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
                             "approved" -> niceText(q.answer)
                             "auto" -> niceText(q.answer)
                             "wait" -> AnnotatedString("…")
-                            "rejected" -> AnnotatedString(
-                                tx(
-                                    lang,
-                                    "This question could not be answered right now. You can change your question and ask again.",
-                                    "इस सवाल का जवाब अभी नहीं दिया जा सका। आप सवाल बदलकर दोबारा पूछ सकते हैं।",
-                                    "اس سوال کا جواب ابھی نہیں دیا جا سکا۔ آپ سوال بدل کر دوبارہ پوچھ سکتے ہیں۔",
-                                    "تعذّر الرد على هذا السؤال الآن. يمكنك تعديل سؤالك وإعادة طرحه."
-                                )
-                            )
-                            else -> AnnotatedString(
-                                tx(
-                                    lang,
-                                    "Your question has been received. The answer will appear here after Islamic scholar approval.",
-                                    "आपका सवाल मिल गया। इस्लामिक स्कॉलर की मंज़ूरी के बाद जवाब यहाँ आएगा।",
-                                    "آپ کا سوال مل گیا۔ اسلامک اسکالر کی منظوری کے بعد جواب یہاں آئے گا۔",
-                                    "تم استلام سؤالك. سيظهر الجواب هنا بعد موافقة العالم الإسلامي."
-                                )
-                            )
+                            "rejected" -> AnnotatedString(tr("ak_rejected", lang))
+                            else -> AnnotatedString(tr("ak_received", lang))
                         }
                         Row(Modifier.fillMaxWidth()) {
                             Text(
@@ -457,7 +413,7 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
                         if (q.status == "approved" && q.by.isNotBlank()) {
                             Row(Modifier.padding(top = 4.dp)) {
                                 Text(
-                                    tx(lang, "Approved by: ", "अप्रूव करने वाले: ", "منظور کرنے والے: ", "تمت الموافقة من: "),
+                                    tr("ak_approved_by", lang),
                                     color = th.subText, fontSize = 15.sp
                                 )
                                 Text(
@@ -496,7 +452,7 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
             Box(Modifier.weight(1f)) {
                 if (input.isEmpty()) {
                     Text(
-                        tx(lang, "Type your message...", "अपना मैसेज लिखें...", "اپنا پیغام لکھیں...", "اكتب رسالتك..."),
+                        tr("ak_hint", lang),
                         color = th.subText, fontSize = 16.sp
                     )
                 }
@@ -523,13 +479,7 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
                                 )
                             )
                         } catch (e: Exception) {
-                            error = tx(
-                                lang,
-                                "Voice input not available on this phone",
-                                "इस फ़ोन पर वॉइस इनपुट नहीं मिला",
-                                "اس فون پر وائس ان پٹ نہیں ملا",
-                                "الإدخال الصوتي غير متاح على هذا الهاتف"
-                            )
+                            error = tr("ak_voice_na", lang)
                         }
                     },
                 contentAlignment = Alignment.Center
@@ -538,56 +488,4 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
             Box(
                 Modifier
                     .size(44.dp)
-                    .clip(CircleShape)
-                    .background(th.accent)
-                    .clickable { send() },
-                contentAlignment = Alignment.Center
-            ) { Text("➤", color = th.onAccent, fontSize = 18.sp) }
-        }
-    }
-
-    if (showHistory) {
-        val groups = (remote + local)
-            .filter { it.id !in hidden }
-            .groupBy { chatOf(it.id) }
-            .map { (cid, list) ->
-                val s = list.sortedBy { it.time }
-                Triple(cid, s.first().text, s.last().time)
-            }
-            .sortedByDescending { it.third }
-        AppDialog(
-            tx(lang, "History", "हिस्ट्री", "ہسٹری", "السجل"),
-            L.t("close", lang),
-            { showHistory = false }
-        ) {
-            if (groups.isEmpty()) {
-                Text(
-                    tx(lang, "No chats yet", "अभी कोई चैट नहीं", "ابھی کوئی چیٹ نہیں", "لا توجد محادثات بعد"),
-                    color = th.subText, fontSize = 15.sp
-                )
-            }
-            groups.forEach { (cid, title, tm) ->
-                Column(
-                    Modifier.fillMaxWidth()
-                        .clickable {
-                            chatId = cid
-                            prefs.edit().putString("ask_chat", cid).apply()
-                            showHistory = false
-                        }
-                        .padding(vertical = 10.dp)
-                ) {
-                    Text(
-                        (if (cid == chatId) "✓ " else "") + title.take(60),
-                        color = if (cid == chatId) th.accent else th.text,
-                        fontSize = 16.sp,
-                        maxLines = 2
-                    )
-                    if (tm < Long.MAX_VALUE / 2) {
-                        Text(fmtTime(tm), color = th.subText, fontSize = 12.sp)
-                    }
-                }
-            }
-        }
-    }
-}
-          
+    
