@@ -39,9 +39,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// lang: 0 English, 1 Hindi, 2 Urdu, 3 Arabic
-private fun et(lang: Int, en: String, hi: String, ur: String, ar: String): String =
-    listOf(en, hi, ur, ar)[lang]
+// lang: 0 English, 1 Hindi, 2 Urdu, 3 Arabic, 4 Marathi, 5 Telugu, 6 Kannada, 7 Gujarati
+// Sare anuvaad StringsMore.kt me hain (ae_ se shuru hone wali chaabiyan)
 
 @Composable
 private fun EditCard(content: @Composable () -> Unit) {
@@ -131,11 +130,10 @@ fun AlarmEditPage(app: AppState, item: AlarmItem?, onDone: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             TextButton(onClick = onDone) {
-                Text(et(lang, "Cancel", "रद्द करें", "منسوخ", "إلغاء"), color = th.accent, fontSize = 17.sp)
+                Text(tr("ae_cancel", lang), color = th.accent, fontSize = 17.sp)
             }
             Text(
-                if (item == null) et(lang, "New alarm", "नया अलार्म", "نیا الارم", "منبه جديد")
-                else et(lang, "Edit alarm", "अलार्म बदलें", "الارم بدلیں", "تعديل المنبه"),
+                if (item == null) tr("ae_new", lang) else tr("ae_edit", lang),
                 color = th.text,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
@@ -158,14 +156,14 @@ fun AlarmEditPage(app: AppState, item: AlarmItem?, onDone: () -> Unit) {
                 }
             ) {
                 Text(
-                    et(lang, "Done", "हो गया", "ہو گیا", "تم"),
+                    tr("ae_done", lang),
                     color = if (task.isNotBlank()) th.accent else th.subText,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
         }
-                // Next alarm
+        // Next alarm
         var now by remember { mutableStateOf(System.currentTimeMillis()) }
         androidx.compose.runtime.LaunchedEffect(Unit) {
             while (true) {
@@ -186,17 +184,11 @@ fun AlarmEditPage(app: AppState, item: AlarmItem?, onDone: () -> Unit) {
             it.timeInMillis > now &&
                 (days.isEmpty() || it.get(java.util.Calendar.DAY_OF_WEEK) in days)
         }
-        val total = (next.timeInMillis - now + 59_999) / 60_000
-        val dd = total / 1440
-        val hh = total % 1440 / 60
-        val mm = total % 60
-        val left = listOfNotNull(
-            if (dd > 0) "$dd " + et(lang, if (dd == 1L) "day" else "days", "दिन", "دن", "يوم") else null,
-            if (hh > 0) "$hh " + et(lang, if (hh == 1L) "hour" else "hours", "घंटे", "گھنٹے", "ساعة") else null,
-            if (mm > 0) "$mm " + et(lang, if (mm == 1L) "minute" else "minutes", "मिनट", "منٹ", "دقيقة") else null
-        ).joinToString(" ")
+        val total = ((next.timeInMillis - now + 59_999) / 60_000).toInt()
+        // timeLeftText CallingAlarm.kt me hai, 8 languages me
+        val left = timeLeftText(total, lang)
         Text(
-            et(lang, "Next alarm in $left", "अगला अलार्म $left बाद", "اگلا الارم $left بعد", "المنبه التالي بعد $left"),
+            tr("ca_next_in", lang).format(left),
             color = th.subText,
             fontSize = 14.sp,
             textAlign = TextAlign.Center,
@@ -206,13 +198,13 @@ fun AlarmEditPage(app: AppState, item: AlarmItem?, onDone: () -> Unit) {
 
         // Time
         EditCard {
-            Text(et(lang, "Time", "समय", "وقت", "الوقت"), color = th.subText, fontSize = 13.sp)
+            Text(tr("ae_time", lang), color = th.subText, fontSize = 13.sp)
             TimeWheel(hour, minute) { h, m -> hour = h; minute = m }
         }
 
         // Name
         EditCard {
-            Text(et(lang, "Name", "नाम", "نام", "الاسم"), color = th.subText, fontSize = 13.sp)
+            Text(L.t("name", lang), color = th.subText, fontSize = 13.sp)
             Spacer(Modifier.height(6.dp))
             OutlinedTextField(
                 value = name,
@@ -228,7 +220,7 @@ fun AlarmEditPage(app: AppState, item: AlarmItem?, onDone: () -> Unit) {
         // Kaam
         EditCard {
             Text(
-                et(lang, "Task (one word)", "काम (एक शब्द)", "کام (ایک لفظ)", "المهمة (كلمة واحدة)"),
+                tr("ae_task", lang),
                 color = th.subText,
                 fontSize = 13.sp
             )
@@ -237,14 +229,7 @@ fun AlarmEditPage(app: AppState, item: AlarmItem?, onDone: () -> Unit) {
                 value = task,
                 onValueChange = { task = it },
                 singleLine = true,
-                placeholder = {
-                    Text(
-                        et(
-                            lang, "Namaz, Medicine, Study", "नमाज़, दवा, पढ़ाई",
-                            "نماز، دوا، پڑھائی", "الصلاة، الدواء، الدراسة"
-                        )
-                    )
-                },
+                placeholder = { Text(tr("ae_task_ph", lang)) },
                 shape = RoundedCornerShape(16.dp),
                 colors = fieldColors,
                 modifier = Modifier.fillMaxWidth()
@@ -254,13 +239,13 @@ fun AlarmEditPage(app: AppState, item: AlarmItem?, onDone: () -> Unit) {
         // Repeat
         EditCard {
             Text(
-                et(lang, "Repeat", "दोहराएँ", "دہرائیں", "التكرار"),
+                tr("ae_repeat", lang),
                 color = th.text, fontSize = 17.sp, fontWeight = FontWeight.Bold
             )
             Text(
-                if (days.isEmpty()) et(lang, "Once", "एक बार", "ایک بار", "مرة واحدة")
-                else if (days.size == 7) et(lang, "Every day", "हर दिन", "ہر روز", "كل يوم")
-                else et(lang, "Selected days", "चुने हुए दिन", "منتخب دن", "أيام محددة"),
+                if (days.isEmpty()) tr("ca_once", lang)
+                else if (days.size == 7) tr("ca_everyday", lang)
+                else tr("ae_selected", lang),
                 color = th.accent,
                 fontSize = 14.sp
             )
@@ -270,7 +255,11 @@ fun AlarmEditPage(app: AppState, item: AlarmItem?, onDone: () -> Unit) {
                     listOf("S", "M", "T", "W", "T", "F", "S"),
                     listOf("र", "सो", "मं", "बु", "गु", "शु", "श"),
                     listOf("ا", "پ", "م", "ب", "ج", "ج", "ہ"),
-                    listOf("ح", "ن", "ث", "ر", "خ", "ج", "س")
+                    listOf("ح", "ن", "ث", "ر", "خ", "ج", "س"),
+                    listOf("र", "सो", "मं", "बु", "गु", "शु", "श"),
+                    listOf("ఆ", "సో", "మం", "బు", "గు", "శు", "శ"),
+                    listOf("ಭಾ", "ಸೋ", "ಮಂ", "ಬು", "ಗು", "ಶು", "ಶ"),
+                    listOf("ર", "સો", "મં", "બુ", "ગુ", "શુ", "શ")
                 )[lang]
                 letters.forEachIndexed { i, l ->
                     val d = i + 1
@@ -299,7 +288,7 @@ fun AlarmEditPage(app: AppState, item: AlarmItem?, onDone: () -> Unit) {
         EditCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    et(lang, "Vibrate", "वाइब्रेट", "وائبریٹ", "الاهتزاز"),
+                    tr("ae_vibrate", lang),
                     color = th.text, fontSize = 17.sp, modifier = Modifier.weight(1f)
                 )
                 Switch(
@@ -318,22 +307,17 @@ fun AlarmEditPage(app: AppState, item: AlarmItem?, onDone: () -> Unit) {
         // Snooze
         EditCard {
             Text(
-                et(lang, "Snooze", "स्नूज़", "اسنوز", "الغفوة"),
+                tr("ae_snooze", lang),
                 color = th.text, fontSize = 17.sp, fontWeight = FontWeight.Bold
             )
             Text(
-                et(
-                    lang, "If you don't answer, the call will come again",
-                    "जवाब न देने पर कॉल दोबारा आएगी",
-                    "جواب نہ دینے پر کال دوبارہ آئے گی",
-                    "إذا لم ترد ستتكرر المكالمة"
-                ),
+                tr("ae_snooze_note", lang),
                 color = th.subText,
                 fontSize = 12.sp
             )
             Spacer(Modifier.height(6.dp))
-            Stepper(et(lang, "After minutes", "कितने मिनट बाद", "کتنے منٹ بعد", "بعد كم دقيقة"), sMin, 1, 30) { sMin = it }
-            Stepper(et(lang, "How many times", "कितनी बार", "کتنی بار", "عدد المرات"), sTimes, 1, 10) { sTimes = it }
+            Stepper(tr("ae_after_min", lang), sMin, 1, 30) { sMin = it }
+            Stepper(tr("ae_how_many", lang), sTimes, 1, 10) { sTimes = it }
         }
 
         // Delete (sirf purane alarm par)
@@ -351,7 +335,7 @@ fun AlarmEditPage(app: AppState, item: AlarmItem?, onDone: () -> Unit) {
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    et(lang, "Delete alarm", "अलार्म हटाएँ", "الارم حذف کریں", "حذف المنبه"),
+                    tr("ae_delete", lang),
                     color = th.accent, fontSize = 17.sp, fontWeight = FontWeight.Bold
                 )
             }
