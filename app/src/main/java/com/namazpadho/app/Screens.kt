@@ -300,8 +300,23 @@ fun HomeScreen(app: AppState) {
     val icons = listOf("🏠", "⏰", "📅", "🧮", "💬")
     val title = if (tab == 1) L.t("my_calling_alarm", lang) else tabName(keys[tab], lang)
     val fullName = (app.first + " " + app.last).trim()
-    val followLabel = listOf("Follow us", "फ़ॉलो करें", "ہمیں فالو کریں", "تابعنا")[lang]
-    val menuLabel = listOf("Menu", "मेन्यू", "مینو", "القائمة")[lang]
+    // lang: 0 English, 1 Hindi, 2 Urdu, 3 Arabic, 4 Marathi, 5 Telugu, 6 Kannada, 7 Gujarati
+    val followLabel = listOf(
+        "Follow us", "फ़ॉलो करें", "ہمیں فالو کریں", "تابعنا",
+        "फॉलो करा", "ఫాలో అవ్వండి", "ಫಾಲೋ ಮಾಡಿ", "ફોલો કરો"
+    )[lang]
+    val menuLabel = listOf(
+        "Menu", "मेन्यू", "مینو", "القائمة",
+        "मेनू", "మెనూ", "ಮೆನು", "મેનૂ"
+    )[lang]
+    val feedbackLabel = listOf(
+        "Feedback & Contact", "फ़ीडबैक और संपर्क", "فیڈبیک اور رابطہ", "ملاحظات والتواصل",
+        "अभिप्राय आणि संपर्क", "అభిప్రాయం & సంప్రదింపు", "ಪ್ರತಿಕ್ರಿಯೆ ಮತ್ತು ಸಂಪರ್ಕ", "પ્રતિભાવ અને સંપર્ક"
+    )[lang]
+    val botLabel = listOf(
+        "Chat Bot", "चैट बॉट", "چیٹ بوٹ", "روبوت الدردشة",
+        "चॅट बॉट", "చాట్ బాట్", "ಚಾಟ್ ಬಾಟ್", "ચેટ બોટ"
+    )[lang]
     val close = L.t("close", lang)
     androidx.activity.compose.BackHandler(enabled = tab != 0) {
         tab = 0
@@ -403,7 +418,7 @@ fun HomeScreen(app: AppState) {
                         maxLines = 2,
                         modifier = Modifier.padding(horizontal = 4.dp),
                         fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal
-                     )
+                    )
                 }
             }
         }
@@ -472,7 +487,7 @@ fun HomeScreen(app: AppState) {
                 नमाज़ पढ़ो एक मुफ़्त ऐप है, जो हर नमाज़ वक़्त पर याद दिलाता है और दीन के रोज़ाना काम आसान करता है।
 
                 इस ऐप में:
-                • नमाज़ के वक़्त, सहरी, इफ़्तारी और इशराक़
+                 • नमाज़ के वक़्त, सहरी, इफ़्तारी और इशराक़
                 • कॉलिंग अलार्म: फ़ोन कॉल जैसा याद दिलाने वाला अलार्म
                 • नमाज़ के वक़्त नोटिफ़िकेशन और अज़ान
                 • OMR कैलेंडर: अपनी नमाज़ों का रिकॉर्ड
@@ -528,6 +543,90 @@ fun HomeScreen(app: AppState) {
 
                 لا تنسونا من دعائكم. جزاكم الله خيرًا!
                 Version 1.0
+                """,
+                """
+                अस्सलामु अलैकुम!
+
+                नमाज पढो हे एक मोफत ॲप आहे, जे प्रत्येक नमाज वेळेवर आठवण करून देते आणि दीनची रोजची कामे सोपी करते.
+
+                या ॲपमध्ये:
+                • नमाजच्या वेळा, सहरी, इफ्तारी आणि इशराक
+                • कॉलिंग अलार्म: फोन कॉलसारखा आठवण करून देणारा अलार्म
+                • नमाजच्या वेळेची नोटिफिकेशन आणि अजान
+                • OMR कॅलेंडर: तुमच्या नमाजांची नोंद
+                • इस्लामी हिशोब: जकात, उश्र, फित्रा, महर आणि इद्दत
+                • विचारा: इस्लामशी संबंधित प्रश्न
+
+                नमाजच्या वेळा तुमच्या मशिदीशी जुळवून घ्या. जकात आणि इद्दत यांसारख्या मसाइलमध्ये एखाद्या आलिमचा सल्ला घ्या.
+
+                बनवणारे: Mr Saifi
+                सूचना किंवा तक्रार: support.namazpadho@gmail.com
+
+                आमची आठवण दुआंमध्ये ठेवा. जझाकल्लाह खैर!
+                Version 1.0
+                """,
+                """
+                అస్సలాము అలైకుమ్!
+
+                నమాజ్ పఢో అనేది ఉచిత యాప్. ఇది ప్రతి నమాజ్‌ను సమయానికి గుర్తు చేస్తుంది మరియు రోజువారీ దీన్ పనులను సులభం చేస్తుంది.
+
+                ఈ యాప్‌లో:
+                • నమాజ్ సమయాలు, సహరీ, ఇఫ్తారీ మరియు ఇష్రాక్
+                • కాలింగ్ అలారం: ఫోన్ కాల్ లాగా గుర్తు చేసే అలారం
+                • నమాజ్ సమయ నోటిఫికేషన్లు మరియు అజాన్
+                • OMR క్యాలెండర్: మీ నమాజ్‌ల రికార్డ్
+                • ఇస్లామిక్ లెక్కలు: జకాత్, ఉష్ర్, ఫిత్రా, మహర్ మరియు ఇద్దత్
+                • అడగండి: ఇస్లాం గురించి ప్రశ్నలు
+
+                నమాజ్ సమయాలను మీ మస్జిద్‌తో సరిచూసుకోండి. జకాత్, ఇద్దత్ వంటి విషయాల్లో ఒక ఆలిమ్‌ను సంప్రదించండి.
+
+                తయారు చేసినవారు: Mr Saifi
+                సూచనలు లేదా ఫిర్యాదులు: support.namazpadho@gmail.com
+
+                మమ్మల్ని మీ దుఆల్లో గుర్తుంచుకోండి. జజాకల్లాహ్ ఖైర్!
+                Version 1.0
+                """,
+                """
+                ಅಸ್ಸಲಾಮು ಅಲೈಕುಮ್!
+
+                ನಮಾಜ್ ಪಢೋ ಒಂದು ಉಚಿತ ಆ್ಯಪ್. ಇದು ಪ್ರತಿ ನಮಾಜ್ ಅನ್ನು ಸಮಯಕ್ಕೆ ನೆನಪಿಸುತ್ತದೆ ಮತ್ತು ದೀನ್‌ನ ದೈನಂದಿನ ಕೆಲಸಗಳನ್ನು ಸುಲಭಗೊಳಿಸುತ್ತದೆ.
+
+                ಈ ಆ್ಯಪ್‌ನಲ್ಲಿ:
+                • ನಮಾಜ್ ಸಮಯಗಳು, ಸಹರಿ, ಇಫ್ತಾರಿ ಮತ್ತು ಇಶ್ರಾಕ್
+                • ಕಾಲಿಂಗ್ ಅಲಾರಂ: ಫೋನ್ ಕರೆಯಂತೆ ನೆನಪಿಸುವ ಅಲಾರಂ
+                • ನಮಾಜ್ ಸಮಯದ ಅಧಿಸೂಚನೆಗಳು ಮತ್ತು ಅಜಾನ್
+                • OMR ಕ್ಯಾಲೆಂಡರ್: ನಿಮ್ಮ ನಮಾಜ್‌ಗಳ ದಾಖಲೆ
+                • ಇಸ್ಲಾಮಿಕ್ ಲೆಕ್ಕಾಚಾರ: ಝಕಾತ್, ಉಶ್ರ್, ಫಿತ್ರಾ, ಮಹರ್ ಮತ್ತು ಇದ್ದತ್
+                • ಕೇಳಿ: ಇಸ್ಲಾಂ ಕುರಿತ ಪ್ರಶ್ನೆಗಳು
+
+                ನಮಾಜ್ ಸಮಯಗಳನ್ನು ನಿಮ್ಮ ಮಸೀದಿಯೊಂದಿಗೆ ಹೋಲಿಸಿ ನೋಡಿ. ಝಕಾತ್ ಮತ್ತು ಇದ್ದತ್‌ನಂತಹ ವಿಷಯಗಳಲ್ಲಿ ಆಲಿಮರ ಸಲಹೆ ಪಡೆಯಿರಿ.
+
+                ತಯಾರಿಸಿದವರು: Mr Saifi
+                ಸಲಹೆ ಅಥವಾ ದೂರು: support.namazpadho@gmail.com
+
+                ನಮ್ಮನ್ನು ನಿಮ್ಮ ದುಆಗಳಲ್ಲಿ ನೆನಪಿಡಿ. ಜಝಾಕಲ್ಲಾಹ್ ಖೈರ್!
+                Version 1.0
+                """,
+                """
+                અસ્સલામુ અલૈકુમ!
+
+                નમાઝ પઢો એક મફત એપ છે, જે દરેક નમાઝ સમયસર યાદ અપાવે છે અને દીનના રોજિંદા કામ સરળ બનાવે છે.
+
+                આ એપમાં:
+                • નમાઝના સમય, સહરી, ઇફ્તારી અને ઇશરાક
+                • કૉલિંગ એલાર્મ: ફોન કૉલ જેવું યાદ અપાવતું એલાર્મ
+                • નમાઝના સમયની નોટિફિકેશન અને અઝાન
+                • OMR કૅલેન્ડર: તમારી નમાઝોનો રેકોર્ડ
+                • ઇસ્લામી ગણતરી: ઝકાત, ઉશ્ર, ફિત્રા, મહર અને ઇદ્દત
+                • પૂછો: ઇસ્લામ વિશેના પ્રશ્નો
+
+                નમાઝના સમય તમારી મસ્જિદ સાથે મેળવી લો. ઝકાત અને ઇદ્દત જેવા મસાઇલમાં કોઈ આલિમની સલાહ લો.
+
+                બનાવનાર: Mr Saifi
+                સૂચન કે ફરિયાદ: support.namazpadho@gmail.com
+
+                અમને તમારી દુઆઓમાં યાદ રાખજો. જઝાકલ્લાહ ખૈર!
+                Version 1.0
                 """
             )
             Text(about[lang].trimIndent())
@@ -566,16 +665,13 @@ fun HomeScreen(app: AppState) {
             MenuRow(Icons.Outlined.Palette, L.t("theme", lang)) { dlg = 2 }
             MenuRow(Icons.Outlined.LocationOn, tr("location", lang)) { dlg = 4 }
             MenuRow(Icons.Outlined.Notifications, tr("notification", lang)) { dlg = 5 }
-            MenuRow(
-                Icons.Outlined.Email,
-                listOf("Feedback & Contact", "फ़ीडबैक और संपर्क", "فیڈبیک اور رابطہ", "ملاحظات والتواصل")[lang]
-            ) {
+            MenuRow(Icons.Outlined.Email, feedbackLabel) {
                 dlg = 0
                 runCatching {
                     ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:support.namazpadho@gmail.com?subject=Namaz%20Padho%20Feedback")))
                 }
             }
-            MenuRow(Icons.Outlined.SmartToy, listOf("Chat Bot", "चैट बॉट", "چیٹ بوٹ", "روبوت الدردشة")[lang]) {
+            MenuRow(Icons.Outlined.SmartToy, botLabel) {
                 dlg = 0
                 botOpen = true
             }
@@ -591,7 +687,7 @@ fun HomeScreen(app: AppState) {
             Spacer(Modifier.height(6.dp))
             Box(Modifier.fillMaxWidth().height(1.dp).background(th.line))
         }
-        9 -> AppDialog(listOf("Feedback & Contact", "फ़ीडबैक और संपर्क", "فیڈبیک اور رابطہ", "ملاحظات والتواصل")[lang], close, { dlg = 0 }) {
+        9 -> AppDialog(feedbackLabel, close, { dlg = 0 }) {
             DlgRow(tr("feedback", lang), th.text) {
                 dlg = 0
                 Links.mail(ctx, "Feedback")
@@ -632,4 +728,11 @@ private fun MenuRow(icon: ImageVector, label: String, onClick: () -> Unit) {
 }
 
 private fun tabName(k: String, lang: Int): String =
-    if (k == "ask") listOf("Ask", "पूछें", "پوچھیں", "اسأل")[lang] else L.t(k, lang)
+    if (k == "ask") {
+        listOf(
+            "Ask", "पूछें", "پوچھیں", "اسأل",
+            "विचारा", "అడగండి", "ಕೇಳಿ", "પૂછો"
+        )[lang]
+    } else {
+        L.t(k, lang)
+    }
