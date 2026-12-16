@@ -21,50 +21,24 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import java.util.Calendar
 
-private val OT: Map<String, List<String>> = mapOf(
-    "name" to listOf("Your Name", "आपका नाम", "آپ کا نام", "اسمك"),
-    "day" to listOf("Day", "दिन", "دن", "اليوم"),
-    "month" to listOf("Month", "महीना", "مہینہ", "الشهر"),
-    "year" to listOf("Year", "साल", "سال", "السنة"),
-    "record" to listOf("Monthly Namaz Record", "मासिक नमाज़ रिकॉर्ड", "ماہانہ نماز ریکارڈ", "سجل الصلاة الشهري"),
-    "reset" to listOf("Reset Data", "डेटा मिटाएं", "ڈیٹا مٹائیں", "مسح البيانات"),
-    "year_stats" to listOf("Year Stats", "साल के आँकड़े", "سال کے اعداد", "إحصاء السنة"),
-    "month_stats" to listOf("Month Stats", "महीने के आँकड़े", "مہینے کے اعداد", "إحصاء الشهر"),
-    "date" to listOf("Date", "तारीख़", "تاریخ", "التاريخ"),
-    "padhi" to listOf("Padhi", "पढ़ी", "پڑھی", "صليت"),
-    "nahi" to listOf("Nahi padhi", "नहीं पढ़ी", "نہیں پڑھی", "لم أصلِّ"),
-    "pending" to listOf("Pending", "बाक़ी", "باقی", "معلّق"),
-    "reset_q" to listOf(
-        "Delete all namaz record?",
-        "पूरा नमाज़ रिकॉर्ड मिटाना है?",
-        "پورا نماز ریکارڈ مٹانا ہے؟",
-        "هل تريد مسح كل السجل؟"
-    ),
-    "yes" to listOf("Yes", "हाँ", "ہاں", "نعم"),
-    "no" to listOf("No", "नहीं", "نہیں", "لا"),
-    "dua" to listOf(
-        "Allah Ta'ala hamein pabandi se namaz padhne ki taufeeq ata farmaye. Aameen.",
-        "अल्लाह तआला हमें पाबंदी से नमाज़ पढ़ने की तौफ़ीक़ अता फ़रमाए। आमीन।",
-        "اللہ تعالیٰ ہمیں پابندی سے نماز پڑھنے کی توفیق عطا فرمائے۔ آمین۔",
-        "نسأل الله أن يوفقنا للمحافظة على الصلاة. آمين."
-    )
-)
+// lang: 0 English, 1 Hindi, 2 Urdu, 3 Arabic, 4 Marathi, 5 Telugu, 6 Kannada, 7 Gujarati
+// Sare anuvaad StringsMore.kt me hain (oc_ se shuru hone wali chaabiyan)
+private fun ot(k: String, lang: Int): String = when (k) {
+    "name" -> L.t("your_name", lang)
+    "day", "month", "year" -> tr("id_$k", lang)
+    else -> tr("oc_$k", lang)
+}
 
-private fun ot(k: String, lang: Int): String = OT[k]?.getOrNull(lang) ?: k
+private val LOCALE_TAGS = listOf("en", "hi", "ur", "ar", "mr", "te", "kn", "gu")
 
-private val MONTHS: List<List<String>> = listOf(
-    listOf("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"),
-    listOf("जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"),
-    listOf("جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون", "جولائی", "اگست", "ستمبر", "اکتوبر", "نومبر", "دسمبر"),
-    listOf("يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر")
-)
+// Mahino aur hafte ke din ke naam Android khud sahi bhasha me deta hai
+private val MONTHS: List<List<String>> = LOCALE_TAGS.map { tag ->
+    java.text.DateFormatSymbols.getInstance(java.util.Locale.forLanguageTag(tag)).months.take(12)
+}
 
-private val WEEK: List<List<String>> = listOf(
-    listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"),
-    listOf("रवि", "सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि"),
-    listOf("اتوار", "پیر", "منگل", "بدھ", "جمعرات", "جمعہ", "ہفتہ"),
-    listOf("أحد", "إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت")
-)
+private val WEEK: List<List<String>> = LOCALE_TAGS.map { tag ->
+    java.text.DateFormatSymbols.getInstance(java.util.Locale.forLanguageTag(tag)).shortWeekdays.drop(1).take(7)
+}
 
 private val LETTERS = listOf("F", "Z", "A", "M", "I")
 
@@ -166,7 +140,7 @@ private fun OmrDot(letter: String, state: Int, green: Color, greenText: Color, r
     if (onClick != null) m = m.clickable { onClick() }
     Box(m, contentAlignment = Alignment.Center) {
         if (letter.isNotEmpty()) {
-              BasicText(letter, style = TextStyle(color = fg, fontSize = 12.sp, fontWeight = FontWeight.Bold))
+            BasicText(letter, style = TextStyle(color = fg, fontSize = 12.sp, fontWeight = FontWeight.Bold))
         }
     }
 }
@@ -228,7 +202,7 @@ fun OmrCalendarPage(app: AppState) {
         Spacer(Modifier.height(12.dp))
 
         // Teen barabar khane: Day, Month, Year
-            OmrModeToggle(hijriMode, lang) { hijriMode = it }
+        OmrModeToggle(hijriMode, lang) { hijriMode = it }
         Spacer(Modifier.height(12.dp))
         if (hijriMode) OmrHijriSection(app, year, month, shownDay, { hijriMode = false }) { y, m, d -> year = y; month = m; day = d }
         if (!hijriMode) OmrDateBoxes(app, year, month, shownDay, dim, { day = it }, { month = it }, { year = it })
@@ -241,7 +215,7 @@ fun OmrCalendarPage(app: AppState) {
         Spacer(Modifier.height(12.dp))
 
         // Calendar
-         if (!hijriMode) Column(
+        if (!hijriMode) Column(
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(16.dp))
@@ -249,7 +223,7 @@ fun OmrCalendarPage(app: AppState) {
                 .border(1.dp, t.line, RoundedCornerShape(16.dp))
                 .padding(10.dp)
         ) {
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 BasicText(
                     MONTHS[lang][month - 1] + " " + year,
                     modifier = Modifier.weight(1f).padding(6.dp),
@@ -268,7 +242,7 @@ fun OmrCalendarPage(app: AppState) {
                         style = TextStyle(color = t.accent, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     )
                 }
-                        }
+            }
             Spacer(Modifier.height(6.dp))
             Row(Modifier.fillMaxWidth()) {
                 for (c in 0..6) {
@@ -286,7 +260,7 @@ fun OmrCalendarPage(app: AppState) {
                     for (c in 0..6) {
                         val d = r * 7 + c - first + 1
                         if (d in 1..dim) {
-                           val sel = d == shownDay
+                            val sel = d == shownDay
                             val isT = (year == todayY && month == todayM && d == todayD)
                             Box(
                                 Modifier
@@ -339,9 +313,9 @@ fun OmrCalendarPage(app: AppState) {
                 )
             }
             Spacer(Modifier.height(8.dp))
-           OmrStatsPick(app, ty, tm, { ty = it }, { tm = it })
+            OmrStatsPick(app, ty, tm, { ty = it }, { tm = it })
             if (false) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                 OmrStatBox(ot("year_stats", lang), Modifier.weight(1f), { year -= 1; stats = "" }, { year += 1; stats = "" }) {
+                OmrStatBox(ot("year_stats", lang), Modifier.weight(1f), { year -= 1; stats = "" }, { year += 1; stats = "" }) {
                     val p = String.format("%04d", year)
                     stats = ot("padhi", lang) + ": " + OmrData.count(p, 1) + "     " +
                             ot("nahi", lang) + ": " + OmrData.count(p, 2)
