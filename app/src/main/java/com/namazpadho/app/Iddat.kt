@@ -16,100 +16,22 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import java.util.Calendar
 
-private val ID: Map<String, List<String>> = mapOf(
-    "title" to listOf("5. Iddat (ruling)", "5. इद्दत (का हुक्म)", "5. عدت (کا حکم)", "5. العدة (الحكم)"),
-    "cat" to listOf("Woman's condition / category", "औरत की हालत / कैटेगरी", "عورت کی حالت / کیٹیگری", "حالة المرأة / الفئة"),
-    "date" to listOf("Date of death / talaq", "इंतक़ाल / तलाक़ की तारीख़", "انتقال / طلاق کی تاریخ", "تاريخ الوفاة / الطلاق"),
-    "day" to listOf("Day", "दिन", "دن", "اليوم"),
-    "month" to listOf("Month", "महीना", "مہینہ", "الشهر"),
-    "year" to listOf("Year", "साल", "سال", "السنة"),
-    "lunar" to listOf("This is a moon (Islamic) date", "ये चाँद की तारीख़ है", "یہ چاند کی تاریخ ہے", "هذا تاريخ هجري"),
-    "lunar4" to listOf(
-        "Count by the moon: 4 months 10 days from this date.",
-        "चाँद के हिसाब से गिनें: इस तारीख़ से 4 महीने 10 दिन।",
-        "چاند کے حساب سے گنیں: اس تاریخ سے 4 مہینے 10 دن۔",
-        "احسب بالهلال: أربعة أشهر وعشرة أيام من هذا التاريخ."
-    ),
-    "lunar3" to listOf(
-        "Count by the moon: 3 months from this date.",
-        "चाँद के हिसाब से गिनें: इस तारीख़ से 3 महीने।",
-        "چاند کے حساب سے گنیں: اس تاریخ سے 3 مہینے۔",
-        "احسب بالهلال: ثلاثة أشهر من هذا التاريخ."
-    ),
-    "end_on" to listOf("Iddat ends on", "इद्दत पूरी होगी", "عدت پوری ہوگی", "تنتهي العدة في"),
-    "left" to listOf("days left", "दिन बाक़ी", "دن باقی", "يوماً متبقياً"),
-    "done" to listOf("Iddat is complete", "इद्दत पूरी हो चुकी है", "عدت پوری ہو چکی ہے", "انتهت العدة"),
-    "ask" to listOf(
-        "Please ask a trusted aalim to confirm.",
-        "किसी भरोसेमंद आलिम से तस्दीक़ कर लें।",
-        "کسی معتبر عالم سے تصدیق کر لیں۔",
-        "يُرجى التأكد من عالم موثوق."
-    )
-)
+// lang: 0 English, 1 Hindi, 2 Urdu, 3 Arabic, 4 Marathi, 5 Telugu, 6 Kannada, 7 Gujarati
+// Sare anuvaad StringsMore.kt me hain (id_ se shuru hone wali chaabiyan)
 
-private fun idt(k: String, lang: Int): String = ID[k]?.getOrNull(lang) ?: k
+private fun idt(k: String, lang: Int): String = tr("id_" + k, lang)
 
-private val CATS: List<List<String>> = listOf(
-    listOf("1. Husband's death (not pregnant)", "1. शौहर का इंतक़ाल (बग़ैर हमल)", "1. شوہر کا انتقال (بغیر حمل)", "1. وفاة الزوج (غير حامل)"),
-    listOf("2. Revocable talaq (woman with haiz)", "2. तलाक़-ए-रजई (हैज़ वाली बालिग़ा)", "2. طلاقِ رجعی (حیض والی بالغہ)", "2. طلاق رجعي (بالغة تحيض)"),
-    listOf("3. Baina / Mughallaza talaq (woman with haiz)", "3. तलाक़-ए-बाइना / मुग़ल्लज़ा (हैज़ वाली)", "3. طلاقِ بائن / مغلظہ (حیض والی)", "3. طلاق بائن / مغلظة (تحيض)"),
-    listOf("4. Minor or aayisa (no haiz)", "4. नाबालिग़ा या आयिसा (जिसे हैज़ नहीं आता)", "4. نابالغہ یا آئسہ (جسے حیض نہیں آتا)", "4. صغيرة أو آيسة (لا تحيض)"),
-    listOf("5. Pregnant (talaq or death)", "5. हामिला (गर्भवती - तलाक़ या वफ़ात)", "5. حاملہ (طلاق یا وفات)", "5. حامل (طلاق أو وفاة)"),
-    listOf("6. Before consummation (talaq)", "6. ग़ैर-मदख़ूला (रुख़सती से पहले तलाक़)", "6. غیر مدخولہ (رخصتی سے پہلے طلاق)", "6. غير مدخول بها (طلاق قبل الدخول)"),
-    listOf("7. Mentally impaired (matooha / majnoona)", "7. मातूहा / मजनूना (दिमाग़ी माज़ूर)", "7. معتوہہ / مجنونہ (ذہنی معذور)", "7. معتوهة / مجنونة")
-)
+private val CATS: List<List<String>> =
+    (1..7).map { i -> (0..7).map { l -> tr("id_cat$i", l) } }
 
-private val HUKM: List<List<String>> = listOf(
-    listOf(
-        "Iddat: 4 months 10 days from the day of death. Mourning (sog) is required.",
-        "इद्दत: इंतक़ाल के दिन से 4 महीने 10 दिन। इस दौरान सोग (ज़ीनत से परहेज़) ज़रूरी है।",
-        "عدت: وفات کے دن سے 4 مہینے 10 دن۔ اس دوران سوگ (زینت سے پرہیز) ضروری ہے۔",
-        "العدة: أربعة أشهر وعشرة أيام من يوم الوفاة، ويجب الإحداد."
-    ),
-    listOf(
-        "Iddat: 3 complete haiz. The husband can take her back during iddat. The date cannot be fixed in advance.",
-        "इद्दत: पूरे 3 हैज़। इद्दत में शौहर रुजू कर सकता है। तारीख़ पहले से तय नहीं हो सकती।",
-        "عدت: پورے 3 حیض۔ عدت میں شوہر رجوع کر سکتا ہے۔ تاریخ پہلے سے طے نہیں ہو سکتی۔",
-        "العدة: ثلاث حيضات كاملة. للزوج الرجعة في العدة. لا يمكن تحديد التاريخ مسبقاً."
-    ),
-    listOf(
-        "Iddat: 3 complete haiz. No rujoo; a new nikah is needed. The date cannot be fixed in advance.",
-        "इद्दत: पूरे 3 हैज़। रुजू नहीं हो सकता, नया निकाह ज़रूरी है। तारीख़ पहले से तय नहीं हो सकती।",
-        "عدت: پورے 3 حیض۔ رجوع نہیں ہو سکتا، نیا نکاح ضروری ہے۔ تاریخ پہلے سے طے نہیں ہو سکتی۔",
-        "العدة: ثلاث حيضات كاملة. لا رجعة، ويلزم عقد جديد. لا يمكن تحديد التاريخ مسبقاً."
-    ),
-    listOf(
-        "Iddat: 3 months from the day of talaq.",
-        "इद्दत: तलाक़ के दिन से 3 महीने।",
-        "عدت: طلاق کے دن سے 3 مہینے۔",
-        "العدة: ثلاثة أشهر من يوم الطلاق."
-    ),
-    listOf(
-        "Iddat: until the child is born (or the pregnancy ends).",
-        "इद्दत: बच्चा पैदा होने तक (या हमल ख़त्म होने तक)।",
-        "عدت: بچہ پیدا ہونے تک (یا حمل ختم ہونے تک)۔",
-        "العدة: حتى وضع الحمل."
-    ),
-    listOf(
-        "No iddat if talaq was given before consummation (and no khalwat-e-sahiha). If khalwat-e-sahiha happened, iddat applies.",
-        "रुख़सती से पहले तलाक़ (और ख़लवत-ए-सहीहा नहीं हुई) तो इद्दत नहीं। ख़लवत-ए-सहीहा हो चुकी हो तो इद्दत है।",
-        "رخصتی سے پہلے طلاق (اور خلوتِ صحیحہ نہ ہوئی) تو عدت نہیں۔ خلوتِ صحیحہ ہو چکی ہو تو عدت ہے۔",
-        "لا عدة إن طُلقت قبل الدخول ولا خلوة صحيحة. فإن وقعت خلوة صحيحة وجبت العدة."
-    ),
-    listOf(
-        "The iddat depends on her condition (haiz or age).",
-        "इद्दत उसकी हालत (हैज़ या उम्र) पर है।",
-        "عدت اس کی حالت (حیض یا عمر) پر ہے۔",
-        "تتعلق العدة بحالها (الحيض أو السن)."
-    )
-)
+private val HUKM: List<List<String>> =
+    (1..7).map { i -> (0..7).map { l -> tr("id_hukm$i", l) } }
 
-private val IDM: List<List<String>> = listOf(
-    listOf("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"),
-    listOf("जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"),
-    listOf("جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون", "جولائی", "اگست", "ستمبر", "اکتوبر", "نومبر", "دسمبر"),
-    listOf("يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر")
-)
+// Mahino ke naam Android khud sahi bhasha me deta hai
+private val IDM: List<List<String>> =
+    listOf("en", "hi", "ur", "ar", "mr", "te", "kn", "gu").map { tag ->
+        java.text.DateFormatSymbols.getInstance(java.util.Locale.forLanguageTag(tag)).months.take(12)
+    }
 
 @Composable
 private fun IdBox(text: String, modifier: Modifier, onClick: () -> Unit) {
