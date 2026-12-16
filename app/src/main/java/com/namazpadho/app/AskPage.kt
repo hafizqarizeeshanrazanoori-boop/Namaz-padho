@@ -146,12 +146,13 @@ private fun loadMap(p: android.content.SharedPreferences): Map<String, String> =
 private fun fmtTime(t: Long): String =
     SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.ENGLISH).format(Date(t))
 
-    private fun aalimLink(name: String): String {
+// ---- Aalim ke page ka link ----
+private fun aalimLink(name: String): String {
     val skip = setOf("molana", "maulana", "mufti", "qari", "hafiz", "maulvi", "mr")
     val k = words(name).firstOrNull { it !in skip } ?: ""
     return "https://hafizqarizeeshanrazanoori-boop.github.io/Namaz-Aalim-/aalim.html?naam=" +
         java.net.URLEncoder.encode(k, "UTF-8")
-    }
+}
 
 // ---- Login ka token lena ----
 private suspend fun idToken(u: FirebaseUser?): String? = suspendCoroutine { cont ->
@@ -185,11 +186,12 @@ private suspend fun classify(token: String, q: String, lang: Int): Pair<Boolean,
             if (c.responseCode != 200) return@withContext null
             val s = c.inputStream.bufferedReader().use { it.readText() }
             val j = JSONObject(s)
-                 Pair(j.optBoolean("islamic", true), "")
+            Pair(j.optBoolean("islamic", true), "")
         } catch (e: Exception) {
             null
         }
     }
+
 // ---- Naya sawal aaya: Worker ko khabar (mufti sahab ko Telegram alert) ----
 private suspend fun notifyNewQ(token: String, qid: String) {
     withContext(Dispatchers.IO) {
@@ -212,6 +214,7 @@ private suspend fun notifyNewQ(token: String, qid: String) {
         }
     }
 }
+
 @Composable
 fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
     val th = LocalTheme.current
@@ -260,11 +263,11 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
         AskNotify.visible = true
         onDispose { AskNotify.visible = false }
     }
-        LaunchedEffect(Unit) {
+    LaunchedEffect(Unit) {
         com.google.firebase.messaging.FirebaseMessaging.getInstance().token.addOnSuccessListener {
             prefs.edit().putString("fcm_token", it).apply()
         }
-        }
+    }
     LaunchedEffect(Unit) {
         if (uid == null) {
             auth.signInAnonymously()
@@ -288,7 +291,7 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
                         d.getString("status") ?: "pending",
                         d.getString("answer") ?: "",
                         d.getTimestamp("createdAt", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
-                         ?.toDate()?.time ?: Long.MAX_VALUE,
+                            ?.toDate()?.time ?: Long.MAX_VALUE,
                         d.getString("reviewerName") ?: ""
                     )
                 } ?: emptyList()
@@ -334,7 +337,7 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
                 "fcmToken" to (prefs.getString("fcm_token", "") ?: ""),
                 "createdAt" to FieldValue.serverTimestamp()
             )
-                ).addOnSuccessListener {
+        ).addOnSuccessListener {
             scope.launch {
                 val tk = idToken(auth.currentUser)
                 if (tk != null) notifyNewQ(tk, ref.id)
@@ -370,7 +373,16 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
             if (r != null && !r.first) {
                 // Aam baat: AI ka jawab, admin tak nahi jayega
                 local = local.map {
-                  if (it.id == wid) it.copy(status = "auto", answer = tx(lang, "Aap yahan Islam se related masail pooch sakte hain.", "आप यहाँ इस्लाम से जुड़े मसाइल पूछ सकते हैं।", "آپ یہاں اسلام سے متعلق مسائل پوچھ سکتے ہیں۔", "يمكنك أن تسأل هنا عن المسائل المتعلقة بالإسلام.")) else it
+                    if (it.id == wid) it.copy(
+                        status = "auto",
+                        answer = tx(
+                            lang,
+                            "Aap yahan Islam se related masail pooch sakte hain.",
+                            "आप यहाँ इस्लाम से जुड़े मसाइल पूछ सकते हैं।",
+                            "آپ یہاں اسلام سے متعلق مسائل پوچھ سکتے ہیں۔",
+                            "يمكنك أن تسأل هنا عن المسائل المتعلقة بالإسلام."
+                        )
+                    ) else it
                 }
             } else {
                 // Islami masla (ya koi gadbad): admin ke paas
@@ -411,7 +423,7 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
                         Spacer(Modifier.height(8.dp))
                         val shown = q.status == "approved" || q.status == "auto"
                         val reply: AnnotatedString = when (q.status) {
-                          "approved" -> niceText(q.answer)
+                            "approved" -> niceText(q.answer)
                             "auto" -> niceText(q.answer)
                             "wait" -> AnnotatedString("…")
                             "rejected" -> AnnotatedString(
@@ -442,7 +454,7 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
                                 modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
                             )
                         }
-                                                if (q.status == "approved" && q.by.isNotBlank()) {
+                        if (q.status == "approved" && q.by.isNotBlank()) {
                             Row(Modifier.padding(top = 4.dp)) {
                                 Text(
                                     tx(lang, "Approved by: ", "अप्रूव करने वाले: ", "منظور کرنے والے: ", "تمت الموافقة من: "),
@@ -484,9 +496,9 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
             Box(Modifier.weight(1f)) {
                 if (input.isEmpty()) {
                     Text(
-                        txlang, "Type your message...", "अपना मैसेज लिखें...", "اپنا پیغام لکھیں...", "اكتب رسالتك..."),
+                        tx(lang, "Type your message...", "अपना मैसेज लिखें...", "اپنا پیغام لکھیں...", "اكتب رسالتك..."),
                         color = th.subText, fontSize = 16.sp
-                    )(
+                    )
                 }
                 BasicTextField(
                     value = input,
@@ -578,3 +590,4 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
         }
     }
 }
+          
