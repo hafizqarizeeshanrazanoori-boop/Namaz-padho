@@ -146,6 +146,13 @@ private fun loadMap(p: android.content.SharedPreferences): Map<String, String> =
 private fun fmtTime(t: Long): String =
     SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.ENGLISH).format(Date(t))
 
+    private fun aalimLink(name: String): String {
+    val skip = setOf("molana", "maulana", "mufti", "qari", "hafiz", "maulvi", "mr")
+    val k = words(name).firstOrNull { it !in skip } ?: ""
+    return "https://hafizqarizeeshanrazanoori-boop.github.io/Namaz-Aalim-/aalim.html?naam=" +
+        java.net.URLEncoder.encode(k, "UTF-8")
+    }
+
 // ---- Login ka token lena ----
 private suspend fun idToken(u: FirebaseUser?): String? = suspendCoroutine { cont ->
     if (u == null) {
@@ -404,7 +411,7 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
                         Spacer(Modifier.height(8.dp))
                         val shown = q.status == "approved" || q.status == "auto"
                         val reply: AnnotatedString = when (q.status) {
-                           "approved" -> niceText(q.answer + (if (q.by.isBlank()) "" else "\n\n" + tx(lang, "Approved by: ", "अप्रूव करने वाले: ", "منظور کرنے والے: ", "تمت الموافقة من: ") + q.by))
+                          "approved" -> niceText(q.answer)
                             "auto" -> niceText(q.answer)
                             "wait" -> AnnotatedString("…")
                             "rejected" -> AnnotatedString(
@@ -435,6 +442,26 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
                                 modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
                             )
                         }
+                                                if (q.status == "approved" && q.by.isNotBlank()) {
+                            Row(Modifier.padding(top = 4.dp)) {
+                                Text(
+                                    tx(lang, "Approved by: ", "अप्रूव करने वाले: ", "منظور کرنے والے: ", "تمت الموافقة من: "),
+                                    color = th.subText, fontSize = 15.sp
+                                )
+                                Text(
+                                    q.by,
+                                    color = th.accent, fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
+                                    modifier = Modifier.clickable {
+                                        ctx.startActivity(
+                                            Intent(Intent.ACTION_VIEW, android.net.Uri.parse(aalimLink(q.by)))
+                                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                        )
+                                    }
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -457,9 +484,9 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
             Box(Modifier.weight(1f)) {
                 if (input.isEmpty()) {
                     Text(
-                        tx(lang, "Type your message...", "अपना मैसेज लिखें...", "اپنا پیغام لکھیں...", "اكتب رسالتك..."),
+                        txlang, "Type your message...", "अपना मैसेज लिखें...", "اپنا پیغام لکھیں...", "اكتب رسالتك..."),
                         color = th.subText, fontSize = 16.sp
-                    )
+                    )(
                 }
                 BasicTextField(
                     value = input,
