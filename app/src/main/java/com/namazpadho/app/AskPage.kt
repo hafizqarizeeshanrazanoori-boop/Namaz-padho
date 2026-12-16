@@ -488,4 +488,56 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
             Box(
                 Modifier
                     .size(44.dp)
+                    .clip(CircleShape)
+                    .background(th.accent)
+                    .clickable { send() },
+                contentAlignment = Alignment.Center
+            ) { Text("➤", color = th.onAccent, fontSize = 18.sp) }
+        }
+    }
+
+    if (showHistory) {
+        val groups = (remote + local)
+            .filter { it.id !in hidden }
+            .groupBy { chatOf(it.id) }
+            .map { (cid, list) ->
+                val s = list.sortedBy { it.time }
+                Triple(cid, s.first().text, s.last().time)
+            }
+            .sortedByDescending { it.third }
+        AppDialog(
+            tr("ak_history", lang),
+            L.t("close", lang),
+            { showHistory = false }
+        ) {
+            if (groups.isEmpty()) {
+                Text(
+                    tr("ak_no_chats", lang),
+                    color = th.subText, fontSize = 15.sp
+                )
+            }
+            groups.forEach { (cid, title, tm) ->
+                Column(
+                    Modifier.fillMaxWidth()
+                        .clickable {
+                            chatId = cid
+                            prefs.edit().putString("ask_chat", cid).apply()
+                            showHistory = false
+                        }
+                        .padding(vertical = 10.dp)
+                ) {
+                    Text(
+                        (if (cid == chatId) "✓ " else "") + title.take(60),
+                        color = if (cid == chatId) th.accent else th.text,
+                        fontSize = 16.sp,
+                        maxLines = 2
+                    )
+                    if (tm < Long.MAX_VALUE / 2) {
+                        Text(fmtTime(tm), color = th.subText, fontSize = 12.sp)
+                    }
+                }
+            }
+        }
+    }
+}
     
