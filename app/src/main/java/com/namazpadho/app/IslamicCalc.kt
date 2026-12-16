@@ -18,33 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 
-private val CT: Map<String, List<String>> = mapOf(
-    "zakat" to listOf("Zakat Calculator", "ज़कात कैलकुलेटर", "زکوٰۃ کیلکولیٹر", "حاسبة الزكاة"),
-    "amount" to listOf("Amount", "कुल रक़म", "کل رقم", "المبلغ"),
-    "rate" to listOf("Rate (%)", "रेट (%)", "شرح (%)", "النسبة (%)"),
-    "ushr" to listOf("Ushr Calculator", "उश्र कैलकुलेटर", "عشر کیلکولیٹر", "حاسبة العشر"),
-    "crop" to listOf("Crop (kg)", "फ़सल (kg)", "فصل (kg)", "المحصول (كجم)"),
-    "irrig" to listOf("Irrigation", "सिंचाई का प्रकार", "آبپاشی کی قسم", "نوع الري"),
-    "rain" to listOf("Rain (10%)", "बारिश (10%)", "بارش (10%)", "مطر (10%)"),
-    "paid" to listOf("Paid water (5%)", "ख़रीदा पानी / मेहनत (5%)", "خریدا ہوا پانی / محنت (5%)", "ري بمجهود (5%)"),
-    "fitra" to listOf("Fitra Calculator", "फ़ित्रा कैलकुलेटर", "فطرہ کیلکولیٹر", "حاسبة زكاة الفطر"),
-    "persons" to listOf("Persons", "व्यक्ति", "افراد", "الأشخاص"),
-    "wheat_rate" to listOf("Wheat rate / kg", "गेहूं रेट / kg", "گندم کا ریٹ / kg", "سعر القمح / كجم"),
-    "weight" to listOf("Weight (kg)", "वज़न (kg)", "وزن (kg)", "الوزن (كجم)"),
-    "meher" to listOf("Meher Calculator", "मेहर कैलकुलेटर", "مہر کیلکولیٹر", "حاسبة المهر"),
-    "silver" to listOf("Silver (gram)", "चाँदी (ग्राम)", "چاندی (گرام)", "الفضة (غرام)"),
-    "silver_rate" to listOf("Silver rate / gram", "चाँदी रेट / ग्राम", "چاندی کا ریٹ / گرام", "سعر الفضة / غرام"),
-    "result" to listOf("Result", "नतीजा", "نتیجہ", "النتيجة"),
-    "sync" to listOf("Sync", "सिंक", "سنک", "مزامنة"),
-    "sync_no" to listOf(
-        "Online source not connected yet. You can edit the rate.",
-        "ऑनलाइन सोर्स अभी जुड़ा नहीं है। आप रेट ख़ुद बदल सकते हैं।",
-        "آن لائن ذریعہ ابھی جڑا نہیں ہے۔ آپ ریٹ خود بدل سکتے ہیں۔",
-        "المصدر عبر الإنترنت غير متصل بعد. يمكنك تعديل السعر."
-    )
-)
-
-private fun ct(k: String, lang: Int): String = CT[k]?.getOrNull(lang) ?: k
+private fun ct(k: String, lang: Int): String = tr("ic_" + k, lang)
 
 private fun num(s: String): Double = s.replace(",", ".").toDoubleOrNull() ?: 0.0
 
