@@ -336,7 +336,19 @@ fun HomeContent(app: AppState) {
                     }
                 }
             }
-                } else {
+                           Text(
+                listOf(
+                    "Pray namaz 10 minutes after the time starts",
+                    "वक़्त शुरू होने के 10 मिनट बाद नमाज़ पढ़ें",
+                    "وقت شروع ہونے کے 10 منٹ بعد نماز پڑھیں",
+                    "صلِّ بعد بدء الوقت بعشر دقائق"
+                )[lang],
+                color = th.subText,
+                fontSize = 13.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+            )
+        } else {
             for (k in 0..4) {
                 val t = otherTimes(k, rows)
                 val sTxt = t.first?.let { PrayerCalc.fmt(it) }
