@@ -51,6 +51,10 @@ class Speaker(context: Context) {
             1 -> Locale("hi", "IN")
             2 -> Locale("ur", "PK")
             3 -> Locale("ar")
+            4 -> Locale("mr", "IN")
+            5 -> Locale("te", "IN")
+            6 -> Locale("kn", "IN")
+            7 -> Locale("gu", "IN")
             else -> Locale("en", "IN")
         }
         val r = tts?.setLanguage(locale)
