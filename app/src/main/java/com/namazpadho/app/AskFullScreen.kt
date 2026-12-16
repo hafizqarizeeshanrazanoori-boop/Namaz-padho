@@ -47,7 +47,7 @@ fun AskFullScreen(app: AppState, onBack: () -> Unit) {
                 Chevron(th.text, 0, 22.dp)
             }
             Text(
-                "Ask : Related to Islam",
+                tr("ak_title", lang),
                 modifier = Modifier.weight(1f),
                 textAlign = TextAlign.Center,
                 color = th.text,
