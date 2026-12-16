@@ -64,12 +64,8 @@ object AskNotify {
         val a = app
         val lang = a?.lang ?: 0
         val name = ((a?.first ?: "") + " " + (a?.last ?: "")).trim()
-        val body = when (lang) {
-            1 -> (if (name.isEmpty()) "" else "$name, ") + "आपका जवाब आ गया है।"
-            2 -> (if (name.isEmpty()) "" else "$name، ") + "آپ کا جواب آ گیا ہے۔"
-            3 -> (if (name.isEmpty()) "" else "$name، ") + "وصل جوابك."
-            else -> (if (name.isEmpty()) "" else "$name, ") + "your answer has arrived."
-        }
+        val comma = if (lang == 2 || lang == 3) "، " else ", "
+        val body = (if (name.isEmpty()) "" else name + comma) + tr("ak_answer_arrived", lang)
         val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= 26) {
             nm.createNotificationChannel(
