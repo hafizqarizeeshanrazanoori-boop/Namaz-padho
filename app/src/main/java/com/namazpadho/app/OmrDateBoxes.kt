@@ -18,18 +18,13 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 
 private val ODBT: Map<String, List<String>> = mapOf(
-    "day" to listOf("Day", "दिन", "دن", "اليوم"),
-    "month" to listOf("Month", "महीना", "مہینہ", "الشهر"),
-    "year" to listOf("Year", "साल", "سال", "السنة")
-)
+    
 
-private fun odb(k: String, lang: Int): String = ODBT[k]?.getOrNull(lang) ?: k
+private fun odb(k: String, lang: Int): String = tr("id_" + k, lang)
 
-private val ODBM: List<List<String>> = listOf(
-    listOf("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"),
-    listOf("जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"),
-    listOf("جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون", "جولائی", "اگست", "ستمبر", "اکتوبر", "نومبر", "دسمبر"),
-    listOf("يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر")
+private val ODBM: List<List<String>> = listOf("en", "hi", "ur", "ar", "mr", "te", "kn", "gu").map { tag -> java.text.DateFormatSymbols.getInstance(java.util.Locale.forLanguageTag(tag)).months.take(12) }
+private val ODBM_OLD: List<List<String>> = listOf(
+    
 )
 
 @Composable
