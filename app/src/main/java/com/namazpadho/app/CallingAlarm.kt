@@ -46,9 +46,8 @@ object TutState {
     var thumb: android.graphics.Bitmap? = null
 }
 
-// lang: 0 English, 1 Hindi, 2 Urdu, 3 Arabic
-private fun tx(lang: Int, en: String, hi: String, ur: String, ar: String): String =
-    listOf(en, hi, ur, ar)[lang]
+// lang: 0 English, 1 Hindi, 2 Urdu, 3 Arabic, 4 Marathi, 5 Telugu, 6 Kannada, 7 Gujarati
+// Sare anuvaad StringsMore.kt me hain (ca_ se shuru hone wali chaabiyan)
 
 private fun alarmIcon(task: String): String {
     val t = task.lowercase()
@@ -67,16 +66,13 @@ private fun timeText(h: Int, m: Int): String {
 }
 
 private fun daysText(days: List<Int>, lang: Int): String {
-    if (days.isEmpty()) return tx(lang, "Once", "एक बार", "ایک بار", "مرة واحدة")
-    if (days.size == 7) return tx(lang, "Every day", "हर दिन", "ہر روز", "كل يوم")
-    val n = listOf(
-        listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"),
-        listOf("रवि", "सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि"),
-        listOf("اتوار", "پیر", "منگل", "بدھ", "جمعرات", "جمعہ", "ہفتہ"),
-        listOf("الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت")
-    )[lang]
-    val sep = if (lang >= 2) "، " else ", "
-    return days.sorted().joinToString(sep) { n[it - 1] }
+    if (days.isEmpty()) return tr("ca_once", lang)
+    if (days.size == 7) return tr("ca_everyday", lang)
+    // hafte ke din Android khud sahi bhasha me deta hai (1 = Sunday)
+    val tag = listOf("en", "hi", "ur", "ar", "mr", "te", "kn", "gu")[lang]
+    val n = java.text.DateFormatSymbols.getInstance(java.util.Locale.forLanguageTag(tag)).shortWeekdays
+    val sep = if (lang == 2 || lang == 3) "، " else ", "
+    return days.sorted().joinToString(sep) { n[it] }
 }
 
 private fun nextText(a: AlarmItem, lang: Int): String {
@@ -88,9 +84,9 @@ private fun nextText(a: AlarmItem, lang: Int): String {
     today.set(java.util.Calendar.MILLISECOND, 0)
     val d = (t - today.timeInMillis) / 86_400_000L
     return when (d) {
-        0L -> tx(lang, "today", "आज", "آج", "اليوم")
-        1L -> tx(lang, "tomorrow", "कल", "کل", "غدًا")
-        else -> tx(lang, "in $d days", "$d दिन बाद", "$d دن بعد", "بعد $d أيام")
+        0L -> tr("ca_today", lang)
+        1L -> tr("ca_tomorrow", lang)
+        else -> tr("ca_in_days", lang).format(d)
     }
 }
 
@@ -101,10 +97,10 @@ fun timeLeftText(minsIn: Int, lang: Int): String {
     val h = (mins % 1440) / 60
     val m = mins % 60
     val parts = ArrayList<String>()
-    if (d > 0) parts.add("$d " + tx(lang, if (d == 1) "day" else "days", "दिन", "دن", "يوم"))
-    if (h > 0) parts.add("$h " + tx(lang, if (h == 1) "hour" else "hours", "घंटे", "گھنٹے", "ساعة"))
+    if (d > 0) parts.add("$d " + tr(if (d == 1) "ca_day" else "ca_days", lang))
+    if (h > 0) parts.add("$h " + tr(if (h == 1) "ca_hour" else "ca_hours", lang))
     if (m > 0 || parts.isEmpty()) {
-        parts.add("$m " + tx(lang, if (m == 1) "minute" else "minutes", "मिनट", "منٹ", "دقيقة"))
+        parts.add("$m " + tr(if (m == 1) "ca_minute" else "ca_minutes", lang))
     }
     return parts.joinToString(if (lang == 3) " و" else " ")
 }
@@ -122,16 +118,10 @@ private fun nextAlarmLine(
         val s = AlarmPlanner.pendingSnooze(ctx, a.id)
         if (s > 0L) best = minOf(best, s)
     }
-    if (best == Long.MAX_VALUE) return tx(
-        lang, "No alarm is on", "कोई अलार्म चालू नहीं है",
-        "کوئی الارم آن نہیں ہے", "لا يوجد منبه مفعّل"
-    )
+    if (best == Long.MAX_VALUE) return tr("ca_none", lang)
     val mins = ((best - now + 59999L) / 60000L).toInt().coerceAtLeast(0)
     val time = timeLeftText(mins, lang)
-    return tx(
-        lang, "Next alarm in $time", "अगला अलार्म $time में",
-        "اگلا الارم $time میں", "المنبه التالي بعد $time"
-    )
+    return tr("ca_next_in", lang).format(time)
 }
 
 @Composable
@@ -170,7 +160,7 @@ fun CallingAlarmPage(app: AppState) {
                 if (crash != null) {
                     Text(crash!!.take(1200), color = th.accent, fontSize = 10.sp)
                     Text(
-                        tx(lang, "Clear error", "एरर हटाएँ", "ایرر ہٹائیں", "مسح الخطأ"),
+                        tr("ca_clear_err", lang),
                         color = th.text,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
@@ -337,9 +327,9 @@ fun CallingAlarmPage(app: AppState) {
                                 fontWeight = FontWeight.Bold
                             )
                             val status = if (a.enabled) {
-                                tx(lang, "Next: ", "अगला: ", "اگلا: ", "التالي: ") + nextText(a, lang)
+                                tr("ca_next", lang) + nextText(a, lang)
                             } else {
-                                tx(lang, "Off", "बंद", "بند", "متوقف")
+                                tr("ca_off", lang)
                             }
                             Text(
                                 daysText(a.days, lang) + " | " + a.task + " | " + status,
@@ -383,27 +373,14 @@ fun CallingAlarmPage(app: AppState) {
                             list = AlarmStore.load(ctx)
                             android.widget.Toast.makeText(
                                 ctx,
-                                tx(
-                                    lang, "First alarm set for 1 minute from now",
-                                    "पहला अलार्म 1 मिनट बाद का लग गया",
-                                    "پہلا الارم 1 منٹ بعد کا لگ گیا",
-                                    "تم ضبط المنبه الأول بعد دقيقة"
-                                ),
+                                tr("ca_toast", lang),
                                 android.widget.Toast.LENGTH_LONG
                             ).show()
                         }
                         .padding(14.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        tx(
-                            lang, "Test 1: first alarm in 1 minute",
-                            "टेस्ट 1: पहला अलार्म 1 मिनट बाद",
-                            "ٹیسٹ 1: پہلا الارم 1 منٹ بعد",
-                            "اختبار 1: المنبه الأول بعد دقيقة"
-                        ),
-                        color = th.accent
-                    )
+                    Text(tr("ca_test1", lang), color = th.accent)
                 }
                 Spacer(Modifier.height(100.dp))
             }
@@ -430,7 +407,7 @@ fun CallingAlarmPage(app: AppState) {
 @Composable
 private fun PlayButton() {
     Box(
-      Modifier.size(72.dp),
+        Modifier.size(72.dp),
         contentAlignment = Alignment.Center
     ) {
         androidx.compose.foundation.Canvas(Modifier.size(28.dp)) {
