@@ -20,27 +20,16 @@ import androidx.compose.ui.window.Dialog
 import android.icu.util.Calendar as IC
 import java.util.Calendar as JC
 
-private val OHT: Map<String, List<String>> = mapOf(
-    "english" to listOf("English", "English", "English", "English"),
-    "hijri" to listOf("Urdu / Hijri", "उर्दू / हिजरी", "اردو / ہجری", "أردو / هجري"),
-    "day" to listOf("Day", "दिन", "دن", "اليوم"),
-    "month" to listOf("Month", "महीना", "مہینہ", "الشهر"),
-    "year" to listOf("Year", "साल", "سال", "السنة")
-)
-
-private fun oh(k: String, lang: Int): String = OHT[k]?.getOrNull(lang) ?: k
+private fun oh(k: String, lang: Int): String = when (k) {
+    "english" -> "English"
+    "hijri" -> tr("oh_hijri", lang)
+    else -> tr("id_$k", lang)
+}
 
 private val OHM = listOf(
     "محرم", "صفر", "ربیع الاول", "ربیع الثانی",
     "جمادی الاول", "جمادی الثانی", "رجب", "شعبان",
     "رمضان", "شوال", "ذوالقعدہ", "ذوالحجہ"
-)
-
-private val OHW: List<List<String>> = listOf(
-    listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"),
-    listOf("रवि", "सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि"),
-    listOf("اتوار", "پیر", "منگل", "بدھ", "جمعرات", "جمعہ", "ہفتہ"),
-    listOf("أحد", "إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت")
 )
 
 private fun ud(n: Int): String {
@@ -194,9 +183,9 @@ fun OmrHijriSection(app: AppState, selY: Int, selM: Int, selD: Int, onEnglish: (
 
     // Teen barabar khane: Day, Month, Year
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-      OhPickBox(if ((pk and 1) != 0) ud(sel[2]) else oh("day", lang), Modifier.weight(1f)) { dlg = 1 }
-      OhPickBox(if ((pk and 2) != 0) OHM[hm - 1] else oh("month", lang), Modifier.weight(1f)) { dlg = 2 }
-      OhPickBox(if ((pk and 4) != 0) ud(hy) else oh("year", lang), Modifier.weight(1f)) { dlg = 3 }
+        OhPickBox(if ((pk and 1) != 0) ud(sel[2]) else oh("day", lang), Modifier.weight(1f)) { dlg = 1 }
+        OhPickBox(if ((pk and 2) != 0) OHM[hm - 1] else oh("month", lang), Modifier.weight(1f)) { dlg = 2 }
+        OhPickBox(if ((pk and 4) != 0) ud(hy) else oh("year", lang), Modifier.weight(1f)) { dlg = 3 }
     }
 
     Spacer(Modifier.height(12.dp))
@@ -209,7 +198,7 @@ fun OmrHijriSection(app: AppState, selY: Int, selM: Int, selD: Int, onEnglish: (
             .border(1.dp, t.line, RoundedCornerShape(16.dp))
             .padding(10.dp)
     ) {
-                CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
+        CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 val match = JC.getInstance().apply { clear(); set(selY, selM - 1, selD, 12, 0) }.time
                 Box(
@@ -230,13 +219,13 @@ fun OmrHijriSection(app: AppState, selY: Int, selM: Int, selD: Int, onEnglish: (
                     style = TextStyle(color = t.text, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = androidx.compose.ui.text.style.TextAlign.Right)
                 )
             }
-                }
+        }
         Spacer(Modifier.height(6.dp))
         Row(Modifier.fillMaxWidth()) {
             for (c in 0..6) {
                 Box(Modifier.weight(1f).padding(2.dp), contentAlignment = Alignment.Center) {
                     BasicText(
-                        OHW[lang][c],
+                        tr("oh_w$c", lang),
                         style = TextStyle(color = t.subText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     )
                 }
@@ -286,7 +275,7 @@ fun OmrHijriSection(app: AppState, selY: Int, selM: Int, selD: Int, onEnglish: (
             oh("day", lang),
             (1..dim).map { ud(it) },
             { i ->
-              val g = gFromH(hy, hm, i + 1, adj)
+                val g = gFromH(hy, hm, i + 1, adj)
                 pk = pk or 1
                 dlg = 0
                 onPick(g[0], g[1], g[2])
