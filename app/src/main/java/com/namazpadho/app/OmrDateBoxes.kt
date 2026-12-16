@@ -17,15 +17,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 
-private val ODBT: Map<String, List<String>> = mapOf(
-    
-
 private fun odb(k: String, lang: Int): String = tr("id_" + k, lang)
 
 private val ODBM: List<List<String>> = listOf("en", "hi", "ur", "ar", "mr", "te", "kn", "gu").map { tag -> java.text.DateFormatSymbols.getInstance(java.util.Locale.forLanguageTag(tag)).months.take(12) }
-private val ODBM_OLD: List<List<String>> = listOf(
-    
-)
 
 @Composable
 private fun OdbChev(color: Color) {
