@@ -12,7 +12,7 @@ import androidx.core.app.NotificationCompat
 
 object NotifSched {
     const val CH = "namaz_times"
-    const val CH_AZAN = "namaz_azan"
+    const val CH_AZAN = "namaz_azan2"
     const val ACT_ALARM = "com.namazpadho.app.ALARM"
     const val ACT_ANS = "com.namazpadho.app.ANS"
     private const val FLAGS = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -23,14 +23,8 @@ object NotifSched {
             nm.createNotificationChannel(
                 NotificationChannel(CH, "Namaz", NotificationManager.IMPORTANCE_HIGH)
             )
-            val ac = NotificationChannel(CH_AZAN, "Azan", NotificationManager.IMPORTANCE_HIGH)
-            ac.setSound(
-                android.net.Uri.parse("android.resource://" + c.packageName + "/" + R.raw.azan),
-                android.media.AudioAttributes.Builder()
-                    .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
-                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .build()
-            )
+            val ac = NotificationChannel(CH_AZAN, "Azan", NotificationManager.IMPORTANCE_LOW)
+            ac.setSound(null, null)
             nm.createNotificationChannel(ac)
         }
     }
@@ -71,7 +65,11 @@ object NotifSched {
     // type: 0 waqt ka message, 1 aur 2 Han/Na sawal, 3 azan
     fun show(c: Context, id: Int, type: Int, index: Int, dk: String, title: String, body: String) {
         ensureChannel(c)
-        val b = NotificationCompat.Builder(c, if (type == 3) CH_AZAN else CH)
+        if (type == 3) {
+            AzanService.start(c, title, body)
+            return
+        }
+        val b = NotificationCompat.Builder(c, CH)
             .setSmallIcon(R.drawable.namaz_logo)
             .setLargeIcon(android.graphics.BitmapFactory.decodeResource(c.resources, R.drawable.namaz_logo))
             .setContentTitle(title)
