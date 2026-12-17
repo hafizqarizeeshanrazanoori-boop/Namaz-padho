@@ -54,7 +54,11 @@
             android:name=".CallRingService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
-                <service
+        <service
+            android:name=".AzanService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+        <service
             android:name=".AskPush"
             android:exported="false">
             <intent-filter>
