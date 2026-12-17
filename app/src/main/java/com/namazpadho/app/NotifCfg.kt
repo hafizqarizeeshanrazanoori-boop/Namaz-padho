@@ -6,6 +6,7 @@ object NotifCfg {
     var lang = 0
     var name = ""
     var city = "New Delhi"
+    var address = ""
     var adj = -1
 
     // Khatam hone se pehle kitne minute, aur khatam hone ke baad kitne minute
@@ -35,6 +36,7 @@ object NotifCfg {
             .putInt("lang", app.lang)
             .putString("name", (app.first + " " + app.last).trim())
             .putString("city", app.city)
+            .putString("address", app.address)
             .putString("lat", PrayerCalc.lat.toString())
             .putString("lon", PrayerCalc.lon.toString())
             .putBoolean("hanafi", app.hanafi)
@@ -65,6 +67,7 @@ object NotifCfg {
         lang = s.getInt("lang", 0)
         name = s.getString("name", "") ?: ""
         city = s.getString("city", "New Delhi") ?: "New Delhi"
+        address = s.getString("address", "") ?: ""
         adj = s.getInt("adj", -1)
         PrayerCalc.lat = (s.getString("lat", null) ?: "28.6139").toDouble()
         PrayerCalc.lon = (s.getString("lon", null) ?: "77.2090").toDouble()
