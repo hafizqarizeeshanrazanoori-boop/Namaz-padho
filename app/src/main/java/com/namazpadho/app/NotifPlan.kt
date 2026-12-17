@@ -33,10 +33,10 @@ object NotifPlan {
         val l = ArrayList<String>()
         val o = OUT_OF[b]
         val s = START_OF[b]
-        if (o >= 0 && NotifCfg.onEnd && NotifCfg.pray[o]) {
+        if (o >= 0 && NotifCfg.onEnd) {
             l.add(tr("np_out", lang).format(name(o, lang)))
         }
-        if (s >= 0 && NotifCfg.onStart && NotifCfg.pray[s]) {
+        if (s >= 0 && NotifCfg.onStart) {
             l.add(tr("np_start", lang).format(name(s, lang), PrayerCalc.fmt(rows[s].start)))
         }
         if (b == 1 && NotifCfg.onDate) {
@@ -65,11 +65,10 @@ object NotifPlan {
                 }
             }
             for (i in 0..4) {
-                if (!NotifCfg.pray[i]) continue
-                if (NotifCfg.onAzan) {
+                if (NotifCfg.pray[i]) {
                     out.add(
                         NotifEvent(
-                            rows[i].start.time + (if (i == 3) 0L else 10 * 60000L), 3, i, dk,
+                            rows[i].start.time + NotifCfg.azanMin * 60000L, 3, i, dk,
                             name(i, lang), tr("np_azan", lang)
                         )
                     )
