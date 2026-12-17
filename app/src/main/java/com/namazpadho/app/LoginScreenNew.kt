@@ -61,15 +61,6 @@ object NameCheck {
     }
 }
 
-private val WRONG = listOf(
-    "Please write a correct name",
-    "कृपया सही नाम लिखें",
-    "براہ کرم صحیح نام لکھیں",
-    "يرجى كتابة اسم صحيح"
-)
-private val HINT1 = listOf("Mr", "मिस्टर", "مسٹر", "السيد")
-private val HINT2 = listOf("Saifi", "सैफ़ी", "سیفی", "سيفي")
-
 @Composable
 private fun NameBox(label: String, hint: String, value: String, wrong: String, onChange: (String) -> Unit) {
     val th = LocalTheme.current
@@ -150,9 +141,9 @@ fun LoginScreenNew(app: AppState) {
             Spacer(Modifier.height(28.dp))
 
             Column(Modifier.fillMaxWidth()) {
-                NameBox(L.t("first_name", lang), HINT1[lang], first, WRONG[lang]) { first = it }
+                NameBox(L.t("first_name", lang), tr("lg_hint1", lang), first, tr("lg_wrong", lang)) { first = it }
                 Spacer(Modifier.height(14.dp))
-                NameBox(L.t("last_name", lang), HINT2[lang], last, WRONG[lang]) { last = it }
+                NameBox(L.t("last_name", lang), tr("lg_hint2", lang), last, tr("lg_wrong", lang)) { last = it }
             }
 
             Spacer(Modifier.height(14.dp))
