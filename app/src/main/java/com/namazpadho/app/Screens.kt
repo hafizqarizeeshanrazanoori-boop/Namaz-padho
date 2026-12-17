@@ -427,7 +427,10 @@ fun HomeScreen(app: AppState) {
                     DlgRow(
                         (if (i == lang) "✓ " else "    ") + n,
                         if (i == lang) th.accent else th.subText
-                    ) { app.chooseLang(i) }
+                                        ) {
+                        app.chooseLang(i)
+                        langOpen = false
+                    }
                 }
             }
             DlgRow("🔗  " + followLabel, th.text) { dlg = 7 }
@@ -437,7 +440,7 @@ fun HomeScreen(app: AppState) {
             }
         }
         2 -> AppDialog(L.t("theme", lang), close, { dlg = 0 }) {
-            val names = listOf(L.t("theme_auto", lang)) + Themes.all.map { it.name }
+               val names = listOf(L.t("theme_auto", lang)) + listOf("th_green", "th_golden", "th_sunset", "th_light", "th_night", "th_pastel").map { tr(it, lang) }
             names.forEachIndexed { j, n ->
                 val on = app.themeMode == j - 1
                 DlgRow((if (on) "✓ " else "") + n, if (on) th.accent else th.text) {
