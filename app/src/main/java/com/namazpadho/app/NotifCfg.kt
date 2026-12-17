@@ -11,6 +11,7 @@ object NotifCfg {
     // Khatam hone se pehle kitne minute, aur khatam hone ke baad kitne minute
     var preMin = 10
     var postMin = 1
+    var azanMin = 10
 
     var onStart = true
     var onEnd = true
@@ -55,6 +56,10 @@ object NotifCfg {
         onAzan = s.getBoolean("onAzan", true)
         for (i in 0..4) pray[i] = s.getBoolean("p" + i, true)
     }
+        fun setAzanMin(c: Context, v: Int) {
+        azanMin = v
+        p(c).edit().putInt("azanMin", v).apply()
+        }
 
     // Poori settings, jab app band ho aur alarm chale
     fun load(c: Context) {
@@ -105,6 +110,11 @@ object NotifCfg {
         onPost = v
         p(c).edit().putBoolean("onPost", v).apply()
     }
+    
+    fun setAzanMin(c: Context, v: Int) {
+        azanMin = v
+        p(c).edit().putInt("azanMin", v).apply()
+        }
 
         fun setOnAzan(c: Context, v: Boolean) {
         onAzan = v
