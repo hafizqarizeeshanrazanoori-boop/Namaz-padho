@@ -1,5 +1,6 @@
 package com.namazpadho.app
 
+import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,13 +16,20 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private class Tx(val key: String, val arg: String = "") {
+private class Tx(
+    val key: String,
+    val arg: String = "",
+    val nameKey: String = "",
+    val link: String = ""
+) {
     fun at(l: Int) = if (key.isEmpty()) arg else tr(key, l).replace("%s", arg)
     fun all() = (0..7).map { at(it) }
 }
@@ -34,6 +42,9 @@ private val choose = Tx("cb_choose")
 private val backTx = Tx("cb_back")
 private val hint = Tx("cb_hint")
 private val notFound = Tx("cb_not_found")
+private val linkZ = Tx("cb_tap_link", nameKey = "cb_zeeshan", link = aalimLink("zeeshan"))
+private val linkS = Tx("cb_tap_link", nameKey = "cb_n_saifi", link = aalimLink("zeeshan"))
+private val linkA = Tx("cb_tap_link", nameKey = "cb_arif")
 
 private fun welcome(n: String) = Tx("cb_welcome", n)
 
@@ -50,14 +61,18 @@ private val topics = listOf(
         op("cb_zakat"), op("cb_ushr"), op("cb_fitra"), op("cb_meher"), op("cb_iddat")
     )),
     Topic(Tx("cb_ask"), choose, listOf(op("cb_askq"), op("cb_how"), op("cb_notif"))),
-    Topic(Tx("cb_ulama"), Tx("cb_ulama_a"), listOf(op("cb_zeeshan", "coming_soon"), op("cb_arif", "coming_soon"))),
-    Topic(Tx("cb_saifi"), soon, emptyList())
+    Topic(Tx("cb_ulama"), Tx("cb_ulama_a"), listOf(
+        Opt(Tx("cb_zeeshan"), linkZ),
+        Opt(Tx("cb_arif"), linkA)
+    )),
+    Topic(Tx("cb_saifi"), linkS, emptyList())
 )
 
 @Composable
 fun ChatBotScreen(app: AppState, onBack: () -> Unit) {
     val th = LocalTheme.current
     val lang = app.lang
+    val ctx = LocalContext.current
     val focus = LocalFocusManager.current
     val fullName = (app.first + " " + app.last).trim()
     val msgs = remember { mutableStateListOf(false to welcome(fullName)) }
@@ -76,7 +91,7 @@ fun ChatBotScreen(app: AppState, onBack: () -> Unit) {
     fun pickTopic(i: Int) {
         msgs.add(true to topics[i].title)
         if (topics[i].opts.isEmpty()) {
-            msgs.add(false to soon)
+            msgs.add(false to topics[i].intro)
             cur = -1
         } else openTopic(i)
     }
@@ -95,7 +110,7 @@ fun ChatBotScreen(app: AppState, onBack: () -> Unit) {
             val ti = topics.indexOfFirst { t -> t.title.all().any { it.lowercase().contains(s) } }
             if (ti >= 0) {
                 if (topics[ti].opts.isEmpty()) {
-                    msgs.add(false to soon)
+                    msgs.add(false to topics[ti].intro)
                     cur = -1
                 } else openTopic(ti)
                 return
@@ -155,6 +170,8 @@ fun ChatBotScreen(app: AppState, onBack: () -> Unit) {
             items(msgs.size) { k ->
                 val m = msgs[k]
                 val t = m.second.at(lang)
+                val lk = m.second.link
+                val nk = m.second.nameKey
                 if (m.first) {
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
                         Text(
@@ -163,6 +180,24 @@ fun ChatBotScreen(app: AppState, onBack: () -> Unit) {
                                 .clip(RoundedCornerShape(20.dp))
                                 .background(th.accent)
                                 .padding(horizontal = 16.dp, vertical = 10.dp)
+                        )
+                    }
+                } else if (nk.isNotEmpty()) {
+                    Column(Modifier.fillMaxWidth()) {
+                        Text(t, color = th.text, fontSize = 16.sp)
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            tr(nk, lang), color = th.accent, fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            textDecoration = TextDecoration.Underline,
+                            modifier = Modifier.clickable(enabled = lk.isNotEmpty()) {
+                                runCatching {
+                                    ctx.startActivity(
+                                        Intent(Intent.ACTION_VIEW, android.net.Uri.parse(lk))
+                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    )
+                                }
+                            }
                         )
                     }
                 } else {
