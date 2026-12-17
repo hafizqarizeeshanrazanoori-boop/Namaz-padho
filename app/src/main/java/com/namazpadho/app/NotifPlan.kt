@@ -45,7 +45,7 @@ object NotifPlan {
             l.add(tr("np_urdu", lang).format(Hijri.urdu(d, NotifCfg.adj)))
         }
         if (l.isEmpty()) return ""
-        l.add(tr("np_loc", lang).format(NotifCfg.city))
+        l.add(tr("np_loc", lang).format(if (NotifCfg.address.isNotBlank()) NotifCfg.address else NotifCfg.city))
         return l.joinToString("\n")
     }
 
