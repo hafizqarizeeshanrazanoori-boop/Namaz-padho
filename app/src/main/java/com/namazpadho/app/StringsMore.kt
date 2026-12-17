@@ -171,4 +171,6 @@ object More {
 }
 
 fun tr(key: String, lang: Int): String =
-    More.data[key]?.getOrNull(lang) ?: L.t(key, lang)
+    More.data[key]?.getOrNull(lang)
+        ?: More2.data[key]?.getOrNull(lang)
+        ?: L.t(key, lang)
