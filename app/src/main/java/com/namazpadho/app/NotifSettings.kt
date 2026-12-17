@@ -27,6 +27,7 @@ private val NSN_KEYS = listOf("fajr", "zohr", "asr", "maghrib", "isha")
 
 private val PRE_LIST = listOf(5, 10, 15, 20, 30, 45, 60)
 private val POST_LIST = listOf(1, 2, 5, 10, 15, 20, 30)
+private val AZAN_LIST = listOf(5, 10, 15)
 
 private fun nsStep(list: List<Int>, cur: Int, d: Int): Int {
     var i = list.indexOf(cur)
@@ -120,7 +121,7 @@ fun NotifSettingsDialog(app: AppState, onClose: () -> Unit) {
     var dOn by remember { mutableStateOf(true) }
     var preOn by remember { mutableStateOf(true) }
     var postOn by remember { mutableStateOf(true) }
-    var aOn by remember { mutableStateOf(true) }
+    var azanMin by remember { mutableStateOf(10) }
     var pre by remember { mutableStateOf(10) }
     var post by remember { mutableStateOf(1) }
     val pr = remember { mutableStateListOf(true, true, true, true, true) }
@@ -132,7 +133,7 @@ fun NotifSettingsDialog(app: AppState, onClose: () -> Unit) {
         dOn = NotifCfg.onDate
         preOn = NotifCfg.onPre
         postOn = NotifCfg.onPost
-        aOn = NotifCfg.onAzan
+        azanMin = NotifCfg.azanMin
         pre = NotifCfg.preMin
         post = NotifCfg.postMin
         for (i in 0..4) pr[i] = NotifCfg.pray[i]
@@ -177,11 +178,17 @@ fun NotifSettingsDialog(app: AppState, onClose: () -> Unit) {
                 Box(Modifier.fillMaxWidth().height(1.dp).background(t.line))
                 Spacer(Modifier.height(6.dp))
 
-                NsRow(ns("azan", lang), aOn) {
-                    aOn = !aOn
-                    NotifCfg.setOnAzan(ctx, aOn)
-                    apply()
-                }
+                BasicText(
+                    ns("azan", lang),
+                    modifier = Modifier.padding(vertical = 8.dp),
+                    style = TextStyle(color = t.text, fontSize = 15.sp)
+                )
+                NsStepper(
+                    azanMin, ns("min", lang),
+                    { azanMin = nsStep(AZAN_LIST, azanMin, -1); NotifCfg.setAzanMin(ctx, azanMin); apply() },
+                    { azanMin = nsStep(AZAN_LIST, azanMin, 1); NotifCfg.setAzanMin(ctx, azanMin); apply() }
+                )
+
                 NsRow(ns("pre", lang), preOn) {
                     preOn = !preOn
                     NotifCfg.setOnPre(ctx, preOn)
