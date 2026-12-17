@@ -56,32 +56,13 @@ import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.delay
 
-// lang: 0 English, 1 Hindi, 2 Urdu, 3 Arabic, 4 Marathi, 5 Telugu, 6 Kannada, 7 Gujarati
-fun speakText(lang: Int, name: String, s: String, e: String): String = when (lang) {
-    1 -> "आज $name का वक़्त $s से $e तक है"
-    2 -> "آج $name کا وقت $s سے $e تک ہے"
-    3 -> "وقت $name اليوم من $s إلى $e"
-    4 -> "आज $name ची वेळ $s ते $e पर्यंत आहे"
-    5 -> "ఈ రోజు $name సమయం $s నుండి $e వరకు ఉంది"
-    6 -> "ಇಂದು $name ಸಮಯ $s ರಿಂದ $e ವರೆಗೆ ಇದೆ"
-    7 -> "આજે $name નો સમય $s થી $e સુધી છે"
-    else -> "Today's $name time is from $s to $e"
-}
+fun speakText(lang: Int, name: String, s: String, e: String): String =
+    tr("hm_speak", lang).replace("{n}", name).replace("{s}", s).replace("{e}", e)
 
 // Other Times mein jahan shuru ya khatam ka ek hi waqt hota hai
 fun otherSpeak(lang: Int, name: String, s: String?, e: String?): String {
     if (s != null && e != null) return speakText(lang, name, s, e)
-    val t = e ?: s ?: ""
-    return when (lang) {
-        1 -> "आज $name का वक़्त $t है"
-        2 -> "آج $name کا وقت $t ہے"
-        3 -> "وقت $name اليوم $t"
-        4 -> "आज $name ची वेळ $t आहे"
-        5 -> "ఈ రోజు $name సమయం $t"
-        6 -> "ಇಂದು $name ಸಮಯ $t ಇದೆ"
-        7 -> "આજે $name નો સમય $t છે"
-        else -> "Today's $name time is $t"
-    }
+    return tr("hm_speak_one", lang).replace("{n}", name).replace("{s}", e ?: s ?: "")
 }
 
 // k: 0 Sehri, 1 Ishraq, 2 Chasht, 3 Zawal, 4 Iftari
@@ -153,32 +134,11 @@ fun HomeContent(app: AppState) {
     val startC = if (dark) Color(0xFF5BE3A0) else Color(0xFF168A57)
     val endC = if (dark) Color(0xFFFFB259) else Color(0xFFD9730D)
 
-    val farzLabel = listOf(
-        "Farz Times", "फ़र्ज़ वक़्त", "فرض اوقات", "أوقات الفرض",
-        "फर्ज वेळा", "ఫర్జ్ సమయాలు", "ಫರ್ಝ್ ಸಮಯಗಳು", "ફરજ સમય"
-    )[lang]
-    val otherLabel = listOf(
-        "Other Times", "अन्य वक़्त", "دیگر اوقات", "أوقات أخرى",
-        "इतर वेळा", "ఇతర సమయాలు", "ಇತರ ಸಮಯಗಳು", "અન્ય સમય"
-    )[lang]
-    val footerLine = listOf(
-        "Pray namaz 10 minutes after the time starts",
-        "वक़्त शुरू होने के 10 मिनट बाद नमाज़ पढ़ें",
-        "وقت شروع ہونے کے 10 منٹ بعد نماز پڑھیں",
-        "صلِّ بعد بدء الوقت بعشر دقائق",
-        "वेळ सुरू झाल्यानंतर 10 मिनिटांनी नमाज पढा",
-        "సమయం ప్రారంభమైన 10 నిమిషాల తర్వాత నమాజ్ చదవండి",
-        "ಸಮಯ ಆರಂಭವಾದ 10 ನಿಮಿಷಗಳ ನಂತರ ನಮಾಜ್ ಓದಿ",
-        "સમય શરૂ થયાના 10 મિનિટ પછી નમાઝ પઢો"
-    )[lang]
+    val farzLabel = tr("hm_farz", lang)
+    val otherLabel = tr("hm_other", lang)
+    val footerLine = tr("hm_footer", lang)
     val oEmoji = listOf("🌌", "🌄", "🌞", "🕛", "🌆")
-    val oNames = listOf(
-        listOf("Sehri", "सहरी", "سحری", "السحور", "सहरी", "సహరీ", "ಸಹರಿ", "સહરી"),
-        listOf("Ishraq", "इशराक़", "اشراق", "الإشراق", "इशराक", "ఇష్రాక్", "ಇಶ್ರಾಕ್", "ઇશરાક"),
-        listOf("Chasht", "चाश्त", "چاشت", "الضحى", "चाश्त", "చాష్త్", "ಚಾಶ್ತ್", "ચાશ્ત"),
-        listOf("Zawal", "ज़वाल", "زوال", "الزوال", "जवाल", "జవాల్", "ಝವಾಲ್", "ઝવાલ"),
-        listOf("Iftari", "इफ़्तारी", "افطاری", "الإفطار", "इफ्तारी", "ఇఫ్తారీ", "ಇಫ್ತಾರಿ", "ઇફ્તારી")
-    )
+    val oNames = (0..4).map { tr("hm_o$it", lang) }
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)
@@ -386,7 +346,7 @@ fun HomeContent(app: AppState) {
                 ) {
                     Text(oEmoji[k], fontSize = 20.sp, modifier = Modifier.width(30.dp))
                     Text(
-                        oNames[k][lang], color = fg, fontSize = 16.sp,
+                        oNames[k], color = fg, fontSize = 16.sp,
                         fontWeight = FontWeight.Bold, modifier = Modifier.weight(1.15f)
                     )
                     Text(
@@ -403,7 +363,7 @@ fun HomeContent(app: AppState) {
                     )
                     Box(
                         Modifier.size(34.dp).clip(CircleShape).clickable {
-                            speaker.say(otherSpeak(lang, oNames[k][lang], sTxt, eTxt), lang)
+                            speaker.say(otherSpeak(lang, oNames[k], sTxt, eTxt), lang)
                         },
                         contentAlignment = Alignment.Center
                     ) {
@@ -474,7 +434,7 @@ fun HomeContent(app: AppState) {
             containerColor = th.card,
             titleContentColor = th.text,
             textContentColor = th.text,
-            title = { Text(oNames[k][lang]) },
+            title = { Text(oNames[k]) },
             text = {
                 Column {
                     days.forEach { (d, t) ->
