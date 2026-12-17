@@ -131,7 +131,7 @@ private fun fmtTime(t: Long): String =
     SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.ENGLISH).format(Date(t))
 
 // ---- Aalim ke page ka link ----
-private fun aalimLink(name: String): String {
+fun aalimLink(name: String): String {
     val skip = setOf("molana", "maulana", "mufti", "qari", "hafiz", "maulvi", "mr")
     val k = words(name).firstOrNull { it !in skip } ?: ""
     return "https://hafizqarizeeshanrazanoori-boop.github.io/Namaz-Aalim-/aalim.html?naam=" +
