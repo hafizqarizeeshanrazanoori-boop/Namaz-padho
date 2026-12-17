@@ -17,19 +17,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 
-private val OSPT: Map<String, List<String>> = mapOf(
-    "year_stats" to listOf("Year Stats", "साल के आँकड़े", "سال کے اعداد", "إحصاء السنة"),
-    "month_stats" to listOf("Month Stats", "महीने के आँकड़े", "مہینے کے اعداد", "إحصاء الشهر")
-)
+private fun osp(k: String, lang: Int): String = tr("oc_$k", lang)
 
-private fun osp(k: String, lang: Int): String = OSPT[k]?.getOrNull(lang) ?: k
-
-private val OSPM: List<List<String>> = listOf(
-    listOf("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"),
-    listOf("जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"),
-    listOf("جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون", "جولائی", "اگست", "ستمبر", "اکتوبر", "نومبر", "دسمبر"),
-    listOf("يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر")
-)
+private fun ospm(lang: Int): List<String> = (1..12).map { tr("mon_$it", lang) }
 
 @Composable
 private fun OspChev(color: Color) {
@@ -98,19 +88,19 @@ fun OmrStatsPick(app: AppState, ty: Int, tm: Int, onYear: (Int) -> Unit, onMonth
 
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         OspBox(if (yPicked) ty.toString() else osp("year_stats", lang), Modifier.weight(1f)) { dlg = 1 }
-        OspBox(if (mPicked) OSPM[lang][tm - 1] else osp("month_stats", lang), Modifier.weight(1f)) { dlg = 2 }
+        OspBox(if (mPicked) ospm(lang)[tm - 1] else osp("month_stats", lang), Modifier.weight(1f)) { dlg = 2 }
     }
 
     when (dlg) {
         1 -> OspList(
             osp("year_stats", lang),
-            (2088..2056).map { it.toString() },
+            (1988..2056).map { it.toString() },
             { onYear(1988 + it); yPicked = true; dlg = 0 },
             { dlg = 0 }
         )
         2 -> OspList(
             osp("month_stats", lang),
-            OSPM[lang],
+            ospm(lang),
             { onMonth(it + 1); mPicked = true; dlg = 0 },
             { dlg = 0 }
         )
