@@ -48,6 +48,7 @@ object NotifCfg {
         val s = p(c)
         preMin = s.getInt("pre", 10)
         postMin = s.getInt("post", 1)
+        azanMin = s.getInt("azanMin", 10)
         onStart = s.getBoolean("onStart", s.getBoolean("onTime", true))
         onEnd = s.getBoolean("onEnd", s.getBoolean("onTime", true))
         onDate = s.getBoolean("onDate", true)
@@ -56,10 +57,6 @@ object NotifCfg {
         onAzan = s.getBoolean("onAzan", true)
         for (i in 0..4) pray[i] = s.getBoolean("p" + i, true)
     }
-        fun setAzanMin(c: Context, v: Int) {
-        azanMin = v
-        p(c).edit().putInt("azanMin", v).apply()
-        }
 
     // Poori settings, jab app band ho aur alarm chale
     fun load(c: Context) {
@@ -86,6 +83,11 @@ object NotifCfg {
         p(c).edit().putInt("post", v).apply()
     }
 
+    fun setAzanMin(c: Context, v: Int) {
+        azanMin = v
+        p(c).edit().putInt("azanMin", v).apply()
+    }
+
     fun setOnStart(c: Context, v: Boolean) {
         onStart = v
         p(c).edit().putBoolean("onStart", v).apply()
@@ -110,13 +112,8 @@ object NotifCfg {
         onPost = v
         p(c).edit().putBoolean("onPost", v).apply()
     }
-    
-    fun setAzanMin(c: Context, v: Int) {
-        azanMin = v
-        p(c).edit().putInt("azanMin", v).apply()
-        }
 
-        fun setOnAzan(c: Context, v: Boolean) {
+    fun setOnAzan(c: Context, v: Boolean) {
         onAzan = v
         p(c).edit().putBoolean("onAzan", v).apply()
     }
