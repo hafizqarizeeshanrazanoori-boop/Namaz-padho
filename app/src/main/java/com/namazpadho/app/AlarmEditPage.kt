@@ -210,7 +210,7 @@ fun AlarmEditPage(app: AppState, item: AlarmItem?, onDone: () -> Unit) {
                 value = name,
                 onValueChange = { name = it },
                 singleLine = true,
-                placeholder = { Text("Mr Saifi") },
+                placeholder = { Text(tr("lg_hint1", lang) + " " + tr("lg_hint2", lang)) }, 
                 shape = RoundedCornerShape(16.dp),
                 colors = fieldColors,
                 modifier = Modifier.fillMaxWidth()
@@ -251,16 +251,7 @@ fun AlarmEditPage(app: AppState, item: AlarmItem?, onDone: () -> Unit) {
             )
             Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                val letters = listOf(
-                    listOf("S", "M", "T", "W", "T", "F", "S"),
-                    listOf("र", "सो", "मं", "बु", "गु", "शु", "श"),
-                    listOf("ا", "پ", "م", "ب", "ج", "ج", "ہ"),
-                    listOf("ح", "ن", "ث", "ر", "خ", "ج", "س"),
-                    listOf("र", "सो", "मं", "बु", "गु", "शु", "श"),
-                    listOf("ఆ", "సో", "మం", "బు", "గు", "శు", "శ"),
-                    listOf("ಭಾ", "ಸೋ", "ಮಂ", "ಬು", "ಗು", "ಶು", "ಶ"),
-                    listOf("ર", "સો", "મં", "બુ", "ગુ", "શુ", "શ")
-                )[lang]
+                    val letters = (1..7).map { tr("ae_d$it", lang) }
                 letters.forEachIndexed { i, l ->
                     val d = i + 1
                     val on = days.contains(d)
