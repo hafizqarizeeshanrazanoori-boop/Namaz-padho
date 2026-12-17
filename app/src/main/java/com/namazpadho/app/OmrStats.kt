@@ -16,21 +16,10 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import java.util.Calendar
 
-private val OST: Map<String, List<String>> = mapOf(
-    "year_stats" to listOf("Year Stats", "साल के आँकड़े", "سال کے اعداد", "إحصاء السنة"),
-    "month_stats" to listOf("Month Stats", "महीने के आँकड़े", "مہینے کے اعداد", "إحصاء الشهر"),
-    "padhi" to listOf("Padhi", "पढ़ी", "پڑھی", "صليت"),
-    "nahi" to listOf("Nahi padhi", "नहीं पढ़ी", "نہیں پڑھی", "لم أصلِّ")
-)
 
-private fun os(k: String, lang: Int): String = OST[k]?.getOrNull(lang) ?: k
+private fun os(k: String, lang: Int): String = tr("oc_$k", lang)
 
-private val OSM: List<List<String>> = listOf(
-    listOf("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"),
-    listOf("जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"),
-    listOf("جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون", "جولائی", "اگست", "ستمبر", "اکتوبر", "نومبر", "دسمبر"),
-    listOf("يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر")
-)
+private fun osm(lang: Int): List<String> = (1..12).map { tr("mon_$it", lang) }
 
 @Composable
 fun OmrLegendDot(state: Int, green: Color, red: Color) {
@@ -94,7 +83,7 @@ fun OmrStatsRow(app: AppState) {
             { sy += 1 }
         ) { dlg = 1 }
         OmrStatBox(
-            os("month_stats", lang) + "\n" + OSM[lang][sm - 1],
+           os("month_stats", lang) + "\n" + osm(lang)[sm - 1],
             Modifier.weight(1f),
             { if (sm == 1) { sm = 12; sy -= 1 } else sm -= 1 },
             { if (sm == 12) { sm = 1; sy += 1 } else sm += 1 }
@@ -109,7 +98,7 @@ fun OmrStatsRow(app: AppState) {
     )
     Spacer(Modifier.height(4.dp))
     BasicText(
-        OSM[lang][sm - 1] + " " + sy + ":   " + os("padhi", lang) + " " + OmrData.count(mp, 1) +
+         osm(lang)[sm - 1] + " " + sy + ":   " + os("padhi", lang) + " " + OmrData.count(mp, 1) +
                 "    " + os("nahi", lang) + " " + OmrData.count(mp, 2),
         style = TextStyle(color = t.accent, fontSize = 14.sp, fontWeight = FontWeight.Bold)
     )
@@ -123,7 +112,7 @@ fun OmrStatsRow(app: AppState) {
         )
         2 -> OsListDialog(
             os("month_stats", lang),
-            OSM[lang],
+            osm(lang),
             { sm = it + 1; dlg = 0 },
             { dlg = 0 }
         )
