@@ -47,7 +47,7 @@ object TutState {
 }
 
 // lang: 0 English, 1 Hindi, 2 Urdu, 3 Arabic, 4 Marathi, 5 Telugu, 6 Kannada, 7 Gujarati
-// Sare anuvaad StringsMore.kt me hain (ca_ se shuru hone wali chaabiyan)
+// Sare anuvaad StringsMore.kt / StringsMore2.kt me hain (ca_ aur sk_ se shuru hone wali chaabiyan)
 
 private fun alarmIcon(task: String): String {
     val t = task.lowercase()
@@ -132,6 +132,8 @@ fun CallingAlarmPage(app: AppState) {
     var list by remember { mutableStateOf(AlarmStore.load(ctx)) }
     var editing by remember { mutableStateOf<AlarmItem?>(null) }
     var showEdit by remember { mutableStateOf(false) }
+    // NAYA (1): jis alarm ka toggle band kiya, uska dialog
+    var skipFor by remember { mutableStateOf<AlarmItem?>(null) }
     androidx.compose.runtime.LaunchedEffect(Unit) { AlarmPlanner.rescheduleAll(ctx) }
     // "Next alarm in ..." har second apne aap badalta rahe
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
@@ -149,6 +151,13 @@ fun CallingAlarmPage(app: AppState) {
         }
     } else {
         Box(Modifier.fillMaxSize().background(th.bg)) {
+            // NAYA (2): Turn off / Skip dialog
+            skipFor?.let { s ->
+                SkipDialog(app, s) {
+                    skipFor = null
+                    list = AlarmStore.load(ctx)
+                }
+            }
             Column(
                 Modifier.fillMaxSize()
                     .verticalScroll(rememberScrollState())
@@ -303,10 +312,12 @@ fun CallingAlarmPage(app: AppState) {
                 )
                 Spacer(Modifier.height(12.dp))
                 list.forEach { a ->
+                    // NAYA (3): skip chal raha ho to card dhundhla aur toggle OFF
+                    val skipped = a.isSkipped(now)
                     Row(
                         Modifier.fillMaxWidth()
                             .padding(bottom = 12.dp)
-                            .alpha(if (a.enabled) 1f else 0.5f)
+                            .alpha(if (a.enabled && !skipped) 1f else 0.5f)
                             .clip(RoundedCornerShape(20.dp))
                             .background(th.card)
                             .border(1.dp, th.line, RoundedCornerShape(20.dp))
@@ -326,7 +337,10 @@ fun CallingAlarmPage(app: AppState) {
                                 fontSize = 26.sp,
                                 fontWeight = FontWeight.Bold
                             )
-                            val status = if (a.enabled) {
+                            // NAYA (4): skip ke dauran "Skipped until tomorrow" jaisa text
+                            val status = if (skipped) {
+                                skipLabel(a, lang)
+                            } else if (a.enabled) {
                                 tr("ca_next", lang) + nextText(a, lang)
                             } else {
                                 tr("ca_off", lang)
@@ -337,11 +351,16 @@ fun CallingAlarmPage(app: AppState) {
                                 fontSize = 14.sp
                             )
                         }
+                        // NAYA (5): OFF karne par dialog, ON karne par seedha ON
                         Switch(
-                            checked = a.enabled,
+                            checked = a.enabled && !skipped,
                             onCheckedChange = { on ->
-                                AlarmStore.toggle(ctx, a.id, on)
-                                list = AlarmStore.load(ctx)
+                                if (on) {
+                                    AlarmStore.toggle(ctx, a.id, true)
+                                    list = AlarmStore.load(ctx)
+                                } else {
+                                    skipFor = a
+                                }
                             },
                             colors = SwitchDefaults.colors(
                                 checkedThumbColor = th.onAccent,
