@@ -5,6 +5,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 // days: 1=Ravi(Sun) ... 7=Shani(Sat). Khali list = sirf ek baar
+// skipAt: jis din ka alarm skip karna hai uska waqt (0 = koi skip nahi)
 data class AlarmItem(
     val id: Int,
     val hour: Int,
@@ -15,7 +16,8 @@ data class AlarmItem(
     val vibrate: Boolean = true,
     val snoozeMin: Int = 3,
     val snoozeTimes: Int = 3,
-    val name: String = ""
+    val name: String = "",
+    val skipAt: Long = 0L
 )
 
 object AlarmStore {
@@ -53,7 +55,8 @@ object AlarmStore {
                         o.optBoolean("vib", true),
                         o.optInt("sMin", 3),
                         o.optInt("sTimes", 3),
-                        o.optString("name", "")
+                        o.optString("name", ""),
+                        o.optLong("skip", 0L)
                     )
                 )
             }
@@ -77,6 +80,7 @@ object AlarmStore {
             o.put("sMin", a.snoozeMin)
             o.put("sTimes", a.snoozeTimes)
             o.put("name", a.name)
+            o.put("skip", a.skipAt)
             arr.put(o)
         }
         ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE)
@@ -104,7 +108,20 @@ object AlarmStore {
         save(ctx, load(ctx).filter { it.id != id })
     }
 
+    // ON/OFF karne par purana skip hamesha hat jata hai
     fun toggle(ctx: Context, id: Int, on: Boolean) {
-        save(ctx, load(ctx).map { if (it.id == id) it.copy(enabled = on) else it })
+        save(
+            ctx,
+            load(ctx).map { if (it.id == id) it.copy(enabled = on, skipAt = 0L) else it }
+        )
+    }
+
+    // Skip today (tomorrow = false) ya Skip tomorrow (tomorrow = true)
+    fun skip(ctx: Context, id: Int, tomorrow: Boolean) {
+        val a = load(ctx).firstOrNull { it.id == id } ?: return
+        val base = a.copy(skipAt = 0L)
+        val at = AlarmPlanner.dayTime(base, if (tomorrow) 1 else 0)
+            ?: AlarmPlanner.nextTime(base)
+        save(ctx, load(ctx).map { if (it.id == id) it.copy(skipAt = at) else it })
     }
 }
