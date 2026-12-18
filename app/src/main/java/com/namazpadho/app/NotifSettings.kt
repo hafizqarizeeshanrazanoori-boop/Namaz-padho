@@ -15,6 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 
 // सारे अनुवाद StringsMore.kt में हैं
 private fun ns(k: String, lang: Int): String = when (k) {
@@ -144,9 +145,9 @@ fun NotifSettingsDialog(app: AppState, onClose: () -> Unit) {
         NotifSched.schedule(ctx)
     }
 
-    Dialog(onDismissRequest = onClose) {
+    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(
-            Modifier
+            Modifier.padding(horizontal = 16.dp).fillMaxWidth()
                 .heightIn(max = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.85f).dp)
                 .clip(RoundedCornerShape(16.dp))
                 .background(t.card)
