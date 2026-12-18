@@ -147,6 +147,7 @@ fun NotifSettingsDialog(app: AppState, onClose: () -> Unit) {
     Dialog(onDismissRequest = onClose) {
         Column(
             Modifier
+                .heightIn(max = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.85f).dp)
                 .clip(RoundedCornerShape(16.dp))
                 .background(t.card)
                 .border(1.dp, t.line, RoundedCornerShape(16.dp))
@@ -157,7 +158,7 @@ fun NotifSettingsDialog(app: AppState, onClose: () -> Unit) {
             Box(Modifier.fillMaxWidth().height(1.dp).background(t.line))
             Spacer(Modifier.height(6.dp))
 
-            Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState())) {
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 NsRow(ns("start", lang), sOn) {
                     sOn = !sOn
                     NotifCfg.setOnStart(ctx, sOn)
