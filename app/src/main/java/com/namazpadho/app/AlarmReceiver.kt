@@ -88,7 +88,7 @@ object AlarmPlanner {
     // Agla waqt jab alarm bajna hai
     fun nextTime(a: AlarmItem): Long {
         val now = System.currentTimeMillis()
-        for (add in 0..7) {
+      for (add in 0..14) {
             val c = Calendar.getInstance()
             c.add(Calendar.DAY_OF_YEAR, add)
             c.set(Calendar.HOUR_OF_DAY, a.hour)
@@ -96,13 +96,26 @@ object AlarmPlanner {
             c.set(Calendar.SECOND, 0)
             c.set(Calendar.MILLISECOND, 0)
             val dow = c.get(Calendar.DAY_OF_WEEK)
-            if (c.timeInMillis > now && (a.days.isEmpty() || a.days.contains(dow))) {
+        if (c.timeInMillis > now && c.timeInMillis != a.skipAt && (a.days.isEmpty() || a.days.contains(dow))) {
                 return c.timeInMillis
             }
         }
         return now + 24 * 60 * 60 * 1000L
     }
-
+        // Aaj (add = 0) ya kal (add = 1) ka alarm waqt, agar us din bajna hai warna null
+    fun dayTime(a: AlarmItem, add: Int): Long? {
+        val c = Calendar.getInstance()
+        c.add(Calendar.DAY_OF_YEAR, add)
+        c.set(Calendar.HOUR_OF_DAY, a.hour)
+        c.set(Calendar.MINUTE, a.minute)
+        c.set(Calendar.SECOND, 0)
+        c.set(Calendar.MILLISECOND, 0)
+        val dow = c.get(Calendar.DAY_OF_WEEK)
+        if (c.timeInMillis > System.currentTimeMillis() &&
+            (a.days.isEmpty() || a.days.contains(dow))
+        ) return c.timeInMillis
+        return null
+    }
     fun scheduleAlarm(ctx: Context, a: AlarmItem) {
         setAt(ctx, nextTime(a), pi(ctx, a.id, 0))
     }
