@@ -108,6 +108,11 @@ class NotifReceiver : BroadcastReceiver() {
                     if (OmrData.get(dk, index) != 0) skip = true
                 }
                 if (!skip) NotifSched.show(c, id, type, index, dk, title, body)
+                NotifPlan.events()
+    .filter { it.time == time && it.type != type && (it.type == 0 || it.type == 3) }
+    .forEach {
+        NotifSched.show(c, (it.time / 60000L).toInt() * 4 + it.type, it.type, it.index, it.dateKey, it.title, it.body)
+    }
                 NotifSched.schedule(c, maxOf(time, System.currentTimeMillis()))
             }
             NotifSched.ACT_ANS -> {
