@@ -10,7 +10,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -25,7 +27,7 @@ private fun num(s: String): Double = s.replace(",", ".").toDoubleOrNull() ?: 0.0
 private fun fmt(d: Double): String = String.format(java.util.Locale.US, "%.2f", d)
 
 private fun show(d: Double): String =
-    if (d % 1.0 == 0.0) d.toLong().toString() else d.toString()
+    if (d % 1.0 == 0.0) d.toLong().toString() else fmt(d)
 
 @Composable
 private fun CalcCard(title: String, content: @Composable ColumnScope.() -> Unit) {
@@ -57,7 +59,7 @@ private fun Field(
 ) {
     val t = LocalTheme.current
     Column(modifier) {
-         Row(Modifier.fillMaxWidth().height(36.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().height(36.dp), verticalAlignment = Alignment.CenterVertically) {
             BasicText(
                 label,
                 modifier = Modifier.weight(1f),
@@ -95,7 +97,7 @@ private fun ResultBox(text: String, modifier: Modifier = Modifier) {
             .padding(horizontal = 8.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center
     ) {
-                val empty = text.none { it in '1'..'9' }
+        val empty = text.none { it in '1'..'9' }
         BasicText(if (empty) "Result" else text, style = TextStyle(color = if (empty) t.subText else t.text, fontSize = 17.sp))
     }
 }
@@ -112,6 +114,25 @@ private fun SyncChip(text: String, onClick: () -> Unit) {
     ) {
         BasicText(text, style = TextStyle(color = t.accent, fontSize = 13.sp, fontWeight = FontWeight.Bold))
     }
+}
+
+@Composable
+private fun DateNote(place: String, date: String, lang: Int) {
+    if (date.isEmpty()) return
+    val t = LocalTheme.current
+    val d = Rates.daysAgo(date)
+    val col = when {
+        d < 0 -> t.subText
+        d <= 1 -> Color(0xFF2E9E5B)
+        d <= 3 -> Color(0xFFE08A00)
+        else -> Color(0xFFD64545)
+    }
+    val ago = if (d == 0) ct("today", lang) else if (d > 0) d.toString() + " " + ct("days_ago", lang) else ""
+    val txt = ct("updated", lang) + ": " +
+        (if (place.isNotEmpty()) place + " · " else "") + date +
+        (if (ago.isNotEmpty()) " (" + ago + ")" else "")
+    Spacer(Modifier.height(8.dp))
+    BasicText(txt, style = TextStyle(color = col, fontSize = 12.sp, fontWeight = FontWeight.Medium))
 }
 
 @Composable
@@ -150,6 +171,7 @@ private fun Picker(label: String, options: List<String>, selected: Int, onSelect
 fun IslamicCalcPage(app: AppState) {
     val t = LocalTheme.current
     val lang = app.lang
+    val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var syncMsg by remember { mutableStateOf("") }
 
@@ -168,7 +190,7 @@ fun IslamicCalcPage(app: AppState) {
 
     fun doSync() {
         scope.launch {
-            val ok = Rates.sync()
+            val ok = Rates.sync(ctx)
             if (ok) {
                 wTxt = show(Rates.wheatPerKg)
                 sTxt = show(Rates.silverPerGram)
@@ -177,6 +199,13 @@ fun IslamicCalcPage(app: AppState) {
                 syncMsg = ct("sync_no", lang)
             }
         }
+    }
+
+    LaunchedEffect(Unit) {
+        Rates.load(ctx)
+        wTxt = show(Rates.wheatPerKg)
+        sTxt = show(Rates.silverPerGram)
+        doSync()
     }
 
     Column(
@@ -222,6 +251,7 @@ fun IslamicCalcPage(app: AppState) {
                     trailing = { SyncChip(ct("sync", lang)) { doSync() } }
                 )
             }
+            DateNote(Rates.wheatPlace, Rates.wheatDate, lang)
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
                 Field(ct("weight", lang), fWeight, { fWeight = it }, Modifier.weight(1f))
@@ -244,6 +274,7 @@ fun IslamicCalcPage(app: AppState) {
                     trailing = { SyncChip(ct("sync", lang)) { doSync() } }
                 )
             }
+            DateNote("", Rates.silverDate, lang)
             Spacer(Modifier.height(12.dp))
             ResultBox(
                 ct("result", lang) + ": " + fmt(num(mGram) * Rates.silverPerGram),
@@ -251,7 +282,7 @@ fun IslamicCalcPage(app: AppState) {
             )
         }
 
-                IddatCard(app)
+        IddatCard(app)
         if (syncMsg.isNotEmpty()) {
             Box(Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {
                 BasicText(syncMsg, style = TextStyle(color = t.subText, fontSize = 13.sp))
