@@ -1,8 +1,13 @@
 package com.namazpadho.app
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.speech.RecognizerIntent
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -108,16 +113,33 @@ private fun greetReply(t: String, l: Int): String {
     return head + "\n\n" + tail
 }
 
-// ---- ** wagairah saaf karke bold banana ----
+// ---- ** > --- wagairah saaf karke bold banana ----
 private fun niceText(raw: String): AnnotatedString {
     val s = raw
+        .replace(Regex("(?m)^\\s*>+\\s?"), "")
+        .replace(Regex("(?m)^\\s*-{3,}\\s*$"), "")
         .replace(Regex("(?m)^#{1,6}\\s*"), "")
         .replace(Regex("(?m)^\\s*[*-]\\s+"), "• ")
+        .replace(Regex("\\n{3,}"), "\n\n")
+        .trim()
     return buildAnnotatedString {
         s.split("**").forEachIndexed { i, p ->
-            if (i % 2 == 1) withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(p) }
-            else append(p)
+            val c = p.replace("*", "")
+            if (i % 2 == 1) withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(c) }
+            else append(c)
         }
+    }
+}
+
+// ---- Awaaz ke liye zubaan: jawab ki lipi se pehchaan ----
+private fun speakLocale(t: String): Locale {
+    val u = t.count { it.code in 0x0600..0x06FF || it.code in 0x0750..0x077F }
+    val h = t.count { it.code in 0x0900..0x097F }
+    val e = t.count { it in 'a'..'z' || it in 'A'..'Z' }
+    return when {
+        u > 0 && u >= h && u >= e -> Locale("ur", "PK")
+        h > 0 && h >= e -> Locale("hi", "IN")
+        else -> Locale.ENGLISH
     }
 }
 
@@ -219,6 +241,12 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
     var showHistory by remember { mutableStateOf(false) }
     var input by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
+    // Jawab kis zubaan me chahiye: 2 Urdu, 1 Hindi, 0 English
+    var askLang by remember {
+        mutableStateOf(prefs.getInt("ask_lang", if (lang in 0..2) lang else 0))
+    }
+    var tts by remember { mutableStateOf<TextToSpeech?>(null) }
+    var speakingId by remember { mutableStateOf<String?>(null) }
     val listState = rememberLazyListState()
     val fm = androidx.compose.ui.platform.LocalFocusManager.current
 
@@ -238,9 +266,59 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
         prefs.edit().putStringSet("ask_hidden", HashSet(hidden)).apply()
     }
 
+    fun copyAnswer(raw: String) {
+        val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        cm.setPrimaryClip(ClipData.newPlainText("jawab", niceText(raw).text))
+        val m = when (lang) {
+            1 -> "कॉपी हो गया"
+            2 -> "کاپی ہو گیا"
+            else -> "Copied"
+        }
+        Toast.makeText(ctx, m, Toast.LENGTH_SHORT).show()
+    }
+
+    fun speakAnswer(id: String, raw: String) {
+        val t = tts ?: return
+        if (speakingId == id) {
+            t.stop()
+            speakingId = null
+            return
+        }
+        val plain = niceText(raw).text
+        val r = t.setLanguage(speakLocale(plain))
+        if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
+            val m = when (lang) {
+                1 -> "इस भाषा की आवाज़ फ़ोन में नहीं है"
+                2 -> "اس زبان کی آواز فون میں نہیں ہے"
+                else -> "Voice for this language is not available on this phone"
+            }
+            Toast.makeText(ctx, m, Toast.LENGTH_LONG).show()
+            return
+        }
+        t.stop()
+        speakingId = id
+        t.speak(plain, TextToSpeech.QUEUE_FLUSH, null, id)
+    }
+
     val chat = (remote + local)
         .filter { chatOf(it.id) == chatId && it.id !in hidden }
         .sortedBy { it.time }
+
+    // Awaaz (Text-to-Speech) tayyar karna
+    DisposableEffect(Unit) {
+        val t = TextToSpeech(ctx) { }
+        t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(utteranceId: String?) {}
+            override fun onDone(utteranceId: String?) { speakingId = null }
+            @Deprecated("Deprecated in Java")
+            override fun onError(utteranceId: String?) { speakingId = null }
+        })
+        tts = t
+        onDispose {
+            t.stop()
+            t.shutdown()
+        }
+    }
 
     // Is page ke khule rehte notification na aaye
     DisposableEffect(Unit) {
@@ -310,14 +388,20 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
     }
 
     // Sawal admin ke paas bhejna
-    fun submit(t: String, u: String, cid: String) {
+    fun submit(t: String, u: String, cid: String, al: Int) {
         val ref = db.collection("questions").document()
         link(ref.id, cid, true)
+        val ln = when (al) {
+            2 -> "urdu"
+            1 -> "hindi"
+            else -> "english"
+        }
         ref.set(
             hashMapOf(
                 "text" to t,
                 "userId" to u,
                 "status" to "pending",
+                "lang" to ln,
                 "fcmToken" to (prefs.getString("fcm_token", "") ?: ""),
                 "createdAt" to FieldValue.serverTimestamp()
             )
@@ -336,6 +420,7 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
         if (t.isEmpty()) return
         val now = System.currentTimeMillis()
         val cid = chatId
+        val al = askLang
         // Hi / Salam: app khud jawab deta hai
         if (isGreeting(t)) {
             val id = "local-$now"
@@ -365,7 +450,7 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
             } else {
                 // Islami masla (ya koi gadbad): admin ke paas
                 local = local.filter { it.id != wid }
-                submit(t, u, cid)
+                submit(t, u, cid, al)
             }
         }
     }
@@ -430,6 +515,25 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
                                 )
                             }
                         }
+                        if (shown && q.answer.isNotBlank()) {
+                            Row(Modifier.padding(top = 6.dp)) {
+                                Text(
+                                    "📋", fontSize = 22.sp,
+                                    modifier = Modifier
+                                        .clip(CircleShape)
+                                        .clickable { copyAnswer(q.answer) }
+                                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    if (speakingId == q.id) "⏹" else "🔊", fontSize = 22.sp,
+                                    modifier = Modifier
+                                        .clip(CircleShape)
+                                        .clickable { speakAnswer(q.id, q.answer) }
+                                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -437,6 +541,29 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
 
         if (error != null) {
             Text(error!!, color = th.subText, fontSize = 13.sp, modifier = Modifier.padding(4.dp))
+        }
+
+        Row(
+            Modifier.fillMaxWidth().padding(top = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            listOf(2 to "اردو", 1 to "हिंदी", 0 to "English").forEach { (code, label) ->
+                val sel = askLang == code
+                Text(
+                    label,
+                    color = if (sel) th.onAccent else th.text,
+                    fontSize = 14.sp,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(if (sel) th.accent else th.card)
+                        .border(1.dp, th.accent, RoundedCornerShape(20.dp))
+                        .clickable {
+                            askLang = code
+                            prefs.edit().putInt("ask_lang", code).apply()
+                        }
+                        .padding(horizontal = 14.dp, vertical = 6.dp)
+                )
+            }
         }
 
         Row(
@@ -540,4 +667,3 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
         }
     }
 }
-    
