@@ -20,7 +20,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 
-private fun ct(k: String, lang: Int): String = tr("ic_" + k, lang)
+private val extra = mapOf(
+    "updated" to listOf("Last update", "आख़िरी अपडेट", "آخری اپڈیٹ", "آخر تحديث", "शेवटचे अपडेट", "చివరి అప్‌డేట్", "ಕೊನೆಯ ಅಪ್‌ಡೇಟ್", "છેલ્લું અપડેટ"),
+    "days_ago" to listOf("days ago", "दिन पहले", "دن پہلے", "أيام مضت", "दिवसांपूर्वी", "రోజుల క్రితం", "ದಿನಗಳ ಹಿಂದೆ", "દિવસ પહેલાં")
+)
+
+private fun ct(k: String, lang: Int): String =
+    if (k == "today") L.t("today", lang)
+    else extra[k]?.getOrNull(lang) ?: tr("ic_" + k, lang)
 
 private fun num(s: String): Double = s.replace(",", ".").toDoubleOrNull() ?: 0.0
 
