@@ -16,7 +16,7 @@ import java.util.Date
 import java.util.Locale
 
 object Rates {
-    private const val DATA_KEY = "YAHAN_APNI_KEY_DAALEIN"
+    private const val DATA_KEY = "579b464db66ec23bdd000001c9c0af1e4e3a4cc74b7503739e86459e "
     private const val RES = "9ef84268-d588-465a-a308-a864a43d0070"
 
     var silverPerGram by mutableStateOf(152.57)
