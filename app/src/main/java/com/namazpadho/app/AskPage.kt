@@ -394,6 +394,7 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
         val ln = when (al) {
             2 -> "urdu"
             1 -> "hindi"
+            3 -> "roman"
             else -> "english"
         }
         ref.set(
@@ -547,7 +548,7 @@ fun AskPage(app: AppState, cmd: Int = 0, cmdNo: Int = 0) {
             Modifier.fillMaxWidth().padding(top = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            listOf(2 to "اردو", 1 to "हिंदी", 0 to "English").forEach { (code, label) ->
+             listOf(2 to "اردو", 1 to "हिंदी", 3 to "Roman", 0 to "English").forEach { (code, label) ->
                 val sel = askLang == code
                 Text(
                     label,
