@@ -1,6 +1,7 @@
 package com.namazpadho.app
 
 import android.content.Context
+import android.location.Geocoder
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -87,9 +88,22 @@ object Rates {
         return null
     }
 
-    suspend fun sync(c: Context, state: String, district: String): Boolean {
+    private fun place(c: Context): Pair<String, String> {
+        return try {
+            val a = Geocoder(c, Locale.US)
+                .getFromLocation(PrayerCalc.lat, PrayerCalc.lon, 1)?.firstOrNull()
+            var st = a?.adminArea ?: ""
+            if (st == "Delhi") st = "NCT of Delhi"
+            Pair(st, (a?.subAdminArea ?: "").replace(" District", ""))
+        } catch (e: Exception) { Pair("", "") }
+    }
+
+    suspend fun sync(c: Context): Boolean {
         val s = withContext(Dispatchers.IO) { fetchSilver() }
-        val w = withContext(Dispatchers.IO) { fetchWheat(state, district) }
+        val w = withContext(Dispatchers.IO) {
+            val (st, di) = place(c)
+            if (st.isEmpty()) null else fetchWheat(st, di)
+        }
         val p = c.getSharedPreferences("rates", 0).edit()
         if (s != null) {
             silverPerGram = s
