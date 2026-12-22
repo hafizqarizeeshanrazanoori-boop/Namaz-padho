@@ -33,7 +33,6 @@ object NotifSched {
     fun schedule(c: Context, after: Long = System.currentTimeMillis()) {
         NotifCfg.load(c)
         val e = NotifPlan.next(after) ?: return
-        NotifTest.log(c, "dbgS", java.util.Date(e.time).toString() + " type " + e.type)
         val i = Intent(c, NotifReceiver::class.java)
             .setAction(ACT_ALARM)
             .putExtra("time", e.time)
@@ -108,19 +107,12 @@ class NotifReceiver : BroadcastReceiver() {
                     OmrData.load(c)
                     if (OmrData.get(dk, index) != 0) skip = true
                 }
-                if (!skip) {
-    try {
-        NotifSched.show(c, id, type, index, dk, title, body)
-        NotifTest.log(c, "dbgR", "OK type " + type + " at " + java.util.Date())
-    } catch (x: Throwable) {
-        NotifTest.log(c, "dbgR", "ERR type " + type + ": " + x)
-    }
-                }
+                if (!skip) NotifSched.show(c, id, type, index, dk, title, body)
                 NotifPlan.events()
-    .filter { it.time == time && it.type != type && (it.type == 0 || it.type == 3) }
-    .forEach {
-        NotifSched.show(c, (it.time / 60000L).toInt() * 4 + it.type, it.type, it.index, it.dateKey, it.title, it.body)
-    }
+                    .filter { it.time == time && it.type != type && (it.type == 0 || it.type == 3) }
+                    .forEach {
+                        NotifSched.show(c, (it.time / 60000L).toInt() * 4 + it.type, it.type, it.index, it.dateKey, it.title, it.body)
+                    }
                 NotifSched.schedule(c, maxOf(time, System.currentTimeMillis()))
             }
             NotifSched.ACT_ANS -> {
