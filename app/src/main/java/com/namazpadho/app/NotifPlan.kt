@@ -68,8 +68,7 @@ object NotifPlan {
                 if (NotifCfg.pray[i]) {
                     out.add(
                         NotifEvent(
-                           rows[i].start.time + (if (i == 3) 0L else NotifCfg.azanMin * 60000L), 3, i, dk, 
-                            name(i, lang), tr("np_azan", lang)
+                           rows[i].start.time + (if (i == 3) 2 * 60000L else NotifCfg.azanMin * 60000L), 3, i, dk,
                         )
                     )
                 }
