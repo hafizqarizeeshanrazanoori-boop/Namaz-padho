@@ -4,9 +4,9 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
-// type: 0 = waqt ka message, 1 = Han/Na sawal (khatam hone se pehle), 2 = Han/Na sawal (khatam hone ke baad)
+// type: 0 = waqt ka message, 1 = Han/Na sawal (khatam hone se pehle), 2 = Han/Na sawal (khatam hone ke baad), 3 = azan
 // index: type 0 mein 0 fajr shuru, 1 tulu-e-aftab, 2 zohr shuru, 3 asr shuru, 4 maghrib shuru, 5 isha shuru
-//        type 1 aur 2 mein namaz ka number 0 se 4
+//        type 1, 2 aur 3 mein namaz ka number 0 se 4
 data class NotifEvent(
     val time: Long,
     val type: Int,
@@ -66,9 +66,12 @@ object NotifPlan {
             }
             for (i in 0..4) {
                 if (NotifCfg.pray[i]) {
+                    // Maghrib (i == 3) ki azan time shuru hone ke 2 minute baad, baaki namaz ki azan settings ke hisaab se
+                    val azanGap = if (i == 3) 2 * 60000L else NotifCfg.azanMin * 60000L
                     out.add(
                         NotifEvent(
-                           rows[i].start.time + (if (i == 3) 2 * 60000L else NotifCfg.azanMin * 60000L), 3, i, dk,
+                            rows[i].start.time + azanGap, 3, i, dk,
+                            name(i, lang), tr("np_azan", lang)
                         )
                     )
                 }
