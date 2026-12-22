@@ -34,6 +34,6 @@ object NotifTest {
                 "\nScheduled: " + p.getString("dbgS", "-") +
                 "\nReceiver: " + p.getString("dbgR", "-") +
                 "\nAzan: " + p.getString("dbgA", "-")
-        Toast.makeText(c, msg, Toast.LENGTH_LONG).show()
+        NotifSched.show(c, 900004, 0, 0, "test", "Debug", msg)
     }
 }
