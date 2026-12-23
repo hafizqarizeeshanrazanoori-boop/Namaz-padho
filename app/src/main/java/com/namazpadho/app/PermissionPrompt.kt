@@ -34,6 +34,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.runtime.SideEffect
+import android.view.Gravity
 import androidx.core.content.ContextCompat
 
 private fun locationAllowed(ctx: Context): Boolean {
@@ -92,6 +96,8 @@ fun PermissionPrompt() {
     if (skipped || (locOk && fsOk)) return
 
     Dialog(onDismissRequest = { skipped = true }) {
+    val win = (LocalView.current.parent as? DialogWindowProvider)?.window
+        SideEffect { win?.setGravity(Gravity.CENTER) }
         Column(
             Modifier.clip(RoundedCornerShape(24.dp))
                 .background(th.card)
