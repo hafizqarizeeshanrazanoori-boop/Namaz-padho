@@ -33,6 +33,13 @@ class AzanService : Service() {
         } else {
             startForeground(7001, n)
         }
+        val now = System.currentTimeMillis()
+        val playing = try { mp?.isPlaying == true } catch (x: Exception) { false }
+        if (playing || now - lastStart < 120000L) {
+            if (mp == null) stopSelf()
+            return START_NOT_STICKY
+        }
+        lastStart = now
         play()
         return START_NOT_STICKY
     }
@@ -62,6 +69,8 @@ class AzanService : Service() {
     }
 
     companion object {
+        private var lastStart = 0L
+
         fun start(c: Context, title: String, body: String) {
             val i = Intent(c, AzanService::class.java)
                 .putExtra("title", title)
