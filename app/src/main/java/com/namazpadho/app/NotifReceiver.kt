@@ -43,10 +43,9 @@ object NotifSched {
             .putExtra("body", e.body)
         val pi = PendingIntent.getBroadcast(c, 1, i, FLAGS)
         val am = c.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()
-        try {
-            if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, e.time, pi)
-            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, e.time, pi)
+                try {
+            val open = PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java), FLAGS)
+            am.setAlarmClock(AlarmManager.AlarmClockInfo(e.time, open), pi)
         } catch (x: SecurityException) {
             am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, e.time, pi)
         }
