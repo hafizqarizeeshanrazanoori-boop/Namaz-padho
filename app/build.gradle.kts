@@ -5,11 +5,11 @@ plugins {
 }
 android {
     namespace = "com.namazpadho.app"
-    compileSdk = 34
+    compileSdk = 36
     defaultConfig {
         applicationId = "com.namazpadho.app"
         minSdk = 24
-        targetSdk = 34
+        targetSdk = 36
         versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
         versionName = "1.0"
     }
