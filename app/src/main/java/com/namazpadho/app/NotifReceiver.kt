@@ -65,7 +65,7 @@ object NotifSched {
     fun show(c: Context, id: Int, type: Int, index: Int, dk: String, title: String, body: String) {
         ensureChannel(c)
         if (type == 3) {
-            AzanService.start(c, title, body)
+         AzanService.start(c, title, body, index)
             return
         }
         val b = NotificationCompat.Builder(c, CH)
