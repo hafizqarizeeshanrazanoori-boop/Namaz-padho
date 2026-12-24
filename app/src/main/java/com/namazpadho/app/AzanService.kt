@@ -21,6 +21,7 @@ class AzanService : Service() {
         NotifSched.ensureChannel(this)
         val title = intent?.getStringExtra("title") ?: "Azan"
         val body = intent?.getStringExtra("body") ?: ""
+        val index = intent?.getIntExtra("index", -1) ?: -1
         val n: Notification = NotificationCompat.Builder(this, NotifSched.CH_AZAN)
             .setSmallIcon(R.drawable.namaz_logo)
             .setContentTitle(title)
@@ -40,11 +41,12 @@ class AzanService : Service() {
             return START_NOT_STICKY
         }
         lastStart = now
-        play()
+        play(index)
         return START_NOT_STICKY
     }
 
-    private fun play() {
+    // index: 0 Fajr, 1 Zohr, 2 Asr, 3 Maghrib, 4 Isha
+    private fun play(index: Int) {
         mp?.release()
         val p = MediaPlayer()
         p.setAudioAttributes(
@@ -53,7 +55,12 @@ class AzanService : Service() {
                 .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                 .build()
         )
-        val afd = resources.openRawResourceFd(R.raw.azan)
+        val sound = when (index) {
+            0 -> R.raw.azan_fajr
+            3 -> R.raw.azan_maghrib
+            else -> R.raw.azan
+        }
+        val afd = resources.openRawResourceFd(sound)
         p.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
         afd.close()
         p.setOnCompletionListener { stopSelf() }
@@ -71,10 +78,11 @@ class AzanService : Service() {
     companion object {
         private var lastStart = 0L
 
-        fun start(c: Context, title: String, body: String) {
+        fun start(c: Context, title: String, body: String, index: Int = -1) {
             val i = Intent(c, AzanService::class.java)
                 .putExtra("title", title)
                 .putExtra("body", body)
+                .putExtra("index", index)
             ContextCompat.startForegroundService(c, i)
         }
     }
