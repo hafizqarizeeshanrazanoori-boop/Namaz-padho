@@ -137,6 +137,7 @@ class CallActivity : ComponentActivity() {
                 },
                 onEnd = {
                     release()
+                    AlarmPlanner.endCall(this, alarmId)
                     CallAudio.end(this)
                     finish()
                 }
