@@ -308,6 +308,7 @@ fun HomeScreen(app: AppState) {
     androidx.activity.compose.BackHandler(enabled = tab != 0) {
         tab = 0
     }
+    ExitHandler(enabled = tab == 0 && !askOpen && !botOpen)
     LaunchedEffect(Unit) { AskNotify.start(ctx, app) }
 
     if (botOpen) ChatBotScreen(app) { botOpen = false } else if (askOpen) AskFullScreen(app) { askOpen = false } else
@@ -322,7 +323,7 @@ fun HomeScreen(app: AppState) {
         ) {
             if (tab == 0) {
                 Box(Modifier.size(40.dp).clickable { dlg = 1 }) {
-                    PersonIcon(th.accent, th.text)
+                    ProfileIcon(th.accent, th.text)
                 }
             } else {
                 Box(
@@ -419,6 +420,7 @@ fun HomeScreen(app: AppState) {
                 fontWeight = FontWeight.Bold
             )
             Spacer(Modifier.height(8.dp))
+            ProfilePhotoButtons()
             DlgRow("🌐  " + L.t("language", lang) + ": " + L.languages[lang], th.text) {
                 langOpen = !langOpen
             }
