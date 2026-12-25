@@ -218,6 +218,11 @@ fun OmrCalendarPage(app: AppState) {
         if (!hijriMode) Column(
             Modifier
                 .fillMaxWidth()
+                .omrSwipe { step ->
+                    val n = year * 12 + (month - 1) + step
+                    year = n / 12
+                    month = n % 12 + 1
+                }
                 .clip(RoundedCornerShape(16.dp))
                 .background(t.card)
                 .border(1.dp, t.line, RoundedCornerShape(16.dp))
