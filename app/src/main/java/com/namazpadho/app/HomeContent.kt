@@ -55,6 +55,10 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.delay
+import android.view.Gravity
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.window.DialogWindowProvider
 
 fun speakText(lang: Int, name: String, s: String, e: String): String =
     tr("hm_speak", lang).replace("{n}", name).replace("{s}", s).replace("{e}", e)
@@ -76,6 +80,13 @@ fun otherTimes(k: Int, r: List<PrayerRow>): Pair<Date?, Date?> {
         3 -> Pair<Date?, Date?>(Date(zs), r[1].start)
         else -> Pair<Date?, Date?>(null, r[3].start)
     }
+}
+
+// Dialog ko har phone mein screen ke beech mein rakhta hai
+@Composable
+fun CenterDialog() {
+    val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+    SideEffect { window?.setGravity(Gravity.CENTER) }
 }
 
 @Composable
@@ -390,6 +401,7 @@ fun HomeContent(app: AppState) {
             textContentColor = th.text,
             title = { Text(L.t(rows[detail].key, lang)) },
             text = {
+                CenterDialog()
                 Column {
                     days.forEach { (d, r) ->
                         Row(
@@ -436,6 +448,7 @@ fun HomeContent(app: AppState) {
             textContentColor = th.text,
             title = { Text(oNames[k]) },
             text = {
+                CenterDialog()
                 Column {
                     days.forEach { (d, t) ->
                         Row(
