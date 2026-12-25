@@ -52,7 +52,7 @@ class AlarmReceiver : BroadcastReceiver() {
             if (a.days.isNotEmpty()) {
                 AlarmPlanner.scheduleAlarm(ctx, a) // agla din
             } else {
-                AlarmStore.toggle(ctx, a.id, false) // ek baar wala alarm band
+               AlarmStore.toggle(ctx, a.id, false, false) // ek baar wala alarm band
             }
         }
         AlarmPlanner.showCall(ctx, a)
