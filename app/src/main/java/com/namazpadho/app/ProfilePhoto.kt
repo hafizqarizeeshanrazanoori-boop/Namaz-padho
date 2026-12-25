@@ -97,15 +97,15 @@ fun ProfileIcon(ring: Color, fill: Color) {
 }
 
 @Composable
-fun ProfilePhotoButtons() {
+fun ProfilePhotoButtons(lang: Int) {
     val th = LocalTheme.current
     val ctx = LocalContext.current
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) ProfilePhoto.save(ctx, uri)
     }
     val has = ProfilePhoto.image != null
-    DlgRow("📷  " + if (has) "Change photo" else "Add photo", th.text) { picker.launch("image/*") }
-    if (has) DlgRow("🗑  Remove photo", th.accent) { ProfilePhoto.remove(ctx) }
+    DlgRow("📷  " + tr(if (has) "pp_change" else "pp_add", lang), th.text) { picker.launch("image/*") }
+    if (has) DlgRow("🗑  " + tr("pp_remove", lang), th.accent) { ProfilePhoto.remove(ctx) }
 }
 
 private fun findActivity(c: Context): Activity? = when (c) {
@@ -115,7 +115,7 @@ private fun findActivity(c: Context): Activity? = when (c) {
 }
 
 @Composable
-fun ExitHandler(enabled: Boolean) {
+fun ExitHandler(enabled: Boolean, lang: Int) {
     val th = LocalTheme.current
     val ctx = LocalContext.current
     var show by remember { mutableStateOf(false) }
@@ -135,15 +135,15 @@ fun ExitHandler(enabled: Boolean) {
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("Exit", color = th.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text(tr("ex_title", lang), color = th.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(14.dp))
             Box(Modifier.fillMaxWidth().height(1.dp).background(th.line))
             Spacer(Modifier.height(18.dp))
-            Text("Do you want to exit?", color = th.text, fontSize = 17.sp, textAlign = TextAlign.Center)
+            Text(tr("ex_q", lang), color = th.text, fontSize = 17.sp, textAlign = TextAlign.Center)
             Spacer(Modifier.height(22.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                ExitButton("No", th.line, th.text, Modifier.weight(1f)) { show = false }
-                ExitButton("Yes", th.accent, th.onAccent, Modifier.weight(1f)) { findActivity(ctx)?.finish() }
+                ExitButton(tr("oc_no", lang), th.line, th.text, Modifier.weight(1f)) { show = false }
+                ExitButton(tr("oc_yes", lang), th.accent, th.onAccent, Modifier.weight(1f)) { findActivity(ctx)?.finish() }
             }
         }
     }
