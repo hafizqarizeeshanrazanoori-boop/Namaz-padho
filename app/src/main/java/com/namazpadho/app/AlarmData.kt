@@ -109,7 +109,8 @@ object AlarmStore {
     }
 
     // ON/OFF karne par purana skip hamesha hat jata hai
-    fun toggle(ctx: Context, id: Int, on: Boolean) {
+        fun toggle(ctx: Context, id: Int, on: Boolean, cancelCalls: Boolean = true) {
+        if (!on && cancelCalls) AlarmPlanner.cancelSnooze(ctx, id)
         save(
             ctx,
             load(ctx).map { if (it.id == id) it.copy(enabled = on, skipAt = 0L) else it }
