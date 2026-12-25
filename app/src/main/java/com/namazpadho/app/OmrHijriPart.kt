@@ -193,6 +193,11 @@ fun OmrHijriSection(app: AppState, selY: Int, selM: Int, selD: Int, onEnglish: (
     Column(
         Modifier
             .fillMaxWidth()
+            .omrSwipe { step ->
+            val n = hy * 12 + (hm - 1) + step
+            hy = n / 12
+            hm = n % 12 + 1
+            }
             .clip(RoundedCornerShape(16.dp))
             .background(t.card)
             .border(1.dp, t.line, RoundedCornerShape(16.dp))
