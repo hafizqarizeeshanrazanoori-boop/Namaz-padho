@@ -199,7 +199,7 @@ fun IslamicCalcPage(app: AppState) {
     var uType by remember { mutableStateOf(0) }
 
     var fPersons by remember { mutableStateOf("1") }
-    var fWeight by remember { mutableStateOf("2.47") }
+    var fWeight by remember { mutableStateOf("2.047") }
     var wTxt by remember { mutableStateOf(show(Rates.wheatPerKg)) }
 
     var mGram by remember { mutableStateOf("33") }
