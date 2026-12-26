@@ -527,26 +527,51 @@ fun NextNamazCard(rows: List<PrayerRow>, lang: Int) {
                     )
                 }
             }
-            Spacer(Modifier.height(14.dp))
+                        Spacer(Modifier.height(14.dp))
+            val shape = androidx.compose.foundation.shape.GenericShape { s, _ ->
+                val w = s.width
+                val h = s.height
+                val c = h * 0.3f
+                moveTo(c, 0f)
+                lineTo(w - c, 0f)
+                cubicTo(w - c * 0.3f, 0f, w - c * 0.8f, h * 0.36f, w - c * 0.25f, h * 0.38f)
+                lineTo(w, h * 0.5f)
+                lineTo(w - c * 0.25f, h * 0.62f)
+                cubicTo(w - c * 0.8f, h * 0.64f, w - c * 0.3f, h, w - c, h)
+                lineTo(c, h)
+                cubicTo(c * 0.3f, h, c * 0.8f, h * 0.64f, c * 0.25f, h * 0.62f)
+                lineTo(0f, h * 0.5f)
+                lineTo(c * 0.25f, h * 0.38f)
+                cubicTo(c * 0.8f, h * 0.36f, c * 0.3f, 0f, c, 0f)
+                close()
+            }
             Row(
-                Modifier.padding(start = 10.dp, end = 10.dp, bottom = 10.dp)
+                Modifier.padding(start = 8.dp, end = 8.dp, bottom = 10.dp)
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(Color.Black.copy(alpha = 0.5f))
-                    .border(1.dp, Color.White.copy(alpha = 0.3f), RoundedCornerShape(18.dp))
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                    .clip(shape)
+                    .background(th.card.copy(alpha = 0.92f))
+                    .border(1.5.dp, th.accent, shape)
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                Text(icons[fromKey] ?: "🕌", fontSize = 20.sp)
+                Spacer(Modifier.width(6.dp))
                 EndLabel(tr("hm_from", lang), fromKey, lang)
+                Spacer(Modifier.width(8.dp))
+                Box(Modifier.width(1.dp).height(34.dp).background(th.line))
                 Column(
-                    Modifier.weight(1f).padding(horizontal = 10.dp),
+                    Modifier.weight(1f).padding(horizontal = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text(tr("hm_progress", lang), color = Color.White, fontSize = 11.sp)
-                    Spacer(Modifier.height(4.dp))
+                    Text(tr("hm_progress", lang), color = th.text, fontSize = 11.sp, maxLines = 1)
+                    Spacer(Modifier.height(2.dp))
                     ProgressLine(progress)
                 }
+                Box(Modifier.width(1.dp).height(34.dp).background(th.line))
+                Spacer(Modifier.width(8.dp))
                 EndLabel(tr("hm_to", lang), nextKey, lang)
+                Spacer(Modifier.width(6.dp))
+                Text(icons[nextKey] ?: "🕌", fontSize = 20.sp)
             }
         }
     }
@@ -554,28 +579,41 @@ fun NextNamazCard(rows: List<PrayerRow>, lang: Int) {
 
 @Composable
 private fun EndLabel(word: String, key: String, lang: Int) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(word, color = Color.White.copy(alpha = 0.75f), fontSize = 11.sp)
+    val th = LocalTheme.current
+    Column {
+        Text(word, color = th.subText, fontSize = 11.sp, maxLines = 1)
         Text(
-            (icons[key] ?: "🕌") + " " + L.t(key, lang),
-            color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold
+            L.t(key, lang),
+            color = th.text, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+            maxLines = 1, softWrap = false
         )
     }
 }
 
 @Composable
 private fun ProgressLine(progress: Float) {
+    val th = LocalTheme.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    Canvas(Modifier.fillMaxWidth().height(16.dp)) {
-        val y = size.height / 2
-        val r = y
+    Canvas(Modifier.fillMaxWidth().height(24.dp)) {
+        val r = 7.dp.toPx()
         val a = if (rtl) size.width - r else r
         val b = if (rtl) r else size.width - r
-        val x = a + (b - a) * progress
-        val gold = Color(0xFFFFC83D)
-        drawLine(Color.White.copy(alpha = 0.3f), Offset(a, y), Offset(b, y), 6.dp.toPx(), StrokeCap.Round)
-        drawLine(gold, Offset(a, y), Offset(x, y), 6.dp.toPx(), StrokeCap.Round)
-        drawCircle(gold, r, Offset(x, y))
+        val low = size.height - r
+        val top = -size.height * 0.15f
+        fun point(t: Float) = Offset(
+            a + (b - a) * t,
+            (1 - t) * (1 - t) * low + 2 * (1 - t) * t * top + t * t * low
+        )
+        fun curve(end: Float, color: Color) {
+            for (i in 0 until 40) {
+                drawLine(color, point(end * i / 40f), point(end * (i + 1) / 40f), 5.dp.toPx(), StrokeCap.Round)
+            }
+        }
+        curve(1f, th.line)
+        curve(progress, th.accent)
+        val p = point(progress)
+        drawCircle(th.accent.copy(alpha = 0.3f), r * 1.5f, p)
+        drawCircle(th.accent, r, p)
+        drawCircle(Color.White, r * 0.45f, p)
     }
 }
-
