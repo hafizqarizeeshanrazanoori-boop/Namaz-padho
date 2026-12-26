@@ -20,24 +20,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 
-private val extra = mapOf(
-    "updated" to listOf("Last update", "आख़िरी अपडेट", "آخری اپڈیٹ", "آخر تحديث", "शेवटचे अपडेट", "చివరి అప్‌డేట్", "ಕೊನೆಯ ಅಪ್‌ಡೇಟ್", "છેલ્લું અપડેટ"),
-        "days_ago" to listOf("days ago", "दिन पहले", "دن پہلے", "أيام مضت", "दिवसांपूर्वी", "రోజుల క్రితం", "ದಿನಗಳ ಹಿಂದೆ", "દિવસ પહેલાં"),
-    "confirm_rate" to listOf(
-        "Please confirm the rate once in your own area.",
-        "अपने इलाक़े से एक मरतबा रेट कन्फ़र्म कर लें।",
-        "اپنے علاقے سے ایک مرتبہ ریٹ کنفرم کر لیں۔",
-        "يرجى التأكد من السعر في منطقتك مرة واحدة.",
-        "आपल्या भागात एकदा दर तपासून घ्या.",
-        "మీ ప్రాంతంలో ఒకసారి ధరను నిర్ధారించుకోండి.",
-        "ನಿಮ್ಮ ಪ್ರದೇಶದಲ್ಲಿ ಒಮ್ಮೆ ದರವನ್ನು ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.",
-        "તમારા વિસ્તારમાં એક વાર ભાવની ખાતરી કરી લો."
-    )
-)
-
 private fun ct(k: String, lang: Int): String =
-    if (k == "today") L.t("today", lang)
-    else extra[k]?.getOrNull(lang) ?: tr("ic_" + k, lang)
+    if (k == "today") L.t("today", lang) else tr("ic_" + k, lang)
 
 private fun num(s: String): Double = s.replace(",", ".").toDoubleOrNull() ?: 0.0
 
@@ -280,7 +264,7 @@ fun IslamicCalcPage(app: AppState) {
             }
         }
 
-               BasicText(
+        BasicText(
             ct("confirm_rate", lang),
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
             style = TextStyle(color = Color(0xFFE08A00), fontSize = 13.sp, fontWeight = FontWeight.Medium)
