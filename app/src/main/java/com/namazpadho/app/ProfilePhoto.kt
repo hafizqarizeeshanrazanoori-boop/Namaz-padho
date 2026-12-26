@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -100,12 +101,84 @@ fun ProfileIcon(ring: Color, fill: Color) {
 fun ProfilePhotoButtons(lang: Int) {
     val th = LocalTheme.current
     val ctx = LocalContext.current
+    var menu by remember { mutableStateOf(false) }
+    var view by remember { mutableStateOf(false) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) ProfilePhoto.save(ctx, uri)
     }
-    val has = ProfilePhoto.image != null
-    DlgRow("📷  " + tr(if (has) "pp_change" else "pp_add", lang), th.text) { picker.launch("image/*") }
-    if (has) DlgRow("🗑  " + tr("pp_remove", lang), th.accent) { ProfilePhoto.remove(ctx) }
+    val img = ProfilePhoto.image
+
+    // Takes no height, so the circle sits beside the name (top right)
+    Box(
+        Modifier.fillMaxWidth().height(0.dp)
+            .wrapContentSize(Alignment.TopEnd, unbounded = true)
+            .offset(y = (-100).dp)
+    ) {
+        PhotoCircle { menu = true }
+    }
+
+    // Dialog always opens in the centre of the screen on every phone
+    if (menu) Dialog(onDismissRequest = { menu = false }) {
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
+                .background(th.card).padding(vertical = 8.dp)
+        ) {
+            if (img != null) MenuItem(tr("pp_view", lang), th.text) { menu = false; view = true }
+            MenuItem(tr(if (img != null) "pp_change" else "pp_add", lang), th.text) {
+                menu = false
+                picker.launch("image/*")
+            }
+            if (img != null) MenuItem(tr("pp_remove", lang), th.accent) {
+                menu = false
+                ProfilePhoto.remove(ctx)
+            }
+        }
+    }
+
+    if (view && img != null) Dialog(onDismissRequest = { view = false }) {
+        Image(
+            bitmap = img,
+            contentDescription = null,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier.fillMaxWidth().aspectRatio(1f).clickable { view = false }
+        )
+    }
+}
+
+// First screen: tap opens the gallery directly, photo is optional
+@Composable
+fun ProfilePhotoPicker() {
+    val ctx = LocalContext.current
+    LaunchedEffect(Unit) { ProfilePhoto.load(ctx) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) ProfilePhoto.save(ctx, uri)
+    }
+    PhotoCircle { picker.launch("image/*") }
+}
+
+@Composable
+private fun PhotoCircle(onClick: () -> Unit) {
+    val th = LocalTheme.current
+    val img = ProfilePhoto.image
+    Box(
+        Modifier.size(88.dp).clip(CircleShape).border(2.dp, th.accent, CircleShape)
+            .clickable { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        if (img == null) {
+            Box(Modifier.graphicsLayer(scaleX = 2f, scaleY = 2f)) { PersonIcon(th.accent, th.card) }
+        } else {
+            Image(img, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        }
+    }
+}
+
+@Composable
+private fun MenuItem(label: String, color: Color, onClick: () -> Unit) {
+    Text(
+        label, color = color, fontSize = 17.sp,
+        modifier = Modifier.fillMaxWidth().clickable { onClick() }.padding(horizontal = 24.dp, vertical = 16.dp)
+    )
 }
 
 private fun findActivity(c: Context): Activity? = when (c) {
