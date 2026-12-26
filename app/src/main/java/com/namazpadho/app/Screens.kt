@@ -309,6 +309,7 @@ fun HomeScreen(app: AppState) {
         tab = 0
     }
     ExitHandler(enabled = tab == 0 && !askOpen && !botOpen, lang = lang)
+    UpdatePrompt(lang)
     LaunchedEffect(Unit) { AskNotify.start(ctx, app) }
 
     if (botOpen) ChatBotScreen(app) { botOpen = false } else if (askOpen) AskFullScreen(app) { askOpen = false } else
