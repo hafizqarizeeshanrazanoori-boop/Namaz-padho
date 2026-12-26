@@ -127,6 +127,9 @@ fun LoginScreenNew(app: AppState) {
         ) {
             Spacer(Modifier.height(40.dp))
             ProfilePhotoPicker()
+            Spacer(Modifier.height(10.dp))
+            Text("NAMAZ", color = th.text, fontSize = 44.sp, fontWeight = FontWeight.Bold)
+            Text("PADHO", color = th.accent, fontSize = 44.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(18.dp))
             Box(
                 Modifier.clip(RoundedCornerShape(30.dp))
