@@ -3,6 +3,7 @@ package com.namazpadho.app
 object More {
     // क्रम: English, Hindi, Urdu, Arabic, Marathi, Telugu, Kannada, Gujarati
    val data: Map<String, List<String>> = mapOf(
+        "pp_view" to listOf("View photo", "फ़ोटो देखें", "تصویر دیکھیں", "عرض الصورة", "फोटो पाहा", "ఫోటో చూడండి", "ಫೋಟೋ ನೋಡಿ", "ફોટો જુઓ"),
         "pp_add" to listOf("Add photo", "फ़ोटो लगाएँ", "تصویر لگائیں", "إضافة صورة", "फोटो जोडा", "ఫోటో జోడించండి", "ಫೋಟೋ ಸೇರಿಸಿ", "ફોટો ઉમેરો"),
         "pp_change" to listOf("Change photo", "फ़ोटो बदलें", "تصویر بدلیں", "تغيير الصورة", "फोटो बदला", "ఫోటో మార్చండి", "ಫೋಟೋ ಬದಲಿಸಿ", "ફોટો બદલો"),
         "pp_remove" to listOf("Remove photo", "फ़ोटो हटाएँ", "تصویر ہٹائیں", "إزالة الصورة", "फोटो काढा", "ఫోటో తొలగించండి", "ಫೋಟೋ ತೆಗೆದುಹಾಕಿ", "ફોટો હટાવો"),
