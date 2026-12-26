@@ -482,3 +482,140 @@ fun HomeContent(app: AppState) {
         )
     }
 }
+    private val icons = mapOf(
+    "fajr" to "🌅", "zohr" to "☀️", "zuhr" to "☀️", "dhuhr" to "☀️",
+    "asr" to "🌤️", "maghrib" to "🌇", "isha" to "🌙"
+)
+
+@Composable
+fun NextNamazCard(rows: List<PrayerRow>, lang: Int) {
+    val th = LocalTheme.current
+    var now by remember { mutableStateOf(Date()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            now = Date()
+            delay(1000L - System.currentTimeMillis() % 1000L)
+        }
+    }
+
+    val ni = PrayerCalc.nextIndex(rows, now)
+    val nextKey = if (ni >= 0) rows[ni].key else "fajr"
+    val nextStart = if (ni >= 0) rows[ni].start else rows[4].end
+    val lastIsha = remember(rows) { PrayerCalc.forDay(-1)[4].start }
+    val fromKey = if (ni > 0) rows[ni - 1].key else rows[4].key
+    val fromStart = when {
+        ni > 0 -> rows[ni - 1].start
+        ni == 0 -> lastIsha
+        else -> rows[4].start
+    }
+
+    val secs = ((nextStart.time - now.time) / 1000L).coerceAtLeast(0)
+    val left = String.format(Locale.ENGLISH, "%dh %02dm %02ds", secs / 3600, secs / 60 % 60, secs % 60)
+    val total = (nextStart.time - fromStart.time).coerceAtLeast(1L)
+    val progress = ((now.time - fromStart.time).toFloat() / total).coerceIn(0f, 1f)
+
+    val turn by rememberInfiniteTransition(label = "glass").animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            keyframes {
+                durationMillis = 2400
+                0f at 0
+                0f at 800
+                180f at 1200
+                180f at 2000
+                360f at 2400
+            }
+        ),
+        label = "turn"
+    )
+
+    Box(
+        Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(26.dp))
+            .border(1.5.dp, th.accent, RoundedCornerShape(26.dp))
+    ) {
+        Image(
+            painter = painterResource(th.mosque),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            alignment = Alignment.BottomCenter,
+            modifier = Modifier.matchParentSize()
+        )
+        Box(
+            Modifier.matchParentSize().background(
+                Brush.horizontalGradient(listOf(th.accent.copy(alpha = 0.88f), Color.Transparent))
+            )
+        )
+        Column(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp)) {
+                Text(L.t("next_prayer", lang), color = th.onAccent, fontSize = 13.sp)
+                Text(L.t(nextKey, lang), color = th.onAccent, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                Text(PrayerCalc.fmt(nextStart), color = th.onAccent, fontSize = 20.sp)
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    Modifier.clip(RoundedCornerShape(20.dp))
+                        .background(Color.Black.copy(alpha = 0.3f))
+                        .padding(horizontal = 14.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("⏳", fontSize = 14.sp, modifier = Modifier.graphicsLayer { rotationZ = turn })
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        left + " " + L.t("time_left", lang),
+                        color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+            Row(
+                Modifier.padding(start = 10.dp, end = 10.dp, bottom = 10.dp)
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(Color.Black.copy(alpha = 0.5f))
+                    .border(1.dp, Color.White.copy(alpha = 0.3f), RoundedCornerShape(18.dp))
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                EndLabel(tr("hm_from", lang), fromKey, lang)
+                Column(
+                    Modifier.weight(1f).padding(horizontal = 10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(tr("hm_progress", lang), color = Color.White, fontSize = 11.sp)
+                    Spacer(Modifier.height(4.dp))
+                    ProgressLine(progress)
+                }
+                EndLabel(tr("hm_to", lang), nextKey, lang)
+            }
+        }
+    }
+}
+
+@Composable
+private fun EndLabel(word: String, key: String, lang: Int) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(word, color = Color.White.copy(alpha = 0.75f), fontSize = 11.sp)
+        Text(
+            (icons[key] ?: "🕌") + " " + L.t(key, lang),
+            color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold
+        )
+    }
+}
+
+@Composable
+private fun ProgressLine(progress: Float) {
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    Canvas(Modifier.fillMaxWidth().height(16.dp)) {
+        val y = size.height / 2
+        val r = y
+        val a = if (rtl) size.width - r else r
+        val b = if (rtl) r else size.width - r
+        val x = a + (b - a) * progress
+        val gold = Color(0xFFFFC83D)
+        drawLine(Color.White.copy(alpha = 0.3f), Offset(a, y), Offset(b, y), 6.dp.toPx(), StrokeCap.Round)
+        drawLine(gold, Offset(a, y), Offset(x, y), 6.dp.toPx(), StrokeCap.Round)
+        drawCircle(gold, r, Offset(x, y))
+    }
+}
+
