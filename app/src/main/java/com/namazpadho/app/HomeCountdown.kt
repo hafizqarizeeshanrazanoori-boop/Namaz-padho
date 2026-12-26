@@ -6,7 +6,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -16,12 +15,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -29,10 +34,9 @@ import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.delay
 
-private val icons = mapOf(
-    "fajr" to "🌅", "zohr" to "☀️", "zuhr" to "☀️", "dhuhr" to "☀️",
-    "asr" to "🌤️", "maghrib" to "🌇", "isha" to "🌙"
-)
+// Laal hissa kahan se shuru hota hai
+private const val RED_FROM = 0.76f
+private val RED = Color(0xFFE53935)
 
 @Composable
 fun NextNamazCard(rows: List<PrayerRow>, lang: Int) {
@@ -84,33 +88,18 @@ fun NextNamazCard(rows: List<PrayerRow>, lang: Int) {
                 Text(L.t(nextKey, lang), color = th.onAccent, fontSize = 30.sp, fontWeight = FontWeight.Bold)
                 Text(PrayerCalc.fmt(nextStart), color = th.onAccent, fontSize = 20.sp)
             }
-            Spacer(Modifier.height(40.dp))
-            TimePatti(fromKey, nextKey, progress, left, lang)
+            ArcArea(fromKey, nextKey, progress, left, lang)
         }
     }
 }
 
+// Har phone mein ek jaisa size
 @Composable
-private fun TimePatti(fromKey: String, toKey: String, progress: Float, left: String, lang: Int) {
+private fun fixed(d: Dp) = with(LocalDensity.current) { d.toSp() }
+
+@Composable
+private fun ArcArea(fromKey: String, toKey: String, progress: Float, left: String, lang: Int) {
     val th = LocalTheme.current
-    val shape = GenericShape { size, _ ->
-        val w = size.width
-        val h = size.height
-        val c = h * 0.32f
-        val d = c * 0.4f
-        moveTo(c, 0f)
-        lineTo(w - c, 0f)
-        quadraticBezierTo(w - d, 0f, w - d, h * 0.25f)
-        quadraticBezierTo(w - d, h * 0.45f, w, h * 0.5f)
-        quadraticBezierTo(w - d, h * 0.55f, w - d, h * 0.75f)
-        quadraticBezierTo(w - d, h, w - c, h)
-        lineTo(c, h)
-        quadraticBezierTo(d, h, d, h * 0.75f)
-        quadraticBezierTo(d, h * 0.55f, 0f, h * 0.5f)
-        quadraticBezierTo(d, h * 0.45f, d, h * 0.25f)
-        quadraticBezierTo(d, 0f, c, 0f)
-        close()
-    }
     val turn = rememberInfiniteTransition(label = "glass").animateFloat(
         initialValue = 0f,
         targetValue = 360f,
@@ -126,80 +115,94 @@ private fun TimePatti(fromKey: String, toKey: String, progress: Float, left: Str
         ),
         label = "turn"
     )
-    BoxWithConstraints(Modifier.padding(start = 4.dp, end = 4.dp, bottom = 4.dp)) {
-        val wide = maxWidth >= 330.dp
+    BoxWithConstraints(Modifier.fillMaxWidth().height(130.dp)) {
+        val big = if (maxWidth >= 340.dp) 24.dp else 21.dp
+        ArcLine(progress, Modifier.matchParentSize())
+        EndName(
+            tr("hm_from", lang), fromKey, lang,
+            Modifier.align(Alignment.TopStart).padding(start = 12.dp, top = 24.dp)
+        )
+        EndName(
+            tr("hm_to", lang), toKey, lang,
+            Modifier.align(Alignment.TopEnd).padding(end = 12.dp, top = 24.dp)
+        )
         Row(
-            Modifier.fillMaxWidth()
-                .height(78.dp)
-                .clip(shape)
-                .background(th.bar.copy(alpha = 0.65f))
-                .border(1.5.dp, th.accent, shape)
-                .padding(horizontal = 14.dp),
+            Modifier.align(Alignment.TopCenter).padding(top = 76.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (wide) {
-                Text(icons[fromKey] ?: "🕌", fontSize = 20.sp)
-                Spacer(Modifier.width(5.dp))
-            }
-            EndLabel(tr("hm_from", lang), fromKey, lang)
+            Text("⏳", fontSize = fixed(big - 4.dp), modifier = Modifier.graphicsLayer { rotationZ = turn.value })
             Spacer(Modifier.width(6.dp))
-            Box(Modifier.width(1.dp).height(38.dp).background(th.line))
-            Column(
-                Modifier.weight(1f).fillMaxHeight().padding(start = 4.dp, end = 4.dp, top = 7.dp, bottom = 1.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("⏳", fontSize = 12.sp, modifier = Modifier.graphicsLayer { rotationZ = turn.value })
-                    Spacer(Modifier.width(4.dp))
-                    Text(left, color = th.text, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
-                }
-                ProgressLine(progress, Modifier.fillMaxWidth().weight(1f))
-            }
-            Box(Modifier.width(1.dp).height(38.dp).background(th.line))
-            Spacer(Modifier.width(6.dp))
-            EndLabel(tr("hm_to", lang), toKey, lang)
-            if (wide) {
-                Spacer(Modifier.width(5.dp))
-                Text(icons[toKey] ?: "🕌", fontSize = 20.sp)
-            }
+            Text(
+                left,
+                color = th.text,
+                fontSize = fixed(big),
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 1,
+                softWrap = false,
+                style = TextStyle(shadow = Shadow(th.bg, Offset.Zero, 14f))
+            )
         }
     }
 }
 
 @Composable
-private fun EndLabel(word: String, key: String, lang: Int) {
+private fun EndName(word: String, key: String, lang: Int, modifier: Modifier) {
     val th = LocalTheme.current
-    Column {
-        Text(word, color = th.subText, fontSize = 11.sp, maxLines = 1)
-        Text(L.t(key, lang), color = th.text, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+    val glow = TextStyle(shadow = Shadow(th.bg, Offset.Zero, 12f))
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(word, color = th.text.copy(alpha = 0.7f), fontSize = fixed(12.dp), maxLines = 1, style = glow)
+        Text(
+            L.t(key, lang),
+            color = th.text,
+            fontSize = fixed(16.dp),
+            fontWeight = FontWeight.ExtraBold,
+            maxLines = 1,
+            softWrap = false,
+            style = glow
+        )
     }
 }
 
 @Composable
-private fun ProgressLine(progress: Float, modifier: Modifier) {
+private fun ArcLine(progress: Float, modifier: Modifier) {
     val th = LocalTheme.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Canvas(modifier) {
-        val r = 6.dp.toPx()
-        val a = if (rtl) size.width - r else r
-        val b = if (rtl) r else size.width - r
-        val low = size.height - 7.dp.toPx()
-        val peak = 11.dp.toPx()
+        val side = 14.dp.toPx()
+        val a = if (rtl) size.width - side else side
+        val b = if (rtl) side else size.width - side
+        val low = size.height - 16.dp.toPx()
+        val peak = low - 70.dp.toPx()
         val top = 2 * peak - low
         fun point(t: Float) = Offset(
             a + (b - a) * t,
             (1 - t) * (1 - t) * low + 2 * (1 - t) * t * top + t * t * low
         )
-        fun curve(end: Float, color: Color) {
-            for (i in 0 until 40) {
-                drawLine(color, point(end * i / 40f), point(end * (i + 1) / 40f), 5.dp.toPx(), StrokeCap.Round)
+        fun part(from: Float, to: Float, color: Color) {
+            if (to <= from) return
+            val path = Path().apply {
+                val s = point(from)
+                moveTo(s.x, s.y)
+                for (i in 1..40) {
+                    val p = point(from + (to - from) * i / 40f)
+                    lineTo(p.x, p.y)
+                }
             }
+            drawPath(path, color, style = Stroke(width = 5.dp.toPx(), cap = StrokeCap.Round))
         }
-        curve(1f, th.subText.copy(alpha = 0.35f))
-        curve(progress, th.accent)
-        val p = point(progress)
-        drawCircle(th.accent.copy(alpha = 0.3f), r * 1.5f, p)
-        drawCircle(th.accent, r, p)
-        drawCircle(Color.White, r * 0.45f, p)
+        val inRed = progress >= RED_FROM
+        if (inRed) {
+            part(0f, 1f, RED.copy(alpha = 0.35f))
+            part(0f, progress, RED)
+        } else {
+            part(0f, RED_FROM, th.subText.copy(alpha = 0.45f))
+            part(RED_FROM, 1f, RED)
+            part(0f, progress, th.accent)
+        }
+        val knobColor = if (inRed) RED else th.accent
+        val knob = point(progress)
+        drawCircle(knobColor.copy(alpha = 0.3f), 10.dp.toPx(), knob)
+        drawCircle(knobColor, 7.dp.toPx(), knob)
+        drawCircle(Color.White, 3.dp.toPx(), knob)
     }
 }
