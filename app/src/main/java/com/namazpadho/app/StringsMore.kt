@@ -3,6 +3,9 @@ package com.namazpadho.app
 object More {
     // क्रम: English, Hindi, Urdu, Arabic, Marathi, Telugu, Kannada, Gujarati
    val data: Map<String, List<String>> = mapOf(
+        "hm_from" to listOf("From", "से", "سے", "من", "पासून", "నుండి", "ಇಂದ", "થી"),
+        "hm_to" to listOf("To", "तक", "تک", "إلى", "पर्यंत", "వరకు", "ವರೆಗೆ", "સુધી"),
+        "hm_progress" to listOf("Time Progress", "वक़्त की रफ़्तार", "وقت کی رفتار", "مرور الوقت", "वेळेची प्रगती", "సమయ పురోగతి", "ಸಮಯದ ಪ್ರಗತಿ", "સમયની પ્રગતિ"),
         "pp_view" to listOf("View photo", "फ़ोटो देखें", "تصویر دیکھیں", "عرض الصورة", "फोटो पाहा", "ఫోటో చూడండి", "ಫೋಟೋ ನೋಡಿ", "ફોટો જુઓ"),
         "pp_add" to listOf("Add photo", "फ़ोटो लगाएँ", "تصویر لگائیں", "إضافة صورة", "फोटो जोडा", "ఫోటో జోడించండి", "ಫೋಟೋ ಸೇರಿಸಿ", "ફોટો ઉમેરો"),
         "pp_change" to listOf("Change photo", "फ़ोटो बदलें", "تصویر بدلیں", "تغيير الصورة", "फोटो बदला", "ఫోటో మార్చండి", "ಫೋಟೋ ಬದಲಿಸಿ", "ફોટો બદલો"),
