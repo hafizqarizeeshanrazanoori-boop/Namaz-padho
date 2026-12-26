@@ -160,53 +160,7 @@ fun HomeContent(app: AppState) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)
     ) {
-        Box(
-            Modifier.fillMaxWidth()
-                .height(190.dp)
-                .clip(RoundedCornerShape(26.dp))
-        ) {
-            Image(
-                painter = painterResource(th.mosque),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                alignment = Alignment.BottomCenter,
-                modifier = Modifier.fillMaxSize()
-            )
-            Box(
-                Modifier.fillMaxSize().background(
-                    Brush.horizontalGradient(
-                        listOf(th.accent.copy(alpha = 0.88f), Color.Transparent)
-                    )
-                )
-            )
-            Column(Modifier.padding(20.dp)) {
-                Text(
-                    L.t("next_prayer", lang),
-                    color = th.onAccent.copy(alpha = 0.9f),
-                    fontSize = 13.sp
-                )
-                Text(
-                    L.t(nextKey, lang),
-                    color = th.onAccent,
-                    fontSize = 30.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(PrayerCalc.fmt(nextStart), color = th.onAccent, fontSize = 20.sp)
-                Spacer(Modifier.height(8.dp))
-                Box(
-                    Modifier.clip(RoundedCornerShape(20.dp))
-                        .background(Color.Black.copy(alpha = 0.22f))
-                        .padding(horizontal = 14.dp, vertical = 6.dp)
-                ) {
-                    Text(
-                        left + " " + L.t("time_left", lang),
-                        color = Color.White,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
-        }
+        NextNamazCard(rows, lang)
         Spacer(Modifier.height(18.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
