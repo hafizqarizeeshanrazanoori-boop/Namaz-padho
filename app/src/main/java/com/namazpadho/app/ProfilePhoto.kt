@@ -35,14 +35,17 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
+import androidx.compose.ui.window.Popup
 import java.io.File
 
 object ProfilePhoto {
@@ -114,13 +117,12 @@ fun ProfilePhotoButtons(lang: Int) {
     }
     val img = ProfilePhoto.image
 
-    // Takes no height, so the circle sits beside the name (top right)
-    Box(
-        Modifier.fillMaxWidth().height(0.dp)
-            .wrapContentSize(Alignment.TopEnd, unbounded = true)
-            .offset(y = (-100).dp)
-    ) {
-        PhotoCircle { menu = true }
+    // Popup is drawn above the dialog, so the circle beside the name is not cut
+    val up = with(LocalDensity.current) { -100.dp.roundToPx() }
+    Box(Modifier.fillMaxWidth().height(0.dp)) {
+        Popup(alignment = Alignment.TopEnd, offset = IntOffset(0, up)) {
+            PhotoCircle { menu = true }
+        }
     }
 
     // Dialog always opens in the centre of the screen on every phone
@@ -172,7 +174,7 @@ private fun PhotoCircle(onClick: () -> Unit) {
         contentAlignment = Alignment.Center
     ) {
         if (img == null) {
-            Box(Modifier.graphicsLayer(scaleX = 2f, scaleY = 2f)) { PersonIcon(th.accent, th.card) }
+            Box(Modifier.graphicsLayer(scaleX = 2.2f, scaleY = 2.2f)) { PersonIcon(Color.Transparent, th.text) }
         } else {
             Image(img, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         }
