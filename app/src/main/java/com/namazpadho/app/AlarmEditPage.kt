@@ -148,7 +148,7 @@ fun AlarmEditPage(app: AppState, item: AlarmItem?, onDone: () -> Unit) {
                             ctx,
                             AlarmItem(
                                 id, hour, minute, task.trim(), days.sorted(),
-                                item?.enabled ?: true, vib, sMin, sTimes, name.trim()
+                                true, vib, sMin, sTimes, name.trim()
                             )
                         )
                         onDone()
