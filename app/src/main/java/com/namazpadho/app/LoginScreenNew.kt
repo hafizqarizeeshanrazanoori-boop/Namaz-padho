@@ -126,9 +126,7 @@ fun LoginScreenNew(app: AppState) {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(Modifier.height(40.dp))
-            Text("🕌", fontSize = 64.sp)
-            Text("NAMAZ", color = th.text, fontSize = 44.sp, fontWeight = FontWeight.Bold)
-            Text("PADHO", color = th.accent, fontSize = 44.sp, fontWeight = FontWeight.Bold)
+            ProfilePhotoPicker()
             Spacer(Modifier.height(18.dp))
             Box(
                 Modifier.clip(RoundedCornerShape(30.dp))
