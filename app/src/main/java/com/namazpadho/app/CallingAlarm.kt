@@ -305,11 +305,12 @@ fun CallingAlarmPage(app: AppState) {
                 }
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    nextAlarmLine(ctx, list, lang, now),
-                    color = th.accent,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold
-                )
+              nextAlarmLine(ctx, list, lang, now), 
+              color = th.accent,
+              fontSize = 15.sp,
+              fontWeight = FontWeight.Bold,
+              modifier = Modifier.skipAnchor()
+               )
                 Spacer(Modifier.height(12.dp))
                 list.forEach { a ->
                     // NAYA (3): skip chal raha ho to card dhundhla aur toggle OFF
