@@ -8,6 +8,8 @@ import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.media.ExifInterface
 import android.net.Uri
+import android.view.Gravity
+import android.view.ViewGroup
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -15,6 +17,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -29,14 +32,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import java.io.File
 
 object ProfilePhoto {
@@ -118,7 +124,7 @@ fun ProfilePhotoButtons(lang: Int) {
     }
 
     // Dialog always opens in the centre of the screen on every phone
-    if (menu) Dialog(onDismissRequest = { menu = false }) {
+    if (menu) CenterDialog({ menu = false }) {
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
                 .background(th.card).padding(vertical = 8.dp)
@@ -135,7 +141,7 @@ fun ProfilePhotoButtons(lang: Int) {
         }
     }
 
-    if (view && img != null) Dialog(onDismissRequest = { view = false }) {
+    if (view && img != null) CenterDialog({ view = false }) {
         Image(
             bitmap = img,
             contentDescription = null,
@@ -194,13 +200,9 @@ fun ExitHandler(enabled: Boolean, lang: Int) {
     var show by remember { mutableStateOf(false) }
     BackHandler(enabled = enabled) { show = true }
     if (!show) return
-    Dialog(
-        onDismissRequest = { show = false },
-        properties = DialogProperties(usePlatformDefaultWidth = false)
-    ) {
+    CenterDialog({ show = false }) {
         Column(
-            Modifier.padding(horizontal = 32.dp, vertical = 24.dp)
-                .widthIn(max = 360.dp)
+            Modifier.widthIn(max = 360.dp)
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(28.dp))
                 .background(th.card)
@@ -229,5 +231,31 @@ private fun ExitButton(label: String, bg: Color, fg: Color, modifier: Modifier, 
         contentAlignment = Alignment.Center
     ) {
         Text(label, color = fg, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+// Full-screen window with the content in the middle, so every phone shows it at the same place
+@Composable
+private fun CenterDialog(onClose: () -> Unit, content: @Composable () -> Unit) {
+    Dialog(
+        onDismissRequest = onClose,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        // Some phones place the dialog window low, so force full screen and centre
+        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+        SideEffect {
+            window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            window?.setGravity(Gravity.CENTER)
+        }
+        Box(
+            Modifier.fillMaxSize()
+                .pointerInput(Unit) { detectTapGestures { onClose() } }
+                .padding(horizontal = 32.dp, vertical = 24.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(Modifier.widthIn(max = 360.dp).pointerInput(Unit) { detectTapGestures { } }) {
+                content()
+            }
+        }
     }
 }
