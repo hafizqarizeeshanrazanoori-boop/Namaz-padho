@@ -91,8 +91,9 @@ fun NextNamazCard(rows: List<PrayerRow>, lang: Int) {
                 Text(L.t("next_prayer", lang), color = Color.White, fontSize = 13.sp, style = WHITE_TEXT)
                 Text(L.t(nextKey, lang), color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold, style = WHITE_TEXT)
                 Text(PrayerCalc.fmt(nextStart), color = Color.White, fontSize = 20.sp, style = WHITE_TEXT)
+                CountDown(left)
             }
-            PipeArea(fromKey, nextKey, progress, left, lang)
+            PipeArea(fromKey, nextKey, progress, lang)
         }
     }
 }
@@ -102,7 +103,7 @@ fun NextNamazCard(rows: List<PrayerRow>, lang: Int) {
 private fun fixed(d: Dp) = with(LocalDensity.current) { d.toSp() }
 
 @Composable
-private fun PipeArea(fromKey: String, toKey: String, progress: Float, left: String, lang: Int) {
+private fun CountDown(left: String) {
     val turn = rememberInfiniteTransition(label = "glass").animateFloat(
         initialValue = 0f,
         targetValue = 360f,
@@ -118,25 +119,28 @@ private fun PipeArea(fromKey: String, toKey: String, progress: Float, left: Stri
         ),
         label = "turn"
     )
-    BoxWithConstraints(Modifier.fillMaxWidth().height(130.dp)) {
-        val big = if (maxWidth >= 360.dp) 23.dp else if (maxWidth >= 300.dp) 21.dp else 18.dp
+    Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text("⏳", fontSize = fixed(18.dp), modifier = Modifier.graphicsLayer { rotationZ = turn.value })
+        Spacer(Modifier.width(4.dp))
+        Text(
+            left,
+            color = Color.White,
+            fontSize = fixed(22.dp),
+            fontWeight = FontWeight.ExtraBold,
+            maxLines = 1,
+            softWrap = false,
+            style = WHITE_TEXT
+        )
+    }
+}
+
+@Composable
+private fun PipeArea(fromKey: String, toKey: String, progress: Float, lang: Int) {
+    Box(Modifier.fillMaxWidth().height(100.dp)) {
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 12.dp)) {
             Box(Modifier.fillMaxWidth()) {
                 EndName(fromKey, lang, Modifier.align(Alignment.BottomStart))
                 EndName(toKey, lang, Modifier.align(Alignment.BottomEnd))
-                Row(Modifier.align(Alignment.BottomCenter), verticalAlignment = Alignment.CenterVertically) {
-                    Text("⏳", fontSize = fixed(big - 5.dp), modifier = Modifier.graphicsLayer { rotationZ = turn.value })
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        left,
-                        color = Color.White,
-                        fontSize = fixed(big),
-                        fontWeight = FontWeight.ExtraBold,
-                        maxLines = 1,
-                        softWrap = false,
-                        style = WHITE_TEXT
-                    )
-                }
             }
             Spacer(Modifier.height(5.dp))
             Pipe(progress, Modifier.fillMaxWidth().height(18.dp))
@@ -185,7 +189,8 @@ private fun Pipe(progress: Float, modifier: Modifier) {
                 val inRed = progress >= RED_FROM
                 val fill = w * progress
                 if (!inRed) {
-                    drawRect(RED, Offset(gap + w * RED_FROM, gap), Size(w * (1 - RED_FROM), h))
+                    // Halka laal sirf nishaan ke liye
+                    drawRect(RED.copy(alpha = 0.35f), Offset(gap + w * RED_FROM, gap), Size(w * (1 - RED_FROM), h))
                 }
                 drawRect(if (inRed) RED else th.accent, Offset(gap, gap), Size(fill, h))
                 clipRect(left = gap, right = gap + fill) {
