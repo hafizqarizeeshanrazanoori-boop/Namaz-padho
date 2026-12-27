@@ -3,7 +3,6 @@ package com.namazpadho.app
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -12,14 +11,20 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -65,6 +70,10 @@ fun NextNamazCard(rows: List<PrayerRow>, lang: Int) {
     val total = (nextStart.time - fromStart.time).coerceAtLeast(1L)
     val progress = ((now.time - fromStart.time).toFloat() / total).coerceIn(0f, 1f)
 
+    // Photo saaf rahe, sirf aksharon ke peeche chhaya
+    val shade = if (th.onAccent.luminance() > 0.5f) Color.Black else Color.White
+    val soft = TextStyle(shadow = Shadow(shade.copy(alpha = 0.7f), Offset(0f, 2f), 12f))
+
     Box(
         Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(26.dp))
@@ -77,18 +86,13 @@ fun NextNamazCard(rows: List<PrayerRow>, lang: Int) {
             alignment = Alignment.BottomCenter,
             modifier = Modifier.matchParentSize()
         )
-        Box(
-            Modifier.matchParentSize().background(
-                Brush.horizontalGradient(listOf(th.accent.copy(alpha = 0.88f), Color.Transparent))
-            )
-        )
         Column(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp)) {
-                Text(L.t("next_prayer", lang), color = th.onAccent, fontSize = 13.sp)
-                Text(L.t(nextKey, lang), color = th.onAccent, fontSize = 30.sp, fontWeight = FontWeight.Bold)
-                Text(PrayerCalc.fmt(nextStart), color = th.onAccent, fontSize = 20.sp)
+                Text(L.t("next_prayer", lang), color = th.onAccent, fontSize = 13.sp, style = soft)
+                Text(L.t(nextKey, lang), color = th.onAccent, fontSize = 30.sp, fontWeight = FontWeight.Bold, style = soft)
+                Text(PrayerCalc.fmt(nextStart), color = th.onAccent, fontSize = 20.sp, style = soft)
             }
-            ArcArea(fromKey, nextKey, progress, left, lang)
+            PipeArea(fromKey, nextKey, progress, left, lang)
         }
     }
 }
@@ -98,7 +102,7 @@ fun NextNamazCard(rows: List<PrayerRow>, lang: Int) {
 private fun fixed(d: Dp) = with(LocalDensity.current) { d.toSp() }
 
 @Composable
-private fun ArcArea(fromKey: String, toKey: String, progress: Float, left: String, lang: Int) {
+private fun PipeArea(fromKey: String, toKey: String, progress: Float, left: String, lang: Int) {
     val th = LocalTheme.current
     val turn = rememberInfiniteTransition(label = "glass").animateFloat(
         initialValue = 0f,
@@ -116,93 +120,92 @@ private fun ArcArea(fromKey: String, toKey: String, progress: Float, left: Strin
         label = "turn"
     )
     BoxWithConstraints(Modifier.fillMaxWidth().height(130.dp)) {
-        val big = if (maxWidth >= 340.dp) 24.dp else 21.dp
-        ArcLine(progress, Modifier.matchParentSize())
-        EndName(
-            tr("hm_from", lang), fromKey, lang,
-            Modifier.align(Alignment.TopStart).padding(start = 12.dp, top = 24.dp)
-        )
-        EndName(
-            tr("hm_to", lang), toKey, lang,
-            Modifier.align(Alignment.TopEnd).padding(end = 12.dp, top = 24.dp)
-        )
-        Row(
-            Modifier.align(Alignment.TopCenter).padding(top = 76.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text("⏳", fontSize = fixed(big - 4.dp), modifier = Modifier.graphicsLayer { rotationZ = turn.value })
-            Spacer(Modifier.width(6.dp))
-            Text(
-                left,
-                color = th.text,
-                fontSize = fixed(big),
-                fontWeight = FontWeight.ExtraBold,
-                maxLines = 1,
-                softWrap = false,
-                style = TextStyle(shadow = Shadow(th.bg, Offset.Zero, 14f))
-            )
-        }
-    }
-}
-
-@Composable
-private fun EndName(word: String, key: String, lang: Int, modifier: Modifier) {
-    val th = LocalTheme.current
-    val glow = TextStyle(shadow = Shadow(th.bg, Offset.Zero, 12f))
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(word, color = th.text.copy(alpha = 0.7f), fontSize = fixed(12.dp), maxLines = 1, style = glow)
-        Text(
-            L.t(key, lang),
-            color = th.text,
-            fontSize = fixed(16.dp),
-            fontWeight = FontWeight.ExtraBold,
-            maxLines = 1,
-            softWrap = false,
-            style = glow
-        )
-    }
-}
-
-@Composable
-private fun ArcLine(progress: Float, modifier: Modifier) {
-    val th = LocalTheme.current
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    Canvas(modifier) {
-        val side = 14.dp.toPx()
-        val a = if (rtl) size.width - side else side
-        val b = if (rtl) side else size.width - side
-        val low = size.height - 16.dp.toPx()
-        val peak = low - 70.dp.toPx()
-        val top = 2 * peak - low
-        fun point(t: Float) = Offset(
-            a + (b - a) * t,
-            (1 - t) * (1 - t) * low + 2 * (1 - t) * t * top + t * t * low
-        )
-        fun part(from: Float, to: Float, color: Color) {
-            if (to <= from) return
-            val path = Path().apply {
-                val s = point(from)
-                moveTo(s.x, s.y)
-                for (i in 1..40) {
-                    val p = point(from + (to - from) * i / 40f)
-                    lineTo(p.x, p.y)
+        val big = if (maxWidth >= 360.dp) 23.dp else if (maxWidth >= 300.dp) 21.dp else 18.dp
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 12.dp)) {
+            Box(Modifier.fillMaxWidth()) {
+                EndName(fromKey, lang, Modifier.align(Alignment.BottomStart))
+                EndName(toKey, lang, Modifier.align(Alignment.BottomEnd))
+                Row(Modifier.align(Alignment.BottomCenter), verticalAlignment = Alignment.CenterVertically) {
+                    Text("⏳", fontSize = fixed(big - 5.dp), modifier = Modifier.graphicsLayer { rotationZ = turn.value })
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        left,
+                        color = th.text,
+                        fontSize = fixed(big),
+                        fontWeight = FontWeight.ExtraBold,
+                        maxLines = 1,
+                        softWrap = false,
+                        style = TextStyle(shadow = Shadow(th.bg, Offset.Zero, 18f))
+                    )
                 }
             }
-            drawPath(path, color, style = Stroke(width = 5.dp.toPx(), cap = StrokeCap.Round))
+            Spacer(Modifier.height(6.dp))
+            Pipe(progress, Modifier.fillMaxWidth().height(22.dp))
+            Spacer(Modifier.height(12.dp))
         }
-        val inRed = progress >= RED_FROM
-        if (inRed) {
-            part(0f, 1f, RED.copy(alpha = 0.35f))
-            part(0f, progress, RED)
-        } else {
-            part(0f, RED_FROM, th.subText.copy(alpha = 0.45f))
-            part(RED_FROM, 1f, RED)
-            part(0f, progress, th.accent)
+    }
+}
+
+@Composable
+private fun EndName(key: String, lang: Int, modifier: Modifier) {
+    val th = LocalTheme.current
+    Text(
+        L.t(key, lang),
+        modifier = modifier,
+        color = th.text,
+        fontSize = fixed(15.dp),
+        fontWeight = FontWeight.ExtraBold,
+        maxLines = 1,
+        softWrap = false,
+        style = TextStyle(shadow = Shadow(th.bg, Offset.Zero, 16f))
+    )
+}
+
+@Composable
+private fun Pipe(progress: Float, modifier: Modifier) {
+    val th = LocalTheme.current
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val wave = rememberInfiniteTransition(label = "wave").animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(2200, easing = LinearEasing)),
+        label = "move"
+    )
+    Canvas(modifier) {
+        val gap = 3.dp.toPx()
+        val w = size.width - 2 * gap
+        val h = size.height - 2 * gap
+        val round = CornerRadius(size.height / 2)
+        val inner = Path().apply {
+            addRoundRect(RoundRect(gap, gap, gap + w, gap + h, CornerRadius(h / 2)))
         }
-        val knobColor = if (inRed) RED else th.accent
-        val knob = point(progress)
-        drawCircle(knobColor.copy(alpha = 0.3f), 10.dp.toPx(), knob)
-        drawCircle(knobColor, 7.dp.toPx(), knob)
-        drawCircle(Color.White, 3.dp.toPx(), knob)
+        // Urdu / Arabic mein pipe daayein se bhare
+        scale(scaleX = if (rtl) -1f else 1f, scaleY = 1f) {
+            drawRoundRect(Color.White.copy(alpha = 0.85f), cornerRadius = round)
+            drawRoundRect(th.subText.copy(alpha = 0.6f), cornerRadius = round, style = Stroke(1.5.dp.toPx()))
+            clipPath(inner) {
+                val inRed = progress >= RED_FROM
+                val fill = w * progress
+                if (!inRed) {
+                    drawRect(RED, Offset(gap + w * RED_FROM, gap), Size(w * (1 - RED_FROM), h))
+                }
+                drawRect(if (inRed) RED else th.accent, Offset(gap, gap), Size(fill, h))
+                clipRect(left = gap, right = gap + fill) {
+                    val band = 70.dp.toPx()
+                    val t = wave.value
+                    val x = gap - band + (fill + band) * t
+                    val glow = 0.6f * (1f - t * t * 0.7f)
+                    drawRect(
+                        Brush.horizontalGradient(
+                            listOf(Color.Transparent, Color.White.copy(alpha = glow), Color.Transparent),
+                            startX = x,
+                            endX = x + band
+                        ),
+                        Offset(x, gap),
+                        Size(band, h)
+                    )
+                }
+            }
+        }
     }
 }
