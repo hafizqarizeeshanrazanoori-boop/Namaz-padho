@@ -92,7 +92,7 @@ fun NextNamazCard(rows: List<PrayerRow>, lang: Int) {
             Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp)) {
                 OutlineText(L.t("next_prayer", lang), 13.sp)
                 OutlineText(L.t(nextKey, lang), 30.sp, FontWeight.Bold)
-                OutlineText(PrayerCalc.fmt(nextStart), 20.sp)
+                OutlineText(PrayerCalc.fmt(nextStart), 19.sp)
                 CountDown(secs)
             }
             PipeArea(fromKey, nextKey, progress, lang)
@@ -142,18 +142,18 @@ private fun OutlineText(
 // Ghante, minute ya second, neeche uska naam
 @Composable
 private fun TimeBox(value: Long, label: String) {
-    Column(Modifier.width(28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.width(29.4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         OutlineText(
             String.format(Locale.ENGLISH, "%02d", value),
-            fixed(17.dp), FontWeight.ExtraBold, 2.dp, fixed(20.dp)
+            fixed(17.85.dp), FontWeight.ExtraBold, 2.dp, fixed(21.dp)
         )
-        OutlineText(label, fixed(5.8.dp), FontWeight.Bold, 1.2.dp, fixed(7.dp))
+        OutlineText(label, fixed(6.1.dp), FontWeight.Bold, 1.2.dp, fixed(7.35.dp))
     }
 }
 
 @Composable
 private fun Colon() {
-    OutlineText(":", fixed(15.dp), FontWeight.ExtraBold, 2.dp, fixed(20.dp))
+    OutlineText(":", fixed(15.75.dp), FontWeight.ExtraBold, 2.dp, fixed(21.dp))
 }
 
 @Composable
@@ -184,7 +184,7 @@ private fun CountDown(secs: Long) {
             Spacer(Modifier.width(3.dp))
             Text(
                 "⏳",
-                fontSize = fixed(13.dp),
+                fontSize = fixed(13.65.dp),
                 modifier = Modifier.graphicsLayer { rotationZ = turn.value }
             )
         }
