@@ -185,7 +185,7 @@ private fun CountDown(secs: Long) {
             Text(
                 "⏳",
                 fontSize = fixed(13.65.dp),
-                modifier = Modifier.graphicsLayer { rotationZ = turn.value }
+                modifier = Modifier.padding(top = 3.5.dp).graphicsLayer { rotationZ = turn.value }
             )
         }
     }
