@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -32,6 +33,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.Date
@@ -42,7 +44,7 @@ import kotlinx.coroutines.delay
 private const val RED_FROM = 0.76f
 private val RED = Color(0xFFE53935)
 
-// Safed akshar, kinaaron par gehri chhaya
+// Sirf pipe ke kono wale naam ke liye
 private val WHITE_TEXT = TextStyle(
     shadow = Shadow(Color.Black.copy(alpha = 0.85f), Offset(0f, 1.5f), 10f)
 )
@@ -88,9 +90,9 @@ fun NextNamazCard(rows: List<PrayerRow>, lang: Int) {
         )
         Column(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp)) {
-                Text(L.t("next_prayer", lang), color = Color.White, fontSize = 13.sp, style = WHITE_TEXT)
-                Text(L.t(nextKey, lang), color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold, style = WHITE_TEXT)
-                Text(PrayerCalc.fmt(nextStart), color = Color.White, fontSize = 20.sp, style = WHITE_TEXT)
+                OutlineText(L.t("next_prayer", lang), 13.sp)
+                OutlineText(L.t(nextKey, lang), 30.sp, FontWeight.Bold)
+                OutlineText(PrayerCalc.fmt(nextStart), 20.sp)
                 CountDown(left)
             }
             PipeArea(fromKey, nextKey, progress, lang)
@@ -101,6 +103,31 @@ fun NextNamazCard(rows: List<PrayerRow>, lang: Int) {
 // Har phone mein ek jaisa size
 @Composable
 private fun fixed(d: Dp) = with(LocalDensity.current) { d.toSp() }
+
+// Safed akshar, patli kaali kinari, bina shadow
+@Composable
+private fun OutlineText(text: String, size: TextUnit, weight: FontWeight = FontWeight.Normal) {
+    val line = with(LocalDensity.current) { 2.5.dp.toPx() }
+    Box {
+        Text(
+            text,
+            color = Color.Black,
+            fontSize = size,
+            fontWeight = weight,
+            maxLines = 1,
+            softWrap = false,
+            style = TextStyle(drawStyle = Stroke(width = line, join = StrokeJoin.Round))
+        )
+        Text(
+            text,
+            color = Color.White,
+            fontSize = size,
+            fontWeight = weight,
+            maxLines = 1,
+            softWrap = false
+        )
+    }
+}
 
 @Composable
 private fun CountDown(left: String) {
@@ -122,15 +149,7 @@ private fun CountDown(left: String) {
     Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Text("⏳", fontSize = fixed(18.dp), modifier = Modifier.graphicsLayer { rotationZ = turn.value })
         Spacer(Modifier.width(4.dp))
-        Text(
-            left,
-            color = Color.White,
-            fontSize = fixed(22.dp),
-            fontWeight = FontWeight.ExtraBold,
-            maxLines = 1,
-            softWrap = false,
-            style = WHITE_TEXT
-        )
+        OutlineText(left, fixed(22.dp), FontWeight.ExtraBold)
     }
 }
 
