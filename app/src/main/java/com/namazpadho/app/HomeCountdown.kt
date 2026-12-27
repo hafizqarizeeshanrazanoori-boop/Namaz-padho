@@ -24,7 +24,6 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -42,6 +41,11 @@ import kotlinx.coroutines.delay
 // Laal hissa kahan se shuru hota hai
 private const val RED_FROM = 0.76f
 private val RED = Color(0xFFE53935)
+
+// Safed akshar, kinaaron par gehri chhaya
+private val WHITE_TEXT = TextStyle(
+    shadow = Shadow(Color.Black.copy(alpha = 0.85f), Offset(0f, 1.5f), 10f)
+)
 
 @Composable
 fun NextNamazCard(rows: List<PrayerRow>, lang: Int) {
@@ -70,10 +74,6 @@ fun NextNamazCard(rows: List<PrayerRow>, lang: Int) {
     val total = (nextStart.time - fromStart.time).coerceAtLeast(1L)
     val progress = ((now.time - fromStart.time).toFloat() / total).coerceIn(0f, 1f)
 
-    // Photo saaf rahe, sirf aksharon ke peeche chhaya
-    val shade = if (th.onAccent.luminance() > 0.5f) Color.Black else Color.White
-    val soft = TextStyle(shadow = Shadow(shade.copy(alpha = 0.7f), Offset(0f, 2f), 12f))
-
     Box(
         Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(26.dp))
@@ -88,9 +88,9 @@ fun NextNamazCard(rows: List<PrayerRow>, lang: Int) {
         )
         Column(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp)) {
-                Text(L.t("next_prayer", lang), color = th.onAccent, fontSize = 13.sp, style = soft)
-                Text(L.t(nextKey, lang), color = th.onAccent, fontSize = 30.sp, fontWeight = FontWeight.Bold, style = soft)
-                Text(PrayerCalc.fmt(nextStart), color = th.onAccent, fontSize = 20.sp, style = soft)
+                Text(L.t("next_prayer", lang), color = Color.White, fontSize = 13.sp, style = WHITE_TEXT)
+                Text(L.t(nextKey, lang), color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold, style = WHITE_TEXT)
+                Text(PrayerCalc.fmt(nextStart), color = Color.White, fontSize = 20.sp, style = WHITE_TEXT)
             }
             PipeArea(fromKey, nextKey, progress, left, lang)
         }
@@ -103,7 +103,6 @@ private fun fixed(d: Dp) = with(LocalDensity.current) { d.toSp() }
 
 @Composable
 private fun PipeArea(fromKey: String, toKey: String, progress: Float, left: String, lang: Int) {
-    val th = LocalTheme.current
     val turn = rememberInfiniteTransition(label = "glass").animateFloat(
         initialValue = 0f,
         targetValue = 360f,
@@ -130,34 +129,33 @@ private fun PipeArea(fromKey: String, toKey: String, progress: Float, left: Stri
                     Spacer(Modifier.width(4.dp))
                     Text(
                         left,
-                        color = th.text,
+                        color = Color.White,
                         fontSize = fixed(big),
                         fontWeight = FontWeight.ExtraBold,
                         maxLines = 1,
                         softWrap = false,
-                        style = TextStyle(shadow = Shadow(th.bg, Offset.Zero, 18f))
+                        style = WHITE_TEXT
                     )
                 }
             }
-            Spacer(Modifier.height(6.dp))
-            Pipe(progress, Modifier.fillMaxWidth().height(22.dp))
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(5.dp))
+            Pipe(progress, Modifier.fillMaxWidth().height(18.dp))
+            Spacer(Modifier.height(4.dp))
         }
     }
 }
 
 @Composable
 private fun EndName(key: String, lang: Int, modifier: Modifier) {
-    val th = LocalTheme.current
     Text(
         L.t(key, lang),
         modifier = modifier,
-        color = th.text,
+        color = Color.White,
         fontSize = fixed(15.dp),
         fontWeight = FontWeight.ExtraBold,
         maxLines = 1,
         softWrap = false,
-        style = TextStyle(shadow = Shadow(th.bg, Offset.Zero, 16f))
+        style = WHITE_TEXT
     )
 }
 
@@ -172,7 +170,7 @@ private fun Pipe(progress: Float, modifier: Modifier) {
         label = "move"
     )
     Canvas(modifier) {
-        val gap = 3.dp.toPx()
+        val gap = 2.5.dp.toPx()
         val w = size.width - 2 * gap
         val h = size.height - 2 * gap
         val round = CornerRadius(size.height / 2)
