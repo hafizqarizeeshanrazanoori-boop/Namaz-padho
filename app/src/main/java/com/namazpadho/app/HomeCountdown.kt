@@ -6,6 +6,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -72,7 +73,6 @@ fun NextNamazCard(rows: List<PrayerRow>, lang: Int) {
     }
 
     val secs = ((nextStart.time - now.time) / 1000L).coerceAtLeast(0)
-    val left = String.format(Locale.ENGLISH, "%02dh %02dm %02ds", secs / 3600, secs / 60 % 60, secs % 60)
     val total = (nextStart.time - fromStart.time).coerceAtLeast(1L)
     val progress = ((now.time - fromStart.time).toFloat() / total).coerceIn(0f, 1f)
 
@@ -93,7 +93,7 @@ fun NextNamazCard(rows: List<PrayerRow>, lang: Int) {
                 OutlineText(L.t("next_prayer", lang), 13.sp)
                 OutlineText(L.t(nextKey, lang), 30.sp, FontWeight.Bold)
                 OutlineText(PrayerCalc.fmt(nextStart), 20.sp)
-                CountDown(left)
+                CountDown(secs)
             }
             PipeArea(fromKey, nextKey, progress, lang)
         }
@@ -106,31 +106,58 @@ private fun fixed(d: Dp) = with(LocalDensity.current) { d.toSp() }
 
 // Safed akshar, patli kaali kinari, bina shadow
 @Composable
-private fun OutlineText(text: String, size: TextUnit, weight: FontWeight = FontWeight.Normal) {
-    val line = with(LocalDensity.current) { 2.5.dp.toPx() }
+private fun OutlineText(
+    text: String,
+    size: TextUnit,
+    weight: FontWeight = FontWeight.Normal,
+    edge: Dp = 2.5.dp,
+    lineHeight: TextUnit = TextUnit.Unspecified
+) {
+    val line = with(LocalDensity.current) { edge.toPx() }
     Box {
         Text(
             text,
             color = Color.Black,
             fontSize = size,
             fontWeight = weight,
+            lineHeight = lineHeight,
             maxLines = 1,
             softWrap = false,
-            style = TextStyle(drawStyle = Stroke(width = line, join = StrokeJoin.Round))
+            style = LocalTextStyle.current.merge(
+                TextStyle(drawStyle = Stroke(width = line, join = StrokeJoin.Round))
+            )
         )
         Text(
             text,
             color = Color.White,
             fontSize = size,
             fontWeight = weight,
+            lineHeight = lineHeight,
             maxLines = 1,
             softWrap = false
         )
     }
 }
 
+// Ghante, minute ya second, neeche uska naam
 @Composable
-private fun CountDown(left: String) {
+private fun TimeBox(value: Long, label: String) {
+    Column(Modifier.width(28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        OutlineText(
+            String.format(Locale.ENGLISH, "%02d", value),
+            fixed(17.dp), FontWeight.ExtraBold, 2.dp, fixed(20.dp)
+        )
+        OutlineText(label, fixed(5.8.dp), FontWeight.Bold, 1.2.dp, fixed(7.dp))
+    }
+}
+
+@Composable
+private fun Colon() {
+    OutlineText(":", fixed(15.dp), FontWeight.ExtraBold, 2.dp, fixed(20.dp))
+}
+
+@Composable
+private fun CountDown(secs: Long) {
     val turn = rememberInfiniteTransition(label = "glass").animateFloat(
         initialValue = 0f,
         targetValue = 360f,
@@ -146,10 +173,21 @@ private fun CountDown(left: String) {
         ),
         label = "turn"
     )
-    Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("⏳", fontSize = fixed(18.dp), modifier = Modifier.graphicsLayer { rotationZ = turn.value })
-        Spacer(Modifier.width(4.dp))
-        OutlineText(left, fixed(22.dp), FontWeight.ExtraBold)
+    // Har bhasha mein ghante pehle, ghadi aakhir mein
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.Top) {
+            TimeBox(secs / 3600, "HOURS")
+            Colon()
+            TimeBox(secs / 60 % 60, "MINUTES")
+            Colon()
+            TimeBox(secs % 60, "SECONDS")
+            Spacer(Modifier.width(3.dp))
+            Text(
+                "⏳",
+                fontSize = fixed(13.dp),
+                modifier = Modifier.graphicsLayer { rotationZ = turn.value }
+            )
+        }
     }
 }
 
