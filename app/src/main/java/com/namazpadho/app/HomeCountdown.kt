@@ -72,9 +72,15 @@ fun NextNamazCard(rows: List<PrayerRow>, lang: Int) {
         else -> rows[4].start
     }
 
-    val secs = ((nextStart.time - now.time) / 1000L).coerceAtLeast(0)
-    val total = (nextStart.time - fromStart.time).coerceAtLeast(1L)
-    val progress = ((now.time - fromStart.time).toFloat() / total).coerceIn(0f, 1f)
+    val fajrEnd = rows[0].end
+    val fajrOn = now.time >= rows[0].start.time && now.time < fajrEnd.time
+    val gapOn = now.time >= fajrEnd.time && now.time < rows[1].start.time
+    val target = if (fajrOn) fajrEnd else nextStart
+
+    val secs = ((target.time - now.time) / 1000L).coerceAtLeast(0)
+    val total = (target.time - fromStart.time).coerceAtLeast(1L)
+    // Fajr khatam hone ke baad Zohr tak pipe khaali
+    val progress = if (gapOn) 0f else ((now.time - fromStart.time).toFloat() / total).coerceIn(0f, 1f)
 
     Box(
         Modifier.fillMaxWidth()
@@ -90,12 +96,12 @@ fun NextNamazCard(rows: List<PrayerRow>, lang: Int) {
         )
         Column(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp)) {
-                OutlineText(L.t("next_prayer", lang), 13.sp)
-                OutlineText(L.t(nextKey, lang), 30.sp, FontWeight.Bold)
-                OutlineText(PrayerCalc.fmt(nextStart), 19.sp)
+                OutlineText(if (fajrOn) endWord(L.t("fajr", lang)) else L.t("next_prayer", lang), 13.sp)
+                OutlineText(L.t(if (fajrOn) "fajr" else nextKey, lang), 30.sp, FontWeight.Bold)
+                OutlineText(PrayerCalc.fmt(target), 19.sp)
                 CountDown(secs)
             }
-            PipeArea(fromKey, nextKey, progress, lang)
+            PipeArea(fromKey, if (fajrOn) "fajr" else nextKey, progress, lang)
         }
     }
 }
@@ -268,4 +274,14 @@ private fun Pipe(progress: Float, modifier: Modifier) {
             }
         }
     }
+}
+
+// "Aakhri waqt" har bhasha ki lipi ke hisaab se
+private fun endWord(name: String): String = when (name.firstOrNull()?.code ?: 0) {
+    in 0x0600..0x06FF -> "آخر وقت"
+    in 0x0900..0x097F -> "समाप्त"
+    in 0x0A80..0x0AFF -> "સમાપ્ત"
+    in 0x0C00..0x0C7F -> "ముగింపు"
+    in 0x0C80..0x0CFF -> "ಮುಕ್ತಾಯ"
+    else -> "Ends"
 }
