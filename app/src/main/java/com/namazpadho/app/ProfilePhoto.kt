@@ -1,17 +1,13 @@
 package com.namazpadho.app
 
-import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.media.ExifInterface
 import android.net.Uri
-import android.os.Build
-import android.provider.Settings
 import android.view.Gravity
 import android.view.ViewGroup
 import androidx.activity.compose.BackHandler
@@ -105,7 +101,7 @@ object ProfilePhoto {
     }
 }
 
-// Permission popup -> gallery -> crop
+// Gallery -> crop
 @Composable
 private fun rememberPhotoPicker(): () -> Unit {
     val ctx = LocalContext.current
@@ -113,35 +109,13 @@ private fun rememberPhotoPicker(): () -> Unit {
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) crop = ProfilePhoto.decode(ctx, uri)
     }
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
-        if (result.values.any { it }) {
-            gallery.launch("image/*")
-        } else {
-            val activity = findActivity(ctx)
-            val asked = result.keys.any { activity?.shouldShowRequestPermissionRationale(it) == true }
-            // Popup blocked by the phone: open app settings
-            if (!asked) ctx.startActivity(
-                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + ctx.packageName))
-            )
-        }
-    }
     crop?.let { bmp ->
         CropDialog(bmp, { crop = null }) {
             ProfilePhoto.save(ctx, it)
             crop = null
         }
     }
-    return {
-        val list = when {
-            Build.VERSION.SDK_INT >= 34 -> arrayOf(
-                Manifest.permission.READ_MEDIA_IMAGES,
-                Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED
-            )
-            Build.VERSION.SDK_INT >= 33 -> arrayOf(Manifest.permission.READ_MEDIA_IMAGES)
-            else -> arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
-        }
-        permission.launch(list)
-    }
+    return { gallery.launch("image/*") }
 }
 
 // Drag and pinch to set the photo inside the circle
